@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block title %}
+    Offices
 {% endblock title %}
 {% block content %}
-    <h1>Offices</h1>
+    <h1>{{ heading }}</h1>
+    <hr>
+    {% load django_tables2 %}
+    {% render_table table %}
 {% endblock content %}

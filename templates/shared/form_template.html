@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}
+{% endblock title %}
+{% block content %}
+<div class="row justify-content-center:">
+  <div class="col-md-6 col-lg-5">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <h2>{{ form_title }}</h2>
+        <form method="post">
+          {% csrf_token %}
+            {% for field in form %}
+              <div class="mb-3">
+                <div>
+                  <label class="form-label">{{ field.label_tag }}</label>
+                  {{ field }}
+                  {% if field.errors %}<div class="alert alert-danger py-1 mt-1">{{ field.errors|striptags }}</div>{% endif %}
+                </div>
+              </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary w-100">Add</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock content %}
