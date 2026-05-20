@@ -10,3 +10,8 @@ dependencies = [
     "djangorestframework-simplejwt>=5.5.1",
     "psycopg2-binary>=2.9.12",
 ]
+
+[dependency-groups]
+dev = [
+    "djlint>=1.36.4",
+]

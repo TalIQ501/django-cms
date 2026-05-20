@@ -1,7 +1,19 @@
 from django.urls import path
-from .views import login_view, profile_view
+from django.contrib.auth.views import LoginView
+from .views import logout_view, dashboard_view
+from .forms import LoginForm
+
+app_name= "users"
 
 urlpatterns = [
-    path('login/', login_view, name='login'),
-    path('profile/', profile_view, name='profile')
+    path(
+        'login/', 
+        LoginView.as_view(
+            authentication_form=LoginForm,
+            template_name='users/login.html'
+        ),
+        name='login'
+    ),
+    path('logout/', logout_view, name='logout'),
+    path('dashboard/', dashboard_view, name='dashboard')
 ]
