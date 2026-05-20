@@ -1,24 +1,10 @@
-<h1>Login</h1>
-
-<form method="POST">
-    {% csrf_token %}
-
-    <input 
-        type="text" 
-        name="username" 
-        placeholder="Username"
-    >
-    <input 
-        type="password" 
-        name="password" 
-        placeholder="Password"
-    >
-
-    <button type="submit">
-        Login
-    </button>
-</form>
-
-{% if error %}
-    <p>{{ error }}</p>
-{% endif %}
+{% extends "base.html" %}
+{% block title %}
+{% endblock title %}
+{% block content %}
+  <h1>Login</h1>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %} {{ form.as_p }}
+    <button type="post">Login</button>
+  </form>
+{% endblock content %}
