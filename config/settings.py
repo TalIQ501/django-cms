@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django_tables2',
     'users',
+    'companies',
     'offices',
     'complaints'
 ]

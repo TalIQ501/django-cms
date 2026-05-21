@@ -1,5 +1,3 @@
-from typing import Any
-
 from django.shortcuts import render, redirect
 from django.views.generic import UpdateView, DeleteView
 from django.urls import reverse_lazy
@@ -14,9 +12,9 @@ from .tables import OfficeTable, OfficeTypeTable, BuildingTable
 class OfficesView(SingleTableView):
     model = Office
     table_class = OfficeTable
-    template_name = "shared/form_template.html"
+    template_name = "shared/table_template.html"
 
-    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+    def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
         context["heading"] = "Offices"
@@ -26,20 +24,20 @@ class OfficesView(SingleTableView):
 class OfficeUpdateView(UpdateView):
     model = Office
     form_class = OfficeForm
-    template_name = 'forms/office_form.html'
+    template_name = 'shared/form_template.html'
     success_url = reverse_lazy('offices')
 
 class OfficeDeleteView(DeleteView):
     model = Office
-    template_name = "forms/office_confirm_delete.html"
+    template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy("offices")
 
 class OfficeTypesView(SingleTableView):
     model = OfficeType
     table_class = OfficeTypeTable
-    template_name = "offices/offices.html"
+    template_name = "shared/table_template.html"
 
-    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+    def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
         context["heading"] = "Office Types"
@@ -49,20 +47,20 @@ class OfficeTypesView(SingleTableView):
 class OfficeTypeUpdateView(UpdateView):
     model = OfficeType
     form_class = OfficeTypeForm
-    template_name = 'forms/office_form.html'
+    template_name = 'shared/form_template.html'
     success_url = reverse_lazy('office_types')
 
 class OfficeTypeDeleteView(DeleteView):
     model = OfficeType
-    template_name = "forms/office_confirm_delete.html"
+    template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy("office_types")
     
 class BuildingsView(SingleTableView):
     model = Building
     table_class = BuildingTable
-    template_name = "shared/form_template.html"
+    template_name = "shared/table_template.html"
 
-    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+    def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
         context["heading"] = "Buildings"
@@ -77,7 +75,7 @@ class BuildingUpdateView(UpdateView):
 
 class BuildingDeleteView(DeleteView):
     model = Building
-    template_name = "forms/office_confirm_delete.html"
+    template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy("buildings")
 
 
