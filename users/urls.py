@@ -10,7 +10,8 @@ urlpatterns = [
         'login/', 
         LoginView.as_view(
             authentication_form=LoginForm,
-            template_name='users/login.html'
+            template_name='users/login.html',
+            redirect_authenticated_user=True
         ),
         name='login'
     ),

@@ -31,7 +31,7 @@ def register_view(request):
 
             login(request, user)
 
-            return("profile")
+            return("users:dashboard")
         
     else:
         form = RegisterForm()
