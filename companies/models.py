@@ -2,15 +2,24 @@ from django.db import models
 import uuid
 
 # Create your models here.
-class Companies(models.Model):
+class Company(models.Model):
     id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,
         editable=False
     )
     name = models.CharField()
-    status = models.CharField()
-    company_abbr = models.CharField(
+
+    STATUS_CHOICES = [
+        ('active', 'ACTIVE'),
+        ('inactive', 'IN-ACTIVE')
+    ]
+
+    status = models.CharField(
+        choices=STATUS_CHOICES,
+        default='ACTIVE'
+    )
+    abbr = models.CharField(
         max_length=5
     )
     trs_time = models.DateTimeField(auto_now_add=True)

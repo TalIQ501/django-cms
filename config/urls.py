@@ -21,6 +21,7 @@ from django.views.generic import RedirectView
 urlpatterns = [
     path("", RedirectView.as_view(pattern_name="users:dashboard")),
     path('users/', include('users.urls')),
+    path('companies/', include('companies.urls')),
     path('admin/', admin.site.urls),
     path('offices/', include('offices.urls')),
 ]
