@@ -47,5 +47,5 @@ def register_view(request):
 def logout_view(request):
     if request.method == 'POST':
         logout(request)
-        return redirect('loging')
-    return redirect('profile')
+        return redirect('users:login')
+    return redirect('users:dashboard')

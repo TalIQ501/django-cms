@@ -25,12 +25,12 @@ class OfficeUpdateView(UpdateView):
     model = Office
     form_class = OfficeForm
     template_name = 'shared/form_template.html'
-    success_url = reverse_lazy('offices')
+    success_url = reverse_lazy('offices:list')
 
 class OfficeDeleteView(DeleteView):
     model = Office
     template_name = "shared/confirm_delete_template.html"
-    success_url = reverse_lazy("offices")
+    success_url = reverse_lazy("offices:list")
 
 class OfficeTypesView(SingleTableView):
     model = OfficeType
@@ -48,12 +48,12 @@ class OfficeTypeUpdateView(UpdateView):
     model = OfficeType
     form_class = OfficeTypeForm
     template_name = 'shared/form_template.html'
-    success_url = reverse_lazy('office_types')
+    success_url = reverse_lazy('offices:office_types-list')
 
 class OfficeTypeDeleteView(DeleteView):
     model = OfficeType
     template_name = "shared/confirm_delete_template.html"
-    success_url = reverse_lazy("office_types")
+    success_url = reverse_lazy("offices:office_types-list")
     
 class BuildingsView(SingleTableView):
     model = Building
@@ -71,12 +71,12 @@ class BuildingUpdateView(UpdateView):
     model = Building
     form_class = BuildingForm
     template_name = "shared/form_template.html"
-    success_url = reverse_lazy("buildings")
+    success_url = reverse_lazy("offices:buildings-list")
 
 class BuildingDeleteView(DeleteView):
     model = Building
     template_name = "shared/confirm_delete_template.html"
-    success_url = reverse_lazy("buildings")
+    success_url = reverse_lazy("offices:buildings-list")
 
 
 def create_office_type_view(request):
@@ -86,7 +86,7 @@ def create_office_type_view(request):
         if form.is_valid():
             form.save()
 
-            return redirect('offices')
+            return redirect('offices:office-types-list')
         
     else:
         form = OfficeTypeForm()
@@ -107,7 +107,7 @@ def create_buildings_view(request):
         if form.is_valid():
             form.save()
 
-            return redirect('offices')
+            return redirect('offices:buildings')
         
     else:
         form = BuildingForm()
@@ -128,7 +128,7 @@ def create_office_view(request):
         if form.is_valid():
             form.save()
 
-            return redirect('offices')
+            return redirect('offices:list')
         
     else:
         form = OfficeForm()
