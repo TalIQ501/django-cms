@@ -35,8 +35,8 @@ class BuildingTable(tables.Table):
         fields = ("name", "address")
 
     def render_actions(self, record):
-        edit_url = reverse("offices:building-edit", args=[record.id])
-        delete_url = reverse("offices:building-delete", args=[record.id])
+        edit_url = reverse("offices:buildings-edit", args=[record.id])
+        delete_url = reverse("offices:buildings-delete", args=[record.id])
             
         return(format_html(
             '''

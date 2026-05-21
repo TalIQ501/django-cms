@@ -25,12 +25,12 @@ class OfficeUpdateView(UpdateView):
     model = Office
     form_class = OfficeForm
     template_name = 'shared/form_template.html'
-    success_url = reverse_lazy('offices:list')
+    success_url = reverse_lazy('offices:offices-list')
 
 class OfficeDeleteView(DeleteView):
     model = Office
     template_name = "shared/confirm_delete_template.html"
-    success_url = reverse_lazy("offices:list")
+    success_url = reverse_lazy("offices:offices-list")
 
 class OfficeTypesView(SingleTableView):
     model = OfficeType
@@ -128,7 +128,7 @@ def create_office_view(request):
         if form.is_valid():
             form.save()
 
-            return redirect('offices:list')
+            return redirect('offices:offices-list')
         
     else:
         form = OfficeForm()
