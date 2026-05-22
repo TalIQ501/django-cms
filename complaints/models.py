@@ -4,33 +4,41 @@ import uuid
 
 from users.models import User
 
-# Create your models here.
-class ComplaintType(models.Model):
-    id = models.AutoField(primary_key=True)
-    name = models.TextField()
-    trs_time = models.DateTimeField(auto_now_add=True)
-    time_to_complete = models.IntegerField()
-    created = models.DateTimeField()
-    created_by = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE
-    )
-
-class ComplaintSubCategory(models.Model):
-    id = models.AutoField(primary_key=True)
-    name = models.CharField()
-    trs_time = models.DateTimeField(auto_now_add=True)
-    created = models.DateTimeField()
-    created_by = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE
-    )
-
 class ComplaintCategory(models.Model):
     id = models.AutoField(primary_key=True)
     name = models.CharField()
     trs_time = models.DateTimeField(auto_now_add=True)
-    activeUserId = models.ForeignKey(
+    active_user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE
+    )
+
+# Create your models here.
+class ComplaintSubCategory(models.Model):
+    id = models.AutoField(primary_key=True)
+    name = models.CharField()
+    trs_time = models.DateTimeField(auto_now_add=True)
+    complaint_category = models.ForeignKey(
+        ComplaintCategory,
+        on_delete=models.CASCADE
+    )
+    created = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE
+    )
+
+class ComplaintType(models.Model):
+    id = models.AutoField(primary_key=True)
+    name = models.TextField()
+    trs_time = models.DateTimeField(auto_now_add=True)
+    complaint_subcategory = models.ForeignKey(
+        ComplaintSubCategory,
+        on_delete=models.CASCADE
+    )
+    time_to_complete = models.IntegerField()
+    created = models.DateTimeField()
+    created_by = models.ForeignKey(
         User,
         on_delete=models.CASCADE
     )

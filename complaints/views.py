@@ -1,3 +1,142 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.views.generic import UpdateView, DeleteView
+from django.urls import reverse_lazy
+from django_tables2 import SingleTableView
+
+from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType
+from .forms import ComplaintCategoryForm, ComplaintSubCategoryForm, ComplaintTypeForm
+from .tables import ComplaintCategoryTable, ComplaintSubCategoryTable, ComplaintTypeTable
 
 # Create your views here.
+class ComplaintCategoriesView(SingleTableView):
+    model = ComplaintCategory
+    table_class = ComplaintCategoryTable
+    template_name = "shared/table_template.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context['heading'] = 'Complaint Categories'
+
+        return context
+        
+    
+class ComplaintCategoriesUpdateView(SingleTableView):
+    model = ComplaintCategory
+    form_class = ComplaintCategoryForm
+    template_name = 'shared/form_template.html'
+    success_url = reverse_lazy('complaints:complaint-categories-list')
+    
+class ComplaintCategoriesDeleteView(DeleteView):
+    model = ComplaintCategory
+    template_name = "shared/confirm_delete_template.html"
+    success_url = reverse_lazy("complaints:categories-list")
+
+class ComplaintSubCategoriesView(SingleTableView):
+    model = ComplaintSubCategory
+    table_class = ComplaintSubCategoryTable
+    template_name = "shared/table_template.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context['heading'] = 'Complaint Sub Categories'
+
+        return context
+    
+class ComplaintSubCategoryUpdateView(SingleTableView):
+    model = ComplaintSubCategory
+    form_class = ComplaintSubCategoryForm
+    template_name = 'shared/form_template.html'
+    success_url = reverse_lazy('complaints:complaint-subcategories-list')
+
+class ComplaintSubCategoryDeleteView(DeleteView):
+    model = ComplaintSubCategory
+    template_name = "shared/confirm_delete_template.html"
+    success_url = reverse_lazy("complaints:complaint-subcategories-list")
+        
+class ComplaintTypesView(SingleTableView):
+    model = ComplaintType
+    table_class = ComplaintTypeTable
+    template_name = "shared/table_template.html"
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context['heading'] = 'Complaint Types'
+
+        return context
+    
+class ComplaintTypeUpdateView(SingleTableView):
+    model = ComplaintType
+    form_class = ComplaintSubCategoryForm
+    template_name = 'shared/form_template.html'
+    success_url = reverse_lazy('complaints:complaint-types-list')
+
+class ComplaintTypeDeleteView(DeleteView):
+    model = ComplaintType
+    template_name = "shared/confirm_delete_template.html"
+    success_url = reverse_lazy("complaints:complaint-types-list")
+
+def create_complaint_categories_view(request):
+    if request.method == 'POST':
+        form = ComplaintCategoryForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+
+            return redirect('')
+        
+    else:
+        form = ComplaintCategoryForm()
+
+    return render(
+        request,
+        "shared/form_template.html",
+        {
+            'form': form,
+            'form_title': 'Create Complaint Category'
+        }
+    )
+
+def create_complaint_subcategories_view(request):
+    if request.method == 'POST':
+        form = ComplaintSubCategoryForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+
+            return redirect('')
+        
+    else:
+        form = ComplaintSubCategoryForm()
+
+    return render(
+        request,
+        "shared/form_template.html",
+        {
+            'form': form,
+            'form_title': 'Create Complaint Sub Category'
+        }
+    )
+
+def create_complaint_types_view(request):
+    if request.method == 'POST':
+        form = ComplaintTypeForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+
+            return redirect('')
+        
+    else:
+        form = ComplaintTypeForm()
+
+    return render(
+        request,
+        "shared/form_template.html",
+        {
+            'form': form,
+            'form_title': 'Create Complaint Type'
+        }
+    )

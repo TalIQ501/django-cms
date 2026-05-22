@@ -1,0 +1,60 @@
+from django import forms
+
+from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType
+
+class ComplaintCategoryForm(forms.ModelForm):
+    class Meta:
+        model = ComplaintCategory
+
+        fields = [
+            'name'
+        ]
+
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter Complaint Category'
+            })
+        }
+
+class ComplaintSubCategoryForm(forms.ModelForm):
+    class Meta:
+        model = ComplaintSubCategory
+
+        fields = [
+            'name',
+            'complaint_category'
+        ]
+
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter Complaint Category'
+            }),
+            'complaint_category': forms.Select(attrs={
+                'class': 'form-select'
+            })
+        }
+
+class ComplaintTypeForm(forms.ModelForm):
+    class Meta:
+        model = ComplaintType
+
+        fields = [
+            'name',
+            'time_to_complete',
+            'complaint_subcategory'
+        ]
+
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter Complaint Category'
+            }),
+            'time_to_complete': forms.NumberInput(attrs={
+                'class': 'form-control'
+            }),
+            'complaint_subcategory': forms.Select(attrs={
+                'class': 'form-select'
+            })
+        }
