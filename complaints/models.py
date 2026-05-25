@@ -1,4 +1,5 @@
 from django.db import models
+from django.conf import settings
 
 import uuid
 
@@ -12,6 +13,9 @@ class ComplaintCategory(models.Model):
         User,
         on_delete=models.CASCADE
     )
+
+    def __str__(self) -> str:
+        return self.name
 
 # Create your models here.
 class ComplaintSubCategory(models.Model):
@@ -28,6 +32,9 @@ class ComplaintSubCategory(models.Model):
         on_delete=models.CASCADE
     )
 
+    def __str__(self) -> str:
+        return self.name
+
 class ComplaintType(models.Model):
     id = models.AutoField(primary_key=True)
     name = models.TextField()
@@ -43,17 +50,26 @@ class ComplaintType(models.Model):
         on_delete=models.CASCADE
     )
 
+    def __str__(self) -> str:
+        return self.name
+
 class Complaint(models.Model):
     id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,
         editable=False
     )
-    date_registered = models.DateTimeField()
+    date_registered = models.DateTimeField(auto_now_add=True)
     description = models.CharField()
     status = models.CharField()
+    priority = models.PositiveSmallIntegerField(
+        default=1
+    )
     trs_time = models.DateTimeField(auto_now_add=True)
     ext_no = models.IntegerField()
+    resolution_hours = models.PositiveSmallIntegerField(
+        default=1
+    )
     complaint_type = models.ForeignKey(
         ComplaintType,
         on_delete=models.SET_NULL,
@@ -67,7 +83,7 @@ class ComplaintLog(models.Model):
         editable=False
     )
     marked_by = models.ForeignKey(
-        User,
+        settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         related_name='log_marked_by'
@@ -102,4 +118,3 @@ class ActionLog(models.Model):
         User,
         on_delete=models.CASCADE
     )
-    

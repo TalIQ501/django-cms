@@ -58,3 +58,21 @@ class ComplaintTypeForm(forms.ModelForm):
                 'class': 'form-select'
             })
         }
+
+class ComplaintForm(forms.ModelForm):
+    class Meta:
+        model = Complaint
+
+        fields = [
+            'description',
+            'priority',
+            
+        ]
+
+        widgets = {
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'placeholder': 'Complaint Description',
+                'rows': 3
+            })
+        }

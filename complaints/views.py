@@ -3,8 +3,8 @@ from django.views.generic import UpdateView, DeleteView
 from django.urls import reverse_lazy
 from django_tables2 import SingleTableView
 
-from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType
-from .forms import ComplaintCategoryForm, ComplaintSubCategoryForm, ComplaintTypeForm
+from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType, ComplaintLog, ActionLog
+from .forms import ComplaintCategoryForm, ComplaintSubCategoryForm, ComplaintTypeForm, ComplaintForm
 from .tables import ComplaintCategoryTable, ComplaintSubCategoryTable, ComplaintTypeTable
 
 # Create your views here.
@@ -85,7 +85,7 @@ def create_complaint_categories_view(request):
         if form.is_valid():
             form.save()
 
-            return redirect('')
+            return redirect('complaints:complaint-categories')
         
     else:
         form = ComplaintCategoryForm()
@@ -106,7 +106,7 @@ def create_complaint_subcategories_view(request):
         if form.is_valid():
             form.save()
 
-            return redirect('')
+            return redirect('complaints:complaint-subcategories')
         
     else:
         form = ComplaintSubCategoryForm()
@@ -127,7 +127,7 @@ def create_complaint_types_view(request):
         if form.is_valid():
             form.save()
 
-            return redirect('')
+            return redirect('complaints:complaint-types')
         
     else:
         form = ComplaintTypeForm()
@@ -140,3 +140,12 @@ def create_complaint_types_view(request):
             'form_title': 'Create Complaint Type'
         }
     )
+
+def submit_complaint_view(request):
+    if request.method == 'POST':
+        form = ComplaintForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+
+            return(redirect(''))
