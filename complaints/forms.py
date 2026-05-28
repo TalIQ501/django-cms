@@ -66,7 +66,8 @@ class ComplaintForm(forms.ModelForm):
         fields = [
             'description',
             'priority',
-            
+            'ext_no',
+            'complaint-type'
         ]
 
         widgets = {
@@ -74,5 +75,11 @@ class ComplaintForm(forms.ModelForm):
                 'class': 'form-control',
                 'placeholder': 'Complaint Description',
                 'rows': 3
-            })
+            }),
+            'ext_no': forms.CharField(attrs={
+                'class': 'form-control'
+            }),
+            'priority': forms.Select(attrs={
+                'class': 'form-select',
+            }),
         }

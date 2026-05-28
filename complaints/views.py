@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect
 from django.views.generic import UpdateView, DeleteView
 from django.urls import reverse_lazy
+from django.http import JsonResponse
 from django_tables2 import SingleTableView
 
 from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType, ComplaintLog, ActionLog
@@ -78,6 +79,18 @@ class ComplaintTypeDeleteView(DeleteView):
     template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy("complaints:complaint-types-list")
 
+class ComplaintView(SingleTableView):
+    model = Complaint
+    form_class = ComplaintForm()
+    template_name = 'shared/table_template.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context['heading'] = 'Complaints'
+
+        return context
+
 def create_complaint_categories_view(request):
     if request.method == 'POST':
         form = ComplaintCategoryForm(request.POST)
@@ -145,7 +158,23 @@ def submit_complaint_view(request):
     if request.method == 'POST':
         form = ComplaintForm(request.POST)
 
-        if form.is_valid():
-            form.save()
+        categories = ComplaintCategory.objects.all()
 
-            return(redirect(''))
+        if form.is_valid():
+            complaint = form.save(commit=False)
+
+            complaint.created_by = request.user
+
+            complaint.save()
+
+            return(redirect('complaints:list'))
+        
+    return render(
+        request,
+        "forms/complaint_form.html",
+        {
+            form: form,
+            categories: categories
+        }
+    )
+        

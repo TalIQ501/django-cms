@@ -3,6 +3,45 @@
 {% endblock title %}
 {% block content %}
     <form method="post">
-        
+        {% csrf_token %}
+        {% for field in form %}
+            {% if field.name != "complaint_type" || field.name != "description" %}
+                <div class="mb-3">
+                    <div>
+                        <label class="form-label">{{ field.label_tag }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="alert alert-danger py-1 mt-1">{{ field.errors|striptags }}</div>{% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+        <div class="mb-3">
+            <div>
+                <label class="form-label">Complaint Category</label>
+                <select name="complaint-category" id="complaint-category">
+                    <option value="">Select Complaint Category</option>
+                    {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="mb-3">
+            <div>
+                <label class="form-label">Complaint Sub-Category</label>
+                <select name="complaint-subcategory" id="complaint-subcategory">
+                    <option value="">Select Sub-Category</option>
+                    {% for s in subcategories %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="mb-3">
+            <div>
+                <label class="form-label">Complaint Type</label>
+                <select name="complaint-type" id="complaint-type">
+                    <option value="">Select Complaint Type</option>
+                    {% for t in type %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Add</button>
     </form>
 {% endblock content %}

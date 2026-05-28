@@ -52,6 +52,7 @@ class ComplaintType(models.Model):
 
     def __str__(self) -> str:
         return self.name
+    
 
 class Complaint(models.Model):
     id = models.UUIDField(
@@ -76,7 +77,7 @@ class Complaint(models.Model):
         null=True
     )
     
-class ComplaintLog(models.Model):
+class ComplaintActionLog(models.Model):
     id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,
@@ -95,26 +96,10 @@ class ComplaintLog(models.Model):
         related_name='log_marked_to'
     )
     mark_level = models.IntegerField()
+    remarks = models.CharField()
     order_by = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
         related_name='log_order_by'
     )
     trs_time = models.DateTimeField(auto_now_add=True)
-
-class ActionLog(models.Model):
-    id = models.UUIDField(
-        primary_key=True,
-        default=uuid.uuid4,
-        editable=False
-    )
-    action_date = models.DateTimeField()
-    remarks = models.CharField()
-    complaint_id = models.ForeignKey(
-        Complaint,
-        on_delete=models.CASCADE
-    )
-    created_by = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE
-    )
