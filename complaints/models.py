@@ -3,16 +3,20 @@ from django.conf import settings
 
 import uuid
 
-from users.models import User
-
 class ComplaintCategory(models.Model):
     id = models.AutoField(primary_key=True)
     name = models.CharField()
-    trs_time = models.DateTimeField(auto_now_add=True)
     active_user = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='complaint_category_active_user'
     )
+    added_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='complaint_category_added_by'
+    )
+    trs_time = models.DateTimeField(auto_now_add=True)
 
     def __str__(self) -> str:
         return self.name
@@ -21,16 +25,15 @@ class ComplaintCategory(models.Model):
 class ComplaintSubCategory(models.Model):
     id = models.AutoField(primary_key=True)
     name = models.CharField()
-    trs_time = models.DateTimeField(auto_now_add=True)
     complaint_category = models.ForeignKey(
         ComplaintCategory,
         on_delete=models.CASCADE
     )
-    created = models.DateTimeField(auto_now_add=True)
-    created_by = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE
+    added_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT
     )
+    trs_time = models.DateTimeField(auto_now_add=True)
 
     def __str__(self) -> str:
         return self.name
@@ -38,17 +41,17 @@ class ComplaintSubCategory(models.Model):
 class ComplaintType(models.Model):
     id = models.AutoField(primary_key=True)
     name = models.TextField()
-    trs_time = models.DateTimeField(auto_now_add=True)
     complaint_subcategory = models.ForeignKey(
         ComplaintSubCategory,
         on_delete=models.CASCADE
     )
     time_to_complete = models.IntegerField()
     created = models.DateTimeField()
-    created_by = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE
+    added_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT
     )
+    trs_time = models.DateTimeField(auto_now_add=True)
 
     def __str__(self) -> str:
         return self.name
@@ -66,7 +69,6 @@ class Complaint(models.Model):
     priority = models.PositiveSmallIntegerField(
         default=1
     )
-    trs_time = models.DateTimeField(auto_now_add=True)
     ext_no = models.IntegerField()
     resolution_hours = models.PositiveSmallIntegerField(
         default=1
@@ -76,6 +78,7 @@ class Complaint(models.Model):
         on_delete=models.SET_NULL,
         null=True
     )
+    trs_time = models.DateTimeField(auto_now_add=True)
     
 class ComplaintActionLog(models.Model):
     id = models.UUIDField(
@@ -85,21 +88,19 @@ class ComplaintActionLog(models.Model):
     )
     marked_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
-        null=True,
+        on_delete=models.PROTECT,
         related_name='log_marked_by'
     )
     marked_to = models.ForeignKey(
-        User,
-        on_delete=models.SET_NULL,
-        null=True,
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
         related_name='log_marked_to'
     )
     mark_level = models.IntegerField()
     remarks = models.CharField()
     order_by = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
         related_name='log_order_by'
     )
     trs_time = models.DateTimeField(auto_now_add=True)

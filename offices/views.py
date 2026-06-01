@@ -87,7 +87,11 @@ def create_office_type_view(request):
         form = OfficeTypeForm(request.POST)
         
         if form.is_valid():
-            form.save()
+            result = form.save()
+
+            result.added_by = request.user
+
+            result.save()
 
             return redirect('offices:types-list')
         
@@ -108,7 +112,11 @@ def create_buildings_view(request):
         form = BuildingForm(request.POST)
 
         if form.is_valid():
-            form.save()
+            result = form.save(commit=False)
+
+            result.added_by = request.user
+
+            result.save()
 
             return redirect('offices:buildings')
         
@@ -129,7 +137,11 @@ def create_office_view(request):
         form = OfficeForm(request.POST)
 
         if form.is_valid():
-            form.save()
+            result = form.save()
+
+            result.added_by = request.user
+
+            result.save()
 
             return redirect('offices:list')
         

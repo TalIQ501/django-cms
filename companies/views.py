@@ -23,6 +23,7 @@ class CompaniesView(SingleTableView):
     
 class CompanyUpdateView(UpdateView):
     model = Company
+    form_class = CompanyForm
     template_name = "shared/form_template.html"
 
     def get_context_data(self, **kwargs):
@@ -42,7 +43,11 @@ def create_company_view(request):
         form = CompanyForm(request.POST)
 
         if form.is_valid():
-            form.save()
+            result = form.save()
+
+            result.added_by = request.user
+
+            result.save()
 
             return redirect('companies:list')
         

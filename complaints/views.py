@@ -22,12 +22,11 @@ class ComplaintCategoriesView(SingleTableView):
 
         return context
         
-    
-class ComplaintCategoriesUpdateView(SingleTableView):
+class ComplaintCategoriesUpdateView(UpdateView):
     model = ComplaintCategory
     form_class = ComplaintCategoryForm
     template_name = 'shared/form_template.html'
-    success_url = reverse_lazy('complaints:complaint-categories-list')
+    success_url = reverse_lazy('complaints:categories-list')
     
 class ComplaintCategoriesDeleteView(DeleteView):
     model = ComplaintCategory
@@ -51,12 +50,12 @@ class ComplaintSubCategoryUpdateView(UpdateView):
     model = ComplaintSubCategory
     form_class = ComplaintSubCategoryForm
     template_name = 'shared/form_template.html'
-    success_url = reverse_lazy('complaints:complaint-subcategories-list')
+    success_url = reverse_lazy('complaints:subcategories-list')
 
 class ComplaintSubCategoryDeleteView(DeleteView):
     model = ComplaintSubCategory
     template_name = "shared/confirm_delete_template.html"
-    success_url = reverse_lazy("complaints:complaint-subcategories-list")
+    success_url = reverse_lazy("complaints:subcategories-list")
         
 class ComplaintTypesView(SingleTableView):
     model = ComplaintType
@@ -75,12 +74,12 @@ class ComplaintTypeUpdateView(UpdateView):
     model = ComplaintType
     form_class = ComplaintSubCategoryForm
     template_name = 'shared/form_template.html'
-    success_url = reverse_lazy('complaints:complaint-types-list')
+    success_url = reverse_lazy('complaints:types-list')
 
 class ComplaintTypeDeleteView(DeleteView):
     model = ComplaintType
     template_name = "shared/confirm_delete_template.html"
-    success_url = reverse_lazy("complaints:complaint-types-list")
+    success_url = reverse_lazy("complaints:types-list")
 
 class ComplaintView(SingleTableView):
     model = Complaint
@@ -99,9 +98,13 @@ def create_complaint_categories_view(request):
         form = ComplaintCategoryForm(request.POST)
 
         if form.is_valid():
-            form.save()
+            result = form.save()
 
-            return redirect('complaints:complaint-categories')
+            result.added_by = request.user
+
+            result.save()
+
+            return redirect('complaints:categories-list')
         
     else:
         form = ComplaintCategoryForm()
@@ -120,9 +123,13 @@ def create_complaint_subcategories_view(request):
         form = ComplaintSubCategoryForm(request.POST)
 
         if form.is_valid():
-            form.save()
+            result = form.save()
 
-            return redirect('complaints:complaint-subcategories')
+            result.added_by = request.user
+
+            result.save()
+
+            return redirect('complaints:subcategories-list')
         
     else:
         form = ComplaintSubCategoryForm()
@@ -141,9 +148,13 @@ def create_complaint_types_view(request):
         form = ComplaintTypeForm(request.POST)
 
         if form.is_valid():
-            form.save()
+            result = form.save()
 
-            return redirect('complaints:complaint-types')
+            result.added_by = request.user
+
+            result.save()
+
+            return redirect('complaints:types-list')
         
     else:
         form = ComplaintTypeForm()
@@ -164,9 +175,12 @@ def submit_complaint_view(request):
         form = ComplaintForm(request.POST)
 
         if form.is_valid():
-            complaint = form.save(commit=False)
-            complaint.created_by = request.user
-            complaint.save()
+            result = form.save()
+
+            result.added_by = request.user
+
+            result.save()
+
             return redirect('complaints:list')
 
     else:

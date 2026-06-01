@@ -7,13 +7,17 @@ class ComplaintCategoryForm(forms.ModelForm):
         model = ComplaintCategory
 
         fields = [
-            'name'
+            'name',
+            'active_user'
         ]
 
         widgets = {
             'name': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Enter Complaint Category'
+            }),
+            'active_user': forms.Select(attrs={
+                'class': 'form-select'
             })
         }
 

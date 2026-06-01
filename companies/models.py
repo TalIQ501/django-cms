@@ -1,4 +1,5 @@
 from django.db import models
+from django.conf import settings
 import uuid
 
 # Create your models here.
@@ -21,6 +22,10 @@ class Company(models.Model):
     )
     abbr = models.CharField(
         max_length=5
+    )
+    added_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE
     )
     trs_time = models.DateTimeField(auto_now_add=True)
 

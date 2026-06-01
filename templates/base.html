@@ -49,8 +49,7 @@
                             <a class="sidebar-sublink d-block text-white-50 mb-1"
                                href="{% url 'complaints:submit' %}">Submit Complaint</a>
                             {% if request.user.is_staff %}
-                                <a class="sidebar-sublink d-block text-white-50 mb-1" href="#">Assign Complaints</a>
-                                <a class="sidebar-sublink d-block text-white-50 mb-1" href="#">Reports</a>
+                                
                             {% endif %}
                         </div>
                     </div>
@@ -62,7 +61,7 @@
                            href="#orgMenu"
                            role="button"
                            aria-expanded="false">
-                            <span><i class="bi bi-building me-2"></i>Setup Forms</span>
+                            <span><i class="bi bi-building me-2"></i>Setup</span>
                             <i class="bi bi-chevron-down chevron-icon"></i>
                         </a>
                         <div class="collapse" id="orgMenu">

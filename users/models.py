@@ -1,5 +1,6 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.conf import settings
 
 class Department(models.Model):
     id = models.AutoField(
@@ -7,6 +8,11 @@ class Department(models.Model):
     )
     name = models.CharField()
     status = models.CharField()
+    added_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='dept_added_by'
+    )
     trs_time = models.DateTimeField(auto_now_add=True)
 
 class User(AbstractUser):
