@@ -4,7 +4,7 @@ from django.urls import reverse_lazy
 from django.http import JsonResponse
 from django_tables2 import SingleTableView
 
-from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType, ComplaintLog, ActionLog
+from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType, ComplaintActionLog
 from .forms import ComplaintCategoryForm, ComplaintSubCategoryForm, ComplaintTypeForm, ComplaintForm
 from .tables import ComplaintCategoryTable, ComplaintSubCategoryTable, ComplaintTypeTable
 
@@ -45,7 +45,7 @@ class ComplaintSubCategoriesView(SingleTableView):
 
         return context
     
-class ComplaintSubCategoryUpdateView(SingleTableView):
+class ComplaintSubCategoryUpdateView(UpdateView):
     model = ComplaintSubCategory
     form_class = ComplaintSubCategoryForm
     template_name = 'shared/form_template.html'
@@ -68,7 +68,7 @@ class ComplaintTypesView(SingleTableView):
 
         return context
     
-class ComplaintTypeUpdateView(SingleTableView):
+class ComplaintTypeUpdateView(UpdateView):
     model = ComplaintType
     form_class = ComplaintSubCategoryForm
     template_name = 'shared/form_template.html'
@@ -155,26 +155,26 @@ def create_complaint_types_view(request):
     )
 
 def submit_complaint_view(request):
+    categories = ComplaintCategory.objects.all()
+
     if request.method == 'POST':
         form = ComplaintForm(request.POST)
 
-        categories = ComplaintCategory.objects.all()
-
         if form.is_valid():
             complaint = form.save(commit=False)
-
             complaint.created_by = request.user
-
             complaint.save()
+            return redirect('complaints:list')
 
-            return(redirect('complaints:list'))
-        
+    else:
+        form = ComplaintForm()
+
     return render(
         request,
         "forms/complaint_form.html",
         {
-            form: form,
-            categories: categories
+            "form": form,
+            "categories": categories
         }
     )
         

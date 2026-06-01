@@ -45,7 +45,9 @@
                     <div class="collapse" id="complaintsMenu">
                         <div class="sidebar-submenu ps-3 mt-1">
                             <a class="sidebar-sublink d-block text-white-50 mb-1"
-                               href="{% url 'users:dashboard' %}">Complaints</a>
+                               href="{% url 'complaints:list' %}">Complaints</a>
+                            <a class="sidebar-sublink d-block text-white-50 mb-1"
+                               href="{% url 'complaints:submit' %}">Submit Complaint</a>
                             {% if request.user.is_staff %}
                                 <a class="sidebar-sublink d-block text-white-50 mb-1" href="#">Assign Complaints</a>
                                 <a class="sidebar-sublink d-block text-white-50 mb-1" href="#">Reports</a>
@@ -53,7 +55,6 @@
                         </div>
                     </div>
                 </div>
-                <!-- Organization (admin/manager only) -->
                 {% if request.user.is_staff %}
                     <div class="sidebar-section mb-1">
                         <a class="sidebar-link sidebar-toggle d-flex align-items-center justify-content-between text-white"
@@ -61,7 +62,7 @@
                            href="#orgMenu"
                            role="button"
                            aria-expanded="false">
-                            <span><i class="bi bi-building me-2"></i>Organization</span>
+                            <span><i class="bi bi-building me-2"></i>Setup Forms</span>
                             <i class="bi bi-chevron-down chevron-icon"></i>
                         </a>
                         <div class="collapse" id="orgMenu">
@@ -74,6 +75,12 @@
                                    href="{% url 'offices:office-types-list' %}">Office Types</a>
                                 <a class="sidebar-sublink d-block text-white-50 mb-1"
                                    href="{% url 'offices:buildings-list' %}">Buildings</a>
+                                <a class="sidebar-sublink d-block text-white-50 mb-1"
+                                   href="{% url 'complaints:categories-list' %}">Complaint Categories</a>
+                                <a class="sidebar-sublink d-block text-white-50 mb-1"
+                                   href="{% url 'complaints:subcategories-list' %}">Complaint Sub-Categories</a>
+                                <a class="sidebar-sublink d-block text-white-50 mb-1"
+                                   href="{% url 'complaints:types-list' %}">Complaint Types</a>
                             </div>
                         </div>
                     </div>

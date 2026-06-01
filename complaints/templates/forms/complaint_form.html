@@ -5,7 +5,7 @@
     <form method="post">
         {% csrf_token %}
         {% for field in form %}
-            {% if field.name != "complaint_type" || field.name != "description" %}
+            {% if field.name != "complaint_type" and field.name != "description" %}
                 <div class="mb-3">
                     <div>
                         <label class="form-label">{{ field.label_tag }}</label>
@@ -38,7 +38,7 @@
                 <label class="form-label">Complaint Type</label>
                 <select name="complaint-type" id="complaint-type">
                     <option value="">Select Complaint Type</option>
-                    {% for t in type %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
+                    {% for t in types %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
                 </select>
             </div>
         </div>
