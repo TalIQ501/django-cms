@@ -14,8 +14,8 @@ class OfficeTypeTable(tables.Table):
         fields = ("name", "trs_time")
 
     def render_actions(self, record):
-        edit_url = reverse("offices:office-types-edit", args=[record.id])
-        delete_url = reverse("offices:office-types-delete", args=[record.id])
+        edit_url = reverse("offices:types-edit", args=[record.id])
+        delete_url = reverse("offices:types-delete", args=[record.id])
             
         return(format_html(
             '''
@@ -56,8 +56,8 @@ class OfficeTable(tables.Table):
         fields = ("office_no", "floor_no", "office_status", "office_type", "building")
 
     def render_actions(self, record):
-        edit_url = reverse("offices:offices-edit", args=[record.id])
-        delete_url = reverse("offices:offices-delete", args=[record.id])
+        edit_url = reverse("offices:edit", args=[record.id])
+        delete_url = reverse("offices:delete", args=[record.id])
             
         return(format_html(
             '''

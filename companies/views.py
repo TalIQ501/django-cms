@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
 from django.views.generic import UpdateView, DeleteView
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django_tables2 import SingleTableView
 
 from .models import Company
@@ -17,6 +17,7 @@ class CompaniesView(SingleTableView):
         context = super().get_context_data(**kwargs)
 
         context["heading"] = "Companies"
+        context["create_url"] = reverse('companies:create')
 
         return context
     

@@ -17,14 +17,14 @@ from .views import (
 app_name = 'offices'
 
 urlpatterns = [
-    path('', OfficesView.as_view(), name='offices-list'),
-    path('create', create_office_view, name='offices-create'),
-    path('<uuid:pk>/edit', OfficeUpdateView.as_view(), name='offices-edit'),
-    path('<uuid:pk>/delete', OfficeDeleteView.as_view(), name='offices-delete'),
-    path('office-types/', OfficeTypesView.as_view(), name='office-types-list'),
-    path('office-types/create', create_office_type_view, name='office-types-create'),
-    path('office-types/<int:pk>/edit', OfficeTypeUpdateView.as_view(), name='office-types-edit'),
-    path('office-types/<int:pk>/delete', OfficeTypeDeleteView.as_view(), name='office-types-delete'),
+    path('', OfficesView.as_view(), name='list'),
+    path('create', create_office_view, name='create'),
+    path('<uuid:pk>/edit', OfficeUpdateView.as_view(), name='edit'),
+    path('<uuid:pk>/delete', OfficeDeleteView.as_view(), name='delete'),
+    path('types/', OfficeTypesView.as_view(), name='types-list'),
+    path('types/create', create_office_type_view, name='types-create'),
+    path('types/<int:pk>/edit', OfficeTypeUpdateView.as_view(), name='types-edit'),
+    path('types/<int:pk>/delete', OfficeTypeDeleteView.as_view(), name='types-delete'),
     path('buildings', BuildingsView.as_view(), name='buildings-list'),
     path('buildings/create', create_buildings_view, name='buildings-create'),
     path('buildings/<int:pk>/edit', BuildingUpdateView.as_view(), name='buildings-edit'),

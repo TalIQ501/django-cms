@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
 from django.views.generic import UpdateView, DeleteView
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.http import JsonResponse
 from django_tables2 import SingleTableView
 
@@ -18,6 +18,7 @@ class ComplaintCategoriesView(SingleTableView):
         context = super().get_context_data(**kwargs)
 
         context['heading'] = 'Complaint Categories'
+        context["create_url"] = reverse('complaints:categories-create')
 
         return context
         
@@ -42,6 +43,7 @@ class ComplaintSubCategoriesView(SingleTableView):
         context = super().get_context_data(**kwargs)
 
         context['heading'] = 'Complaint Sub Categories'
+        context["create_url"] = reverse('complaints:subcategories-create')
 
         return context
     
@@ -65,6 +67,7 @@ class ComplaintTypesView(SingleTableView):
         context = super().get_context_data(**kwargs)
 
         context['heading'] = 'Complaint Types'
+        context["create_url"] = reverse('complaints:types-create')
 
         return context
     

@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
 from django.views.generic import UpdateView, DeleteView
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django_tables2 import SingleTableView
 
 from .models import Office, OfficeType, Building
@@ -18,6 +18,7 @@ class OfficesView(SingleTableView):
         context = super().get_context_data(**kwargs)
 
         context["heading"] = "Offices"
+        context["create_url"] = reverse('offices:create')
 
         return context
     
@@ -41,6 +42,7 @@ class OfficeTypesView(SingleTableView):
         context = super().get_context_data(**kwargs)
 
         context["heading"] = "Office Types"
+        context["create_url"] = reverse('offices:types-create')
 
         return context
     
@@ -48,12 +50,12 @@ class OfficeTypeUpdateView(UpdateView):
     model = OfficeType
     form_class = OfficeTypeForm
     template_name = 'shared/form_template.html'
-    success_url = reverse_lazy('offices:office_types-list')
+    success_url = reverse_lazy('offices:types-list')
 
 class OfficeTypeDeleteView(DeleteView):
     model = OfficeType
     template_name = "shared/confirm_delete_template.html"
-    success_url = reverse_lazy("offices:office_types-list")
+    success_url = reverse_lazy("offices:types-list")
     
 class BuildingsView(SingleTableView):
     model = Building
@@ -64,6 +66,7 @@ class BuildingsView(SingleTableView):
         context = super().get_context_data(**kwargs)
 
         context["heading"] = "Buildings"
+        context["create_url"] = reverse('offices:buildings-create')
 
         return context
     
@@ -86,7 +89,7 @@ def create_office_type_view(request):
         if form.is_valid():
             form.save()
 
-            return redirect('offices:office-types-list')
+            return redirect('offices:types-list')
         
     else:
         form = OfficeTypeForm()
@@ -128,7 +131,7 @@ def create_office_view(request):
         if form.is_valid():
             form.save()
 
-            return redirect('offices:offices-list')
+            return redirect('offices:list')
         
     else:
         form = OfficeForm()
