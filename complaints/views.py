@@ -3,13 +3,15 @@ from django.views.generic import UpdateView, DeleteView
 from django.urls import reverse, reverse_lazy
 from django.http import JsonResponse
 from django_tables2 import SingleTableView
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
 
 from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType, ComplaintActionLog
 from .forms import ComplaintCategoryForm, ComplaintSubCategoryForm, ComplaintTypeForm, ComplaintForm
-from .tables import ComplaintCategoryTable, ComplaintSubCategoryTable, ComplaintTypeTable
+from .tables import ComplaintCategoryTable, ComplaintSubCategoryTable, ComplaintTypeTable, ComplaintTable
 
 # Create your views here.
-class ComplaintCategoriesView(SingleTableView):
+class ComplaintCategoriesView(LoginRequiredMixin, SingleTableView):
     model = ComplaintCategory
     table_class = ComplaintCategoryTable
     template_name = "shared/table_template.html"
@@ -22,18 +24,18 @@ class ComplaintCategoriesView(SingleTableView):
 
         return context
         
-class ComplaintCategoriesUpdateView(UpdateView):
+class ComplaintCategoriesUpdateView(LoginRequiredMixin, UpdateView):
     model = ComplaintCategory
     form_class = ComplaintCategoryForm
     template_name = 'shared/form_template.html'
     success_url = reverse_lazy('complaints:categories-list')
     
-class ComplaintCategoriesDeleteView(DeleteView):
+class ComplaintCategoriesDeleteView(LoginRequiredMixin, DeleteView):
     model = ComplaintCategory
     template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy("complaints:categories-list")
 
-class ComplaintSubCategoriesView(SingleTableView):
+class ComplaintSubCategoriesView(LoginRequiredMixin, SingleTableView):
     model = ComplaintSubCategory
     table_class = ComplaintSubCategoryTable
     template_name = "shared/table_template.html"
@@ -46,18 +48,18 @@ class ComplaintSubCategoriesView(SingleTableView):
 
         return context
     
-class ComplaintSubCategoryUpdateView(UpdateView):
+class ComplaintSubCategoryUpdateView(LoginRequiredMixin ,UpdateView):
     model = ComplaintSubCategory
     form_class = ComplaintSubCategoryForm
     template_name = 'shared/form_template.html'
     success_url = reverse_lazy('complaints:subcategories-list')
 
-class ComplaintSubCategoryDeleteView(DeleteView):
+class ComplaintSubCategoryDeleteView(LoginRequiredMixin ,DeleteView):
     model = ComplaintSubCategory
     template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy("complaints:subcategories-list")
         
-class ComplaintTypesView(SingleTableView):
+class ComplaintTypesView(LoginRequiredMixin, SingleTableView):
     model = ComplaintType
     table_class = ComplaintTypeTable
     template_name = "shared/table_template.html"
@@ -70,29 +72,31 @@ class ComplaintTypesView(SingleTableView):
 
         return context
     
-class ComplaintTypeUpdateView(UpdateView):
+class ComplaintTypeUpdateView(LoginRequiredMixin, UpdateView):
     model = ComplaintType
     form_class = ComplaintSubCategoryForm
     template_name = 'shared/form_template.html'
     success_url = reverse_lazy('complaints:types-list')
 
-class ComplaintTypeDeleteView(DeleteView):
+class ComplaintTypeDeleteView(LoginRequiredMixin, DeleteView):
     model = ComplaintType
     template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy("complaints:types-list")
 
-class ComplaintView(SingleTableView):
+class ComplaintView(LoginRequiredMixin, SingleTableView):
     model = Complaint
-    form_class = ComplaintForm()
+    table_class = ComplaintTable
     template_name = 'shared/table_template.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
         context['heading'] = 'Complaints'
+        context["create_url"] = reverse('complaints:submit')
 
         return context
 
+@login_required
 def create_complaint_categories_view(request):
     if request.method == 'POST':
         form = ComplaintCategoryForm(request.POST)
@@ -118,6 +122,7 @@ def create_complaint_categories_view(request):
         }
     )
 
+@login_required
 def create_complaint_subcategories_view(request):
     if request.method == 'POST':
         form = ComplaintSubCategoryForm(request.POST)
@@ -143,6 +148,7 @@ def create_complaint_subcategories_view(request):
         }
     )
 
+@login_required
 def create_complaint_types_view(request):
     if request.method == 'POST':
         form = ComplaintTypeForm(request.POST)
@@ -168,6 +174,7 @@ def create_complaint_types_view(request):
         }
     )
 
+@login_required
 def submit_complaint_view(request):
     categories = ComplaintCategory.objects.all()
 

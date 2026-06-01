@@ -2,13 +2,15 @@ from django.shortcuts import render, redirect
 from django.views.generic import UpdateView, DeleteView
 from django.urls import reverse, reverse_lazy
 from django_tables2 import SingleTableView
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
 
 from .models import Company
 from .forms import CompanyForm
 from .tables import CompanyTable
 
 # Create your views here.
-class CompaniesView(SingleTableView):
+class CompaniesView(LoginRequiredMixin, SingleTableView):
     model = Company
     table_class = CompanyTable
     template_name = "shared/table_template.html"
@@ -21,7 +23,7 @@ class CompaniesView(SingleTableView):
 
         return context
     
-class CompanyUpdateView(UpdateView):
+class CompanyUpdateView(LoginRequiredMixin, UpdateView):
     model = Company
     form_class = CompanyForm
     template_name = "shared/form_template.html"
@@ -33,7 +35,7 @@ class CompanyUpdateView(UpdateView):
 
         return context
     
-class CompanyDeleteView(DeleteView):
+class CompanyDeleteView(LoginRequiredMixin, DeleteView):
     model = Company
     template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy('companies:list')

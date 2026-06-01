@@ -2,6 +2,8 @@ from django.shortcuts import render, redirect
 from django.views.generic import UpdateView, DeleteView
 from django.urls import reverse, reverse_lazy
 from django_tables2 import SingleTableView
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
 
 from .models import Office, OfficeType, Building
 from .forms import OfficeTypeForm, BuildingForm, OfficeForm
@@ -9,7 +11,7 @@ from .tables import OfficeTable, OfficeTypeTable, BuildingTable
 
 
 # Create your views here.
-class OfficesView(SingleTableView):
+class OfficesView(LoginRequiredMixin, SingleTableView):
     model = Office
     table_class = OfficeTable
     template_name = "shared/table_template.html"
@@ -22,18 +24,18 @@ class OfficesView(SingleTableView):
 
         return context
     
-class OfficeUpdateView(UpdateView):
+class OfficeUpdateView(LoginRequiredMixin, UpdateView):
     model = Office
     form_class = OfficeForm
     template_name = 'shared/form_template.html'
     success_url = reverse_lazy('offices:offices-list')
 
-class OfficeDeleteView(DeleteView):
+class OfficeDeleteView(LoginRequiredMixin, DeleteView):
     model = Office
     template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy("offices:offices-list")
 
-class OfficeTypesView(SingleTableView):
+class OfficeTypesView(LoginRequiredMixin, SingleTableView):
     model = OfficeType
     table_class = OfficeTypeTable
     template_name = "shared/table_template.html"
@@ -46,18 +48,18 @@ class OfficeTypesView(SingleTableView):
 
         return context
     
-class OfficeTypeUpdateView(UpdateView):
+class OfficeTypeUpdateView(LoginRequiredMixin, UpdateView):
     model = OfficeType
     form_class = OfficeTypeForm
     template_name = 'shared/form_template.html'
     success_url = reverse_lazy('offices:types-list')
 
-class OfficeTypeDeleteView(DeleteView):
+class OfficeTypeDeleteView(LoginRequiredMixin, DeleteView):
     model = OfficeType
     template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy("offices:types-list")
     
-class BuildingsView(SingleTableView):
+class BuildingsView(LoginRequiredMixin, SingleTableView):
     model = Building
     table_class = BuildingTable
     template_name = "shared/table_template.html"
@@ -70,7 +72,7 @@ class BuildingsView(SingleTableView):
 
         return context
     
-class BuildingUpdateView(UpdateView):
+class BuildingUpdateView(LoginRequiredMixin, UpdateView):
     model = Building
     form_class = BuildingForm
     template_name = "shared/form_template.html"
@@ -81,7 +83,7 @@ class BuildingDeleteView(DeleteView):
     template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy("offices:buildings-list")
 
-
+@login_required
 def create_office_type_view(request):
     if request.method == 'POST':
         form = OfficeTypeForm(request.POST)
@@ -107,6 +109,7 @@ def create_office_type_view(request):
         }
     )
 
+@login_required
 def create_buildings_view(request):
     if request.method == 'POST':
         form = BuildingForm(request.POST)
@@ -132,6 +135,7 @@ def create_buildings_view(request):
         }
     )
 
+@login_required
 def create_office_view(request):
     if request.method == 'POST':
         form = OfficeForm(request.POST)
