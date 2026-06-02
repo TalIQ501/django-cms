@@ -3,8 +3,10 @@ from django.views.generic import UpdateView, DeleteView
 from django.urls import reverse, reverse_lazy
 from django.http import JsonResponse
 from django_tables2 import SingleTableView
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 
 from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType, ComplaintActionLog
 from .forms import ComplaintCategoryForm, ComplaintSubCategoryForm, ComplaintTypeForm, ComplaintForm
@@ -181,24 +183,52 @@ def submit_complaint_view(request):
     if request.method == 'POST':
         form = ComplaintForm(request.POST)
 
-        if form.is_valid():
-            result = form.save(commit=False)
+        try:
+            if not form.is_valid():
+                messages.error(request, "Please fix the errors in the form.")
+                return render(request, "forms/complaint_form.html", {
+                    "form": form,
+                    "categories": categories
+                })
 
-            result.status = 'ACTIVE'
+            category_id = request.POST.get('complaint_category')
 
-            result.save()
+            if not category_id:
+                messages.error(request, "Complaint category is required.")
+                return render(request, "forms/complaint_form.html", {
+                    "form": form,
+                    "categories": categories
+                })
 
+            category = ComplaintCategory.objects.get(id=category_id)
+            active_user = category.active_user
+
+            with transaction.atomic():
+                complaint = form.save(commit=False)
+                complaint.status = 'ACTIVE'
+                complaint.save()
+
+                ComplaintActionLog.objects.create(
+                    complaint=complaint,
+                    marked_by=request.user,
+                    marked_to=active_user,
+                    mark_level=1,
+                    order_by=request.user
+                )
+
+            messages.success(request, "Complaint submitted successfully.")
             return redirect('complaints:list')
+
+        except ComplaintCategory.DoesNotExist:
+            messages.error(request, "Invalid complaint category selected.")
+
+        except Exception:
+            messages.error(request, "Unexpected error occurred while submitting complaint.")
 
     else:
         form = ComplaintForm()
 
-    return render(
-        request,
-        "forms/complaint_form.html",
-        {
-            "form": form,
-            "categories": categories
-        }
-    )
-        
+    return render(request, "forms/complaint_form.html", {
+        "form": form,
+        "categories": categories
+    })
