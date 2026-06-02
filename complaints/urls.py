@@ -43,4 +43,7 @@ urlpatterns = [
     path('types/create', create_complaint_types_view, name='types-create'),
     path('types/<int:pk>/edit', ComplaintTypeUpdateView.as_view(), name='types-edit'),
     path('types/<int:pk>/delete', ComplaintTypeDeleteView.as_view(), name='types-delete'),
+
+    path('api/subcategories/', get_complaint_subcategories, name='subcategories-api'),
+    path('api/types/', get_complaint_types, name='types-api'),
 ]

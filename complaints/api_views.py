@@ -3,10 +3,10 @@ from django.http import JsonResponse
 from .models import ComplaintSubCategory, ComplaintType
 
 def get_complaint_subcategories(request):
-    category_id = request.GET('category_id')
+    category_id = request.GET.get('category_id')
 
     subcategories = ComplaintSubCategory.objects.filter(
-        category_id = category_id
+        complaint_category_id = category_id
     ).values('id', 'name')
 
     return JsonResponse(
@@ -15,10 +15,10 @@ def get_complaint_subcategories(request):
     )
 
 def get_complaint_types(request):
-    category_id = request.GET('category_id')
+    subcategory_id = request.GET.get('subcategory_id')
 
-    subcategories = ComplaintSubCategory.objects.filter(
-        category_id = category_id
+    subcategories = ComplaintType.objects.filter(
+        complaint_subcategory_id = subcategory_id
     ).values('id', 'name')
 
     return JsonResponse(

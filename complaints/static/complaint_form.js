@@ -1,75 +1,56 @@
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", () => {
   const categorySelect = document.getElementById("complaint-category");
-
   const subcategorySelect = document.getElementById("complaint-subcategory");
+  const typeSelect = document.getElementById("complaint-type");
 
-  const complaintTypeSelect = document.getElementById("complaint-complaint-type");
+  // -------------------------
+  // CATEGORY → SUBCATEGORY
+  // -------------------------
+  categorySelect.addEventListener("change", (e) => {
+    const categoryId = e.target.value;
 
-  categorySelect.addEventListener("change", function () {
-    const categoryId = this.value;
+    // reset downstream selects
+    subcategorySelect.innerHTML = `<option value="">Select Sub Category</option>`;
+    typeSelect.innerHTML = `<option value="">Select Complaint Type</option>`;
 
-    subcategorySelect.innerHTML = `
-                <option value="">
-                    Select Sub Category
-                </option>
-            `;
-
-    complaintTypeSelect.innerHTML = `
-                <option value="">
-                    Select Complaint Type
-                </option>
-            `;
-
-    if (!categoryId) {
-      return;
-    }
+    if (!categoryId) return;
 
     fetch(`/complaints/api/subcategories/?category_id=${categoryId}`)
-      .then((response) => response.json())
+      .then(res => res.json())
+      .then(data => {
+        let options = `<option value="">Select Sub Category</option>`;
 
-      .then((data) => {
-        data.forEach((subcategory) => {
-          subcategorySelect.innerHTML += `
-                        <option value="${subcategory.id}">
-                            ${subcategory.name}
-                        </option>
-                    `;
+        data.forEach(item => {
+          options += `<option value="${item.id}">${item.name}</option>`;
         });
-      })
 
-      .catch((error) => {
-        console.error("Subcategory Fetch Error:", error);
+        subcategorySelect.innerHTML = options;
+      })
+      .catch(err => {
+        console.error("Subcategory Fetch Error:", err);
       });
   });
 
-  subcategorySelect.addEventListener("change", function () {
-    const subcategoryId = this.value;
+  subcategorySelect.addEventListener("change", (e) => {
+    const subcategoryId = e.target.value;
 
-    complaintTypeSelect.innerHTML = `
-                <option value="">
-                    Select Complaint Type
-                </option>
-            `;
+    typeSelect.innerHTML = `<option value="">Select Complaint Type</option>`;
+    
+    if (!subcategoryId) return;
 
-    if (!subcategoryId) {
-      return;
-    }
+    fetch(`/complaints/api/types/?subcategory_id=${subcategoryId}`)
+      .then(res => res.json())
+      .then(data => {
+        let options = `<option value="">Select Complaint Type</option>`;
 
-    fetch(`/complaints/api/complaint-types/?subcategory_id=${subcategoryId}`)
-      .then((response) => response.json())
-
-      .then((data) => {
-        data.forEach((type) => {
-          complaintTypeSelect.innerHTML += `
-                        <option value="${type.id}">
-                            ${type.name}
-                        </option>
-                    `;
+        data.forEach(item => {
+          options += `<option value="${item.id}">${item.name}</option>`;
         });
-      })
 
-      .catch((error) => {
-        console.error("Complaint Type Fetch Error:", error);
+        typeSelect.innerHTML = options;
+      })
+      .catch(err => {
+        console.error("Complaint Type Fetch Error:", err);
       });
   });
 });

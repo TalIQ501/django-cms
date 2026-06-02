@@ -46,7 +46,6 @@ class ComplaintType(models.Model):
         on_delete=models.CASCADE
     )
     time_to_complete = models.IntegerField()
-    created = models.DateTimeField()
     added_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT

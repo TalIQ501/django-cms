@@ -154,7 +154,7 @@ def create_complaint_types_view(request):
         form = ComplaintTypeForm(request.POST)
 
         if form.is_valid():
-            result = form.save()
+            result = form.save(commit=False)
 
             result.added_by = request.user
 
