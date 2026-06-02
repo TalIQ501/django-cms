@@ -87,6 +87,14 @@ class Complaint(models.Model):
     trs_time = models.DateTimeField(auto_now_add=True)
     
 class ComplaintActionLog(models.Model):
+    ACTION_CHOICES = [
+        ('initiated', 'INITIATED'),
+        ('resolved', 'RESOLVED'),
+        ('in_progress', 'IN-PROGRESS'),
+        ('on_hold', 'ON-HOLD'),
+        ('satisfactory', 'CLOSED/SATISFACTORY')
+    ]
+
     id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,
@@ -116,4 +124,5 @@ class ComplaintActionLog(models.Model):
         on_delete=models.PROTECT,
         editable=False
     )
+    action = models.CharField(choices=ACTION_CHOICES)
     trs_time = models.DateTimeField(auto_now_add=True)

@@ -213,7 +213,8 @@ def submit_complaint_view(request):
                     marked_by=request.user,
                     marked_to=active_user,
                     mark_level=1,
-                    order_by=request.user
+                    order_by=request.user,
+                    action='initiated'
                 )
 
             messages.success(request, "Complaint submitted successfully.")
