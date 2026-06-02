@@ -182,9 +182,9 @@ def submit_complaint_view(request):
         form = ComplaintForm(request.POST)
 
         if form.is_valid():
-            result = form.save()
+            result = form.save(commit=False)
 
-            result.added_by = request.user
+            result.status = 'ACTIVE'
 
             result.save()
 

@@ -57,6 +57,12 @@ class ComplaintType(models.Model):
     
 
 class Complaint(models.Model):
+    PRIORITY_CHOICES = [
+        (1, 'NORMAL'),
+        (2, 'HIGH'),
+        (3, 'MOST IMMEDIATE')
+    ]
+
     id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,
@@ -66,7 +72,8 @@ class Complaint(models.Model):
     description = models.CharField()
     status = models.CharField()
     priority = models.PositiveSmallIntegerField(
-        default=1
+        default=1,
+        choices=PRIORITY_CHOICES
     )
     ext_no = models.IntegerField()
     resolution_hours = models.PositiveSmallIntegerField(
@@ -88,18 +95,25 @@ class ComplaintActionLog(models.Model):
     marked_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
-        related_name='log_marked_by'
+        related_name='log_marked_by',
+        editable=False
     )
     marked_to = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
-        related_name='log_marked_to'
+        related_name='log_marked_to',
+        editable=False
     )
-    mark_level = models.IntegerField()
-    remarks = models.CharField()
+    mark_level = models.IntegerField(editable=False)
+    remarks = models.CharField(editable=False)
     order_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
         related_name='log_order_by'
+    )
+    complaint = models.ForeignKey(
+        Complaint,
+        on_delete=models.PROTECT,
+        editable=False
     )
     trs_time = models.DateTimeField(auto_now_add=True)

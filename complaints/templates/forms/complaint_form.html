@@ -36,11 +36,21 @@
         <div class="mb-3">
             <div>
                 <label class="form-label">Complaint Type</label>
-                <select name="complaint-type" id="complaint-type">
+                <select name="complaint_type" id="complaint-type">
                     <option value="">Select Complaint Type</option>
                     {% for t in types %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
                 </select>
             </div>
+            {% if form.complaint_type.errors %}
+                <div class="alert alert-danger py-1 mt-1">{{ form.complaint_type.errors|striptags }}</div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">{{ form.description.label }}</label>
+            {{ form.description }}
+            {% if form.description.errors %}
+                <div class="alert alert-danger py-1 mt-1">{{ form.description.errors|striptags }}</div>
+            {% endif %}
         </div>
         <button type="submit" class="btn btn-primary w-100">Add</button>
     </form>
