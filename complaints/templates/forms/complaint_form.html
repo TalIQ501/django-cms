@@ -27,7 +27,9 @@
         <div class="mb-3">
             <div>
                 <label for="complaint-subcategory" class="form-label">Complaint Sub-Category</label>
-                <select name="complaint_subcategory" id="complaint-subcategory" class="form-select">
+                <select name="complaint_subcategory"
+                        id="complaint-subcategory"
+                        class="form-select">
                     <option value="">Select Sub-Category</option>
                     {% for s in subcategories %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
                 </select>
