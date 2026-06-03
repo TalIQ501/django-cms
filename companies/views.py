@@ -41,6 +41,13 @@ class CompanyDeleteView(LoginRequiredMixin, DeleteView):
     template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy('companies:list')
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["cancel_url"] = reverse_lazy('companies:list')
+
+        return context
+
 @login_required
 def create_company_view(request):
     if request.method == 'POST':

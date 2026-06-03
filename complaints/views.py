@@ -44,6 +44,13 @@ class ComplaintCategoriesDeleteView(LoginRequiredMixin, DeleteView):
     template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy("complaints:categories-list")
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["cancel_url"] = reverse_lazy('complaints:categories-list')
+
+        return context
+
 class ComplaintSubCategoriesView(LoginRequiredMixin, SingleTableView):
     model = ComplaintSubCategory
     table_class = ComplaintSubCategoryTable
@@ -74,6 +81,13 @@ class ComplaintSubCategoryDeleteView(LoginRequiredMixin ,DeleteView):
     model = ComplaintSubCategory
     template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy("complaints:subcategories-list")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["cancel_url"] = reverse_lazy('complaints:subcategories-list')
+
+        return context
         
 class ComplaintTypesView(LoginRequiredMixin, SingleTableView):
     model = ComplaintType
@@ -105,6 +119,13 @@ class ComplaintTypeDeleteView(LoginRequiredMixin, DeleteView):
     model = ComplaintType
     template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy("complaints:types-list")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["cancel_url"] = reverse_lazy('complaints:types-list')
+
+        return context
 
 class ComplaintView(LoginRequiredMixin, SingleTableView):
     model = Complaint

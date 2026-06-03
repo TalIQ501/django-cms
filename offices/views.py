@@ -42,6 +42,13 @@ class OfficeDeleteView(LoginRequiredMixin, DeleteView):
     template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy("offices:list")
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["cancel_url"] = reverse_lazy('offices_list')
+
+        return context
+
 class OfficeTypesView(LoginRequiredMixin, SingleTableView):
     model = OfficeType
     table_class = OfficeTypeTable
@@ -72,6 +79,13 @@ class OfficeTypeDeleteView(LoginRequiredMixin, DeleteView):
     model = OfficeType
     template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy("offices:types-list")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["cancel_url"] = reverse_lazy('offices:types-list')
+
+        return context
     
 class BuildingsView(LoginRequiredMixin, SingleTableView):
     model = Building
@@ -103,6 +117,13 @@ class BuildingDeleteView(DeleteView):
     model = Building
     template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy("offices:buildings-list")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["cancel_url"] = reverse_lazy('offices:buildings-list')
+
+        return context
 
 @login_required
 def create_office_type_view(request):
