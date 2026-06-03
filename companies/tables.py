@@ -11,7 +11,7 @@ class CompanyTable(tables.Table):
     class Meta:
         model = Company
         template_name = 'django_tables2/bootstrap.html'
-        fields = ("name", "abbr")
+        fields = ("name", "abbr", "status")
 
     def render_actions(self, record):
         edit_url = reverse("companies:edit", args=[record.id])
