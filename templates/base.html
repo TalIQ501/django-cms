@@ -4,13 +4,12 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>CMS</title>
-
         {% load static %}
-
         <link rel="stylesheet"
               href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
         <link rel="stylesheet" href="{% static 'css/styles.css' %}">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     </head>
     <body>
         <nav class="navbar navbar-dark bg-dark px-3 fixed-top">
@@ -18,107 +17,112 @@
                 <button class="btn btn-outline-light btn-sm" onclick="toggleSidebar()">☰</button>
                 <span class="navbar-brand mb-0 h1">CMS</span>
             </div>
-            <div class="ms-auto">
-                <form method="post" action="{% url 'users:logout' %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-link text-white p-0 sidebar-sublink">
-                        <i class="bi bi-box-arrow-right me-2"></i>Logout
-                    </button>
-                </form>
-            </div>
-        </nav>
-        <div id="sidebar">
-            <div class="p-3">
-                <a class="sidebar-link d-block text-white mb-1"
-                   href="{% url 'users:dashboard' %}">
-                    <i class="bi bi-speedometer2 me-2"></i>Dashboard
-                </a>
-                <div class="sidebar-section mb-1">
-                    <a class="sidebar-link sidebar-toggle d-flex align-items-center justify-content-between text-white"
-                       data-bs-toggle="collapse"
-                       href="#complaintsMenu"
-                       role="button"
-                       aria-expanded="false">
-                        <span><i class="bi bi-chat-left-text me-2"></i>Complaints</span>
-                        <i class="bi bi-chevron-down chevron-icon"></i>
-                    </a>
-                    <div class="collapse" id="complaintsMenu">
-                        <div class="sidebar-submenu ps-3 mt-1">
-                            <a class="sidebar-sublink d-block text-white-50 mb-1"
-                               href="{% url 'complaints:list' %}">Complaints</a>
-                            <a class="sidebar-sublink d-block text-white-50 mb-1"
-                               href="{% url 'complaints:submit' %}">Submit Complaint</a>
-                            {% if request.user.is_staff %}
-                                
-                            {% endif %}
-                        </div>
-                    </div>
+            {% if user.is_authenticated %}
+                <div class="ms-auto">
+                    <form method="post" action="{% url 'users:logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-link text-white p-0 sidebar-sublink">
+                            <i class="bi bi-box-arrow-right me-2"></i>Logout
+                        </button>
+                    </form>
                 </div>
-                {% if request.user.is_staff %}
+            {% endif %}
+        </nav>
+        <div id="sidebar" class="hidden">
+            {% if user.is_authenticated %}
+                <div class="p-3">
+                    <a class="sidebar-link d-block text-white mb-1"
+                       href="{% url 'users:dashboard' %}">
+                        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                    </a>
                     <div class="sidebar-section mb-1">
                         <a class="sidebar-link sidebar-toggle d-flex align-items-center justify-content-between text-white"
                            data-bs-toggle="collapse"
-                           href="#orgMenu"
+                           href="#complaintsMenu"
                            role="button"
                            aria-expanded="false">
-                            <span><i class="bi bi-building me-2"></i>Setup</span>
+                            <span><i class="bi bi-chat-left-text me-2"></i>Complaints</span>
                             <i class="bi bi-chevron-down chevron-icon"></i>
                         </a>
-                        <div class="collapse" id="orgMenu">
+                        <div class="collapse" id="complaintsMenu">
                             <div class="sidebar-submenu ps-3 mt-1">
                                 <a class="sidebar-sublink d-block text-white-50 mb-1"
-                                   href="{% url 'companies:list' %}">Companies</a>
+                                   href="{% url 'complaints:list' %}">Complaints</a>
                                 <a class="sidebar-sublink d-block text-white-50 mb-1"
-                                   href="{% url 'offices:list' %}">Offices</a>
-                                <a class="sidebar-sublink d-block text-white-50 mb-1"
-                                   href="{% url 'offices:types-list' %}">Office Types</a>
-                                <a class="sidebar-sublink d-block text-white-50 mb-1"
-                                   href="{% url 'offices:buildings-list' %}">Buildings</a>
-                                <a class="sidebar-sublink d-block text-white-50 mb-1"
-                                   href="{% url 'complaints:categories-list' %}">Complaint Categories</a>
-                                <a class="sidebar-sublink d-block text-white-50 mb-1"
-                                   href="{% url 'complaints:subcategories-list' %}">Complaint Sub-Categories</a>
-                                <a class="sidebar-sublink d-block text-white-50 mb-1"
-                                   href="{% url 'complaints:types-list' %}">Complaint Types</a>
+                                   href="{% url 'complaints:submit' %}">Submit Complaint</a>
                             </div>
                         </div>
                     </div>
-                {% endif %}
-                <!-- Users (superuser/admin only) -->
-                {% if request.user.is_superuser %}
-                    <div class="sidebar-section mb-1">
-                        <a class="sidebar-link sidebar-toggle d-flex align-items-center justify-content-between text-white"
-                           data-bs-toggle="collapse"
-                           href="users:"
-                           role="button"
-                           aria-expanded="false">
-                            <span><i class="bi bi-people me-2"></i>Users</span>
-                            <i class="bi bi-chevron-down chevron-icon"></i>
-                        </a>
-                        <div class="collapse" id="usersMenu">
-                            <div class="sidebar-submenu ps-3 mt-1">
-                                <a class="sidebar-sublink d-block text-white-50 mb-1"
-                                   href="{% url 'users:dashboard' %}">All Users</a>
-                                <a class="sidebar-sublink d-block text-white-50 mb-1" href="#">Roles & Permissions</a>
+                    {% if request.user.is_staff %}
+                        <div class="sidebar-section mb-1">
+                            <a class="sidebar-link sidebar-toggle d-flex align-items-center justify-content-between text-white"
+                               data-bs-toggle="collapse"
+                               href="#orgMenu"
+                               role="button"
+                               aria-expanded="false">
+                                <span><i class="bi bi-building me-2"></i>Setup</span>
+                                <i class="bi bi-chevron-down chevron-icon"></i>
+                            </a>
+                            <div class="collapse" id="orgMenu">
+                                <div class="sidebar-submenu ps-3 mt-1">
+                                    <a class="sidebar-sublink d-block text-white-50 mb-1"
+                                       href="{% url 'companies:list' %}">Companies</a>
+                                    <a class="sidebar-sublink d-block text-white-50 mb-1"
+                                       href="{% url 'offices:list' %}">Offices</a>
+                                    <a class="sidebar-sublink d-block text-white-50 mb-1"
+                                       href="{% url 'offices:types-list' %}">Office Types</a>
+                                    <a class="sidebar-sublink d-block text-white-50 mb-1"
+                                       href="{% url 'offices:buildings-list' %}">Buildings</a>
+                                    <a class="sidebar-sublink d-block text-white-50 mb-1"
+                                       href="{% url 'complaints:categories-list' %}">Complaint Categories</a>
+                                    <a class="sidebar-sublink d-block text-white-50 mb-1"
+                                       href="{% url 'complaints:subcategories-list' %}">Complaint Sub-Categories</a>
+                                    <a class="sidebar-sublink d-block text-white-50 mb-1"
+                                       href="{% url 'complaints:types-list' %}">Complaint Types</a>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                {% endif %}
-            </div>
+                    {% endif %}
+                    <!-- Users (superuser/admin only) -->
+                    {% if request.user.is_superuser %}
+                        <div class="sidebar-section mb-1">
+                            <a class="sidebar-link sidebar-toggle d-flex align-items-center justify-content-between text-white"
+                               data-bs-toggle="collapse"
+                               href="#usersMenu"
+                               role="button"
+                               aria-expanded="false">
+                                <span><i class="bi bi-people me-2"></i>Users</span>
+                                <i class="bi bi-chevron-down chevron-icon"></i>
+                            </a>
+                            <div class="collapse" id="usersMenu">
+                                <div class="sidebar-submenu ps-3 mt-1">
+                                    <a class="sidebar-sublink d-block text-white-50 mb-1"
+                                       href="{% url 'users:dashboard' %}">All Users</a>
+                                    <a class="sidebar-sublink d-block text-white-50 mb-1" href="#">Roles & Permissions</a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
         </div>
-        <div id="content" class="p-4">
+        <div id="content" class="p-4 full">
             {% block content %}
             {% endblock content %}
         </div>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
         <script>
-        function toggleSidebar() {
-            const sidebar = document.getElementById("sidebar");
-            const content = document.getElementById("content");
+            const IS_AUTHENTICATED = {{ user.is_authenticated | yesno:"true,false" }};
+            
+            function toggleSidebar() {
+                if (!IS_AUTHENTICATED) return;
 
-            sidebar.classList.toggle("hidden");
-            content.classList.toggle("full");
-        }
+                const sidebar = document.getElementById("sidebar");
+                const content = document.getElementById("content");
+
+                sidebar.classList.toggle("hidden");
+                content.classList.toggle("full");
+            }
         </script>
     </body>
 </html>
