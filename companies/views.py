@@ -27,11 +27,12 @@ class CompanyUpdateView(LoginRequiredMixin, UpdateView):
     model = Company
     form_class = CompanyForm
     template_name = "shared/form_template.html"
+    success_url = reverse_lazy('companies:list')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        context["heading"] = "Edit Company"
+        context["form_title"] = "Edit Company"
 
         return context
     
@@ -40,12 +41,13 @@ class CompanyDeleteView(LoginRequiredMixin, DeleteView):
     template_name = "shared/confirm_delete_template.html"
     success_url = reverse_lazy('companies:list')
 
+@login_required
 def create_company_view(request):
     if request.method == 'POST':
         form = CompanyForm(request.POST)
 
         if form.is_valid():
-            result = form.save()
+            result = form.save(commit=False)
 
             result.added_by = request.user
 

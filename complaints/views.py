@@ -31,6 +31,13 @@ class ComplaintCategoriesUpdateView(LoginRequiredMixin, UpdateView):
     form_class = ComplaintCategoryForm
     template_name = 'shared/form_template.html'
     success_url = reverse_lazy('complaints:categories-list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["form_title"] = "Edit Complaint Category"
+
+        return context
     
 class ComplaintCategoriesDeleteView(LoginRequiredMixin, DeleteView):
     model = ComplaintCategory
@@ -56,6 +63,13 @@ class ComplaintSubCategoryUpdateView(LoginRequiredMixin ,UpdateView):
     template_name = 'shared/form_template.html'
     success_url = reverse_lazy('complaints:subcategories-list')
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["form_title"] = "Edit Complaint Sub-Category"
+
+        return context
+
 class ComplaintSubCategoryDeleteView(LoginRequiredMixin ,DeleteView):
     model = ComplaintSubCategory
     template_name = "shared/confirm_delete_template.html"
@@ -76,9 +90,16 @@ class ComplaintTypesView(LoginRequiredMixin, SingleTableView):
     
 class ComplaintTypeUpdateView(LoginRequiredMixin, UpdateView):
     model = ComplaintType
-    form_class = ComplaintSubCategoryForm
+    form_class = ComplaintTypeForm
     template_name = 'shared/form_template.html'
     success_url = reverse_lazy('complaints:types-list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["form_title"] = "Edit Complaint Type"
+
+        return context
 
 class ComplaintTypeDeleteView(LoginRequiredMixin, DeleteView):
     model = ComplaintType
@@ -104,7 +125,7 @@ def create_complaint_categories_view(request):
         form = ComplaintCategoryForm(request.POST)
 
         if form.is_valid():
-            result = form.save()
+            result = form.save(commit=False)
 
             result.added_by = request.user
 
@@ -130,7 +151,7 @@ def create_complaint_subcategories_view(request):
         form = ComplaintSubCategoryForm(request.POST)
 
         if form.is_valid():
-            result = form.save()
+            result = form.save(commit=False)
 
             result.added_by = request.user
 

@@ -28,12 +28,19 @@ class OfficeUpdateView(LoginRequiredMixin, UpdateView):
     model = Office
     form_class = OfficeForm
     template_name = 'shared/form_template.html'
-    success_url = reverse_lazy('offices:offices-list')
+    success_url = reverse_lazy('offices:list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["form_title"] = "Edit Office"
+
+        return context
 
 class OfficeDeleteView(LoginRequiredMixin, DeleteView):
     model = Office
     template_name = "shared/confirm_delete_template.html"
-    success_url = reverse_lazy("offices:offices-list")
+    success_url = reverse_lazy("offices:list")
 
 class OfficeTypesView(LoginRequiredMixin, SingleTableView):
     model = OfficeType
@@ -53,6 +60,13 @@ class OfficeTypeUpdateView(LoginRequiredMixin, UpdateView):
     form_class = OfficeTypeForm
     template_name = 'shared/form_template.html'
     success_url = reverse_lazy('offices:types-list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["form_title"] = "Edit Office Type"
+
+        return context
 
 class OfficeTypeDeleteView(LoginRequiredMixin, DeleteView):
     model = OfficeType
@@ -78,6 +92,13 @@ class BuildingUpdateView(LoginRequiredMixin, UpdateView):
     template_name = "shared/form_template.html"
     success_url = reverse_lazy("offices:buildings-list")
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["form_title"] = "Edit building"
+
+        return context
+
 class BuildingDeleteView(DeleteView):
     model = Building
     template_name = "shared/confirm_delete_template.html"
@@ -89,7 +110,7 @@ def create_office_type_view(request):
         form = OfficeTypeForm(request.POST)
         
         if form.is_valid():
-            result = form.save()
+            result = form.save(commit=False)
 
             result.added_by = request.user
 
@@ -141,7 +162,7 @@ def create_office_view(request):
         form = OfficeForm(request.POST)
 
         if form.is_valid():
-            result = form.save()
+            result = form.save(commit=False)
 
             result.added_by = request.user
 
