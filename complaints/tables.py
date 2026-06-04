@@ -3,7 +3,7 @@ import django_tables2 as tables
 from django.utils.html import format_html
 from django.urls import reverse
 
-from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType
+from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType, ComplaintActionLog
 
 class ComplaintTypeTable(tables.Table):
     actions = tables.Column(empty_values=(), orderable=False)
@@ -88,4 +88,25 @@ class ComplaintTable(tables.Table):
             'description',
             'ext_no',
             'complaint_type'
+        )
+
+    def render_actions(self, record):
+        logs_url = reverse('complaints:logs', args=[record.id])
+
+        return format_html(
+            '<a class="btn btn-sm btn-primary" href="{}">History</a>',
+            logs_url,
+        )
+
+class ComplaintHistoryTable(tables.Table):
+    class Meta:
+        model = ComplaintActionLog
+        template_name = 'django_tables2/bootstrap.html'
+        fields = (
+            'mark_level',
+            'trs_time',
+            'action',
+            'marked_to',
+            'marked_by',
+            'remarks'
         )

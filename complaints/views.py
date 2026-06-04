@@ -1,8 +1,7 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic import UpdateView, DeleteView
 from django.urls import reverse, reverse_lazy
-from django.http import JsonResponse
-from django_tables2 import SingleTableView
+from django_tables2 import SingleTableView, RequestConfig
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.decorators import login_required
@@ -10,7 +9,7 @@ from django.db import transaction
 
 from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType, ComplaintActionLog
 from .forms import ComplaintCategoryForm, ComplaintSubCategoryForm, ComplaintTypeForm, ComplaintForm
-from .tables import ComplaintCategoryTable, ComplaintSubCategoryTable, ComplaintTypeTable, ComplaintTable
+from .tables import ComplaintCategoryTable, ComplaintSubCategoryTable, ComplaintTypeTable, ComplaintTable, ComplaintHistoryTable
 
 # Create your views here.
 class ComplaintCategoriesView(LoginRequiredMixin, SingleTableView):
@@ -274,4 +273,21 @@ def submit_complaint_view(request):
     return render(request, "forms/complaint_form.html", {
         "form": form,
         "categories": categories
+    })
+
+@login_required
+def complaint_action_logs_view(request, complaint_id):
+    complaint = get_object_or_404(Complaint, id=complaint_id)
+
+    qs = ComplaintActionLog.objects.filter(
+        complaint=complaint
+    ).order_by("trs_time")
+
+    table = ComplaintHistoryTable(qs)
+    
+    RequestConfig(request).configure(table)
+
+    return render(request, "shared/table_template.html", {
+        "table": table,
+        "heading": f"Action Log"
     })

@@ -4,9 +4,14 @@
 {% block content %}
     <h1>{{ heading }}</h1>
     <hr>
-    <div class="mb-3">
-        <a href="{{ create_url }}" class="btn btn-primary">+</a>
-    </div>
+    
+    {% if create_url %}
+        <div class="mb-3">
+            <a href="{{ create_url }}" class="btn btn-primary">+</a>
+        </div>
+        
+    {% endif %}
+        
     {% load django_tables2 %}
     {% render_table table %}
 {% endblock content %}

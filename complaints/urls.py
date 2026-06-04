@@ -5,6 +5,7 @@ from .views import (
     create_complaint_categories_view,
     create_complaint_subcategories_view,
     create_complaint_types_view,
+    complaint_action_logs_view,
     ComplaintView,
     ComplaintCategoriesView,
     ComplaintCategoriesUpdateView,
@@ -25,6 +26,7 @@ urlpatterns = [
     # Complaints Main
     path('', ComplaintView.as_view(), name='list'),
     path('submit', submit_complaint_view, name='submit'),
+    path('logs/<uuid:complaint_id>', complaint_action_logs_view, name='logs'),
 
     # Complaint Categories
     path('categories', ComplaintCategoriesView.as_view(), name='categories-list'),
