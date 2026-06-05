@@ -14,7 +14,7 @@
     <body>
         <nav class="navbar navbar-dark bg-dark px-3 fixed-top">
             <div class="d-flex align-items-center gap-2">
-                <button class="btn btn-outline-light btn-sm" onclick="toggleSidebar()">☰</button>
+                <button id="btn-toggle-sidebar" class="btn btn-outline-light btn-sm">☰</button>
                 <span class="navbar-brand mb-0 h1">CMS</span>
             </div>
             {% if user.is_authenticated %}
@@ -112,17 +112,8 @@
         </div>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
         <script>
-            const IS_AUTHENTICATED = {{ user.is_authenticated | yesno:"true,false" }};
-            
-            function toggleSidebar() {
-                if (!IS_AUTHENTICATED) return;
-
-                const sidebar = document.getElementById("sidebar");
-                const content = document.getElementById("content");
-
-                sidebar.classList.toggle("hidden");
-                content.classList.toggle("full");
-            }
+            window.IS_AUTHENTICATED = {{ user.is_authenticated | yesno:"true,false" }};
         </script>
+        <script type="module" src="{% static 'js/sidebar.js' %}"></script>
     </body>
 </html>
