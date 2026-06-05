@@ -2,6 +2,10 @@
   --topbar-height: 56px;
 }
 
+.no-transition {
+  transition: none !important;
+}
+
 .navbar {
   height: var(--topbar-height);
 }
