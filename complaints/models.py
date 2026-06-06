@@ -68,6 +68,10 @@ class Complaint(models.Model):
         default=uuid.uuid4,
         editable=False
     )
+    submitted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE
+    )
     date_registered = models.DateTimeField(auto_now_add=True)
     description = models.CharField()
     status = models.CharField()

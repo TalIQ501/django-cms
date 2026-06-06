@@ -85,6 +85,7 @@ class ComplaintTable(tables.Table):
         template_name = 'django_tables2/bootstrap.html'
         fields = (
             'date_registered',
+            'submitted_by',
             'description',
             'ext_no',
             'complaint_type'

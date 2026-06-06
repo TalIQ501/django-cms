@@ -138,6 +138,21 @@ class ComplaintView(LoginRequiredMixin, SingleTableView):
         context["create_url"] = reverse('complaints:submit')
 
         return context
+    
+    def get_queryset(self):
+        user = self.request.user
+
+        if user.is_superuser:
+            return Complaint.objects.all()
+        
+        elif user.groups.filter(name='Coordinator').exists():
+            return Complaint.objects.filter(complaint_type__complaint_subcategory__complaint_category__active_user=user)
+        
+        elif user.groups.filter(name='Basic').exists():
+            return Complaint.objects.filter(submitted_by=self.request.user)
+
+        else:
+            return Complaint.objects.none()
 
 @login_required
 def create_complaint_categories_view(request):
@@ -246,6 +261,7 @@ def submit_complaint_view(request):
 
             with transaction.atomic():
                 complaint = form.save(commit=False)
+                complaint.submitted_by = request.user
                 complaint.status = 'ACTIVE'
                 complaint.save()
 
