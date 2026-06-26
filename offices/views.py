@@ -66,8 +66,10 @@ class OfficeAllocationsView(LoginRequiredMixin, PermissionRequiredMixin, SingleT
         context = super().get_context_data(**kwargs)
 
         context["heading"] = "Office Allocations"
-        context['btn_modal'] = reverse('offices:allocations-create')
-        context['btn_modal_title'] = 'Create Office Allocation'
+
+        if self.request.user.has_perm('offices.add_officeallocation'):
+            context['btn_modal'] = reverse('offices:allocations-create')
+            context['btn_modal_title'] = 'Create Office Allocation'
 
         return context
     
@@ -107,8 +109,10 @@ class OfficeTypesView(LoginRequiredMixin, PermissionRequiredMixin, SingleTableVi
         context = super().get_context_data(**kwargs)
 
         context["heading"] = "Office Types"
-        context['btn_modal'] = reverse('offices:types-create')
-        context['btn_modal_title'] = 'Create Office Type'
+
+        if self.request.user.has_perm('offices.add_officetype'):
+            context['btn_modal'] = reverse('offices:types-create')
+            context['btn_modal_title'] = 'Create Office Type'
 
         return context
     
@@ -148,8 +152,10 @@ class BuildingsView(LoginRequiredMixin, PermissionRequiredMixin, SingleTableView
         context = super().get_context_data(**kwargs)
 
         context["heading"] = "Buildings"
-        context['btn_modal'] = reverse('offices:buildings-create')
-        context['btn_modal_title'] = 'Create Building'
+
+        if self.request.user.has_perm('offices.add_building'):
+            context['btn_modal'] = reverse('offices:buildings-create')
+            context['btn_modal_title'] = 'Create Building'
 
         return context
     
@@ -242,9 +248,6 @@ def create_buildings_view(request):
         
         except Exception:
             return form_error("Unexpected error occurred.")
-        
-    else:
-        form = BuildingForm()
 
     return render(
         request, 
