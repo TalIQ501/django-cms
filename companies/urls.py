@@ -6,6 +6,6 @@ app_name = 'companies'
 urlpatterns = [
     path('', CompaniesView.as_view(), name='list'),
     path('create', create_company_view, name='create'),
-    path('<uuid:pk>/edit', CompanyUpdateView.as_view(), name='edit'),
-    path('<uuid:pk>/delete', CompanyDeleteView.as_view(), name='delete'),
+    path('<int:pk>/edit', CompanyUpdateView.as_view(), name='edit'),
+    path('<int:pk>/delete', CompanyDeleteView.as_view(), name='delete'),
 ]

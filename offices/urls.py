@@ -24,14 +24,14 @@ urlpatterns = [
     # Offices
     path('', OfficesView.as_view(), name='list'),
     path('create', create_office_view, name='create'),
-    path('<uuid:pk>/edit', OfficeUpdateView.as_view(), name='edit'),
-    path('<uuid:pk>/delete', OfficeDeleteView.as_view(), name='delete'),
+    path('<int:pk>/edit', OfficeUpdateView.as_view(), name='edit'),
+    path('<int:pk>/delete', OfficeDeleteView.as_view(), name='delete'),
 
     # Office Allocations
     path('allocations', OfficeAllocationsView.as_view(), name='allocations-list'),
     path('allocations/create', create_office_view, name='allocations-create'),
-    path('allocations/<uuid:pk>/edit', OfficeAllocationsUpdateView.as_view(), name='allocations-edit'),
-    path('alloacations/<uuid:pk>/delete', OfficeAllocationsDeleteView.as_view(), name='allocations-delete'),
+    path('allocations/<int:pk>/edit', OfficeAllocationsUpdateView.as_view(), name='allocations-edit'),
+    path('alloacations/<int:pk>/delete', OfficeAllocationsDeleteView.as_view(), name='allocations-delete'),
 
     # Office Types
     path('types/', OfficeTypesView.as_view(), name='types-list'),
