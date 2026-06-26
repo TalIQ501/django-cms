@@ -1,0 +1,97 @@
+from django import forms
+
+from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType
+
+class ComplaintCategoryForm(forms.ModelForm):
+    class Meta:
+        model = ComplaintCategory
+
+        fields = [
+            'name',
+            'active_user'
+        ]
+
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter Complaint Category'
+            }),
+            'active_user': forms.Select(attrs={
+                'class': 'form-select'
+            })
+        }
+
+class ComplaintSubCategoryForm(forms.ModelForm):
+    class Meta:
+        model = ComplaintSubCategory
+
+        fields = [
+            'name',
+            'complaint_category'
+        ]
+
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter Complaint Category'
+            }),
+            'complaint_category': forms.Select(attrs={
+                'class': 'form-select'
+            })
+        }
+
+class ComplaintTypeForm(forms.ModelForm):
+    class Meta:
+        model = ComplaintType
+
+        fields = [
+            'name',
+            'time_to_complete',
+            'complaint_subcategory'
+        ]
+
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter Complaint Category'
+            }),
+            'time_to_complete': forms.NumberInput(attrs={
+                'class': 'form-control'
+            }),
+            'complaint_subcategory': forms.Select(attrs={
+                'class': 'form-select'
+            })
+        }
+
+class ComplaintForm(forms.ModelForm):
+    class Meta:
+        model = Complaint
+
+        fields = [
+            'description',
+            'priority',
+            'ext_no',
+            'contact_no',
+            'office_allocation',
+            'complaint_type'
+        ]
+
+        widgets = {
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'placeholder': 'Complaint Description',
+                'rows': 3
+            }),
+            'ext_no': forms.TextInput(attrs={
+                'class': 'form-control'
+            }),
+            'contact_no': forms.TextInput(attrs={
+                'class': 'form-control'
+            }),
+            'office_allocation': forms.Select(attrs={
+                'class': 'form-select'
+            }),
+            'priority': forms.Select(attrs={
+                'class': 'form-select',
+            }),
+        }

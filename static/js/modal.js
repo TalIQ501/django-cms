@@ -1,0 +1,50 @@
+const n = "formModal";
+
+const modal = new bootstrap.Modal(document.getElementById(n));
+const modalBody = document.getElementById(`${n}Body`);
+const modalTitle = document.getElementById(`${n}Title`);
+const modalSubmitBtn = document.getElementById(`${n}SubmitBtn`);
+const modalCancelBtn = document.getElementById(`${n}CancelBtn`)
+
+const submitForm = async (url) => {
+  const form = modalBody.querySelector("form");
+  const data = new FormData(form);
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "X-Requested-With": "XMLHttpRequest" },
+    body: data,
+  });
+
+  if (res.ok) {
+    modal.hide();
+    window.location.reload();
+  } else {
+    modalBody.innerHTML = await res.text();
+    modalSubmitBtn.onclick = () => submitForm(url);
+  }
+};
+
+
+window.openFormModal = async (url, title, options = {}) => {
+  const res = await fetch(url, {
+    headers: { "X-Requested-With": "XMLHttpRequest" },
+  });
+
+  modalBody.innerHTML = await res.text();
+  modalTitle.textContent = title;
+
+  modalSubmitBtn.textContent = options.submitLabel ?? "Save";
+  modalSubmitBtn.className = `btn ${options.submitClass ?? "btn-primary"}`;
+
+
+  if (options.showCancel) {
+    modalCancelBtn.classList.remove("d-none")
+  } else {
+    modalCancelBtn.classList.add("d-none")
+  }
+
+  modal.show();
+
+  modalSubmitBtn.onclick = () => submitForm(url);
+};

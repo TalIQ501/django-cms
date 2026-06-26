@@ -1,0 +1,34 @@
+# ===== Secrets =====
+.env
+.env.*
+*.env
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+*.pyd
+
+# ===== Virtual environments =====
+.venv/
+venv/
+env/
+
+# ===== Django =====
+db.sqlite3
+staticfiles/
+media/
+
+# ===== IDE =====
+.vscode/
+.idea/
+
+# ===== OS files =====
+.DS_Store
+Thumbs.db
+
+# ===== Packaging =====
+build/
+dist/
+*.egg-info/

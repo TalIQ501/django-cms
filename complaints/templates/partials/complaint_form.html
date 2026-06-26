@@ -1,0 +1,59 @@
+<form method="post">
+    {% csrf_token %}
+    {% comment %} All Fields except Complaint Categories Section and Description {% endcomment %}
+    {% for field in form %}
+        {% if field.name != "complaint_type" and field.name != "description" and field.name != "complaint_subcategory" and field.name != "complaint_category" %}
+            <div class="mb-3">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="alert alert-danger py-1 mt-1">{{ field.errors|striptags }}</div>{% endif %}
+            </div>
+        {% endif %}
+    {% endfor %}
+    {% comment %} Complaint Category Dropdown {% endcomment %}
+    <div class="mb-3">
+        <label for="complaint-category" class="form-label">Complaint Category</label>
+        <select name="complaint_category" id="complaint-category" class="form-select">
+            <option value="">Select Complaint Category</option>
+            {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+        </select>
+    </div>
+    {% comment %} Complaint Subcategory Dropdown {% endcomment %}
+    <div class="mb-3">
+        <label for="complaint-subcategory" class="form-label">Complaint Sub-Category</label>
+        <select name="complaint_subcategory"
+                id="complaint-subcategory"
+                class="form-select"
+                data-parent="complaint-category"
+                data-source="/complaints/api/subcategories/"
+                data-param="category_id">
+            <option value="">Select Sub-Category</option>
+        </select>
+    </div>
+    {% comment %} Complaint Type Dropdown {% endcomment %}
+    <div class="mb-3">
+        <label for="complaint-type" class="form-label">Complaint Type</label>
+        <select name="complaint_type"
+                id="complaint-type"
+                class="form-select"
+                data-parent="complaint-subcategory"
+                data-source="/complaints/api/types/"
+                data-param="subcategory_id">
+            <option value="">Select Complaint Type</option>
+        </select>
+        {% if form.complaint_type.errors %}
+            <div class="alert alert-danger py-1 mt-1">{{ form.complaint_type.errors|striptags }}</div>
+        {% endif %}
+    </div>
+    {% comment %} Complaint Description {% endcomment %}
+    <div class="mb-3">
+        <label class="form-label">{{ form.description.label }}</label>
+        {{ form.description }}
+        {% if form.description.errors %}
+            <div class="alert alert-danger py-1 mt-1">{{ form.description.errors|striptags }}</div>
+        {% endif %}
+    </div>
+    <button type="submit" class="btn btn-primary w-100">Add</button>
+</form>
+{% load static %}
+<script src="{% static 'js/dropdown.js' %}"></script>

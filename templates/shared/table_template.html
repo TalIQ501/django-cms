@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}
+{% endblock title %}
+{% block content %}
+    <h1>{{ heading }}</h1>
+    <hr>
+    {% if btn_modal %}
+        <div class="mb-3">
+            <button class="btn btn-primary"
+                    onclick="openFormModal('{{ btn_modal }}', '{{ btn_modal_title }}')">+</button>
+        </div>
+    {% endif %}
+    {% if create_url %}
+        <div class="mb-3">
+            <a href="{{ create_url }}" class="btn btn-primary">+</a>
+        </div>
+    {% endif %}
+    {% load django_tables2 %}
+    {% render_table table %}
+{% endblock content %}

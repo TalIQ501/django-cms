@@ -1,0 +1,51 @@
+from django.urls import path
+
+from .views import (
+    submit_complaint_view,
+    create_complaint_categories_view,
+    create_complaint_subcategories_view,
+    create_complaint_types_view,
+    complaint_action_logs_view,
+    ComplaintView,
+    ComplaintCategoriesView,
+    ComplaintCategoriesUpdateView,
+    ComplaintCategoriesDeleteView,
+    ComplaintSubCategoriesView,
+    ComplaintSubCategoryUpdateView,
+    ComplaintSubCategoryDeleteView,
+    ComplaintTypesView,
+    ComplaintTypeUpdateView,
+    ComplaintTypeDeleteView
+)
+
+from .api_views import get_complaint_subcategories, get_complaint_types
+
+app_name = 'complaints'
+
+urlpatterns = [
+    # Complaints Main
+    path('', ComplaintView.as_view(), name='list'),
+    path('submit', submit_complaint_view, name='submit'),
+    path('logs/<uuid:complaint_id>', complaint_action_logs_view, name='logs'),
+
+    # Complaint Categories
+    path('categories', ComplaintCategoriesView.as_view(), name='categories-list'),
+    path('categories/create', create_complaint_categories_view, name='categories-create'),
+    path('categories/<int:pk>/edit', ComplaintCategoriesUpdateView.as_view(), name='categories-edit'),
+    path('categories/<int:pk>/delete', ComplaintCategoriesDeleteView.as_view(), name='categories-delete'),
+
+    # Complaint Sub-Categories
+    path('subcategories', ComplaintSubCategoriesView.as_view(), name='subcategories-list'),
+    path('subcategories/create', create_complaint_subcategories_view, name='subcategories-create'),
+    path('subcategories/<int:pk>/edit', ComplaintSubCategoryUpdateView.as_view(), name='subcategories-edit'),
+    path('subcategories/<int:pk>/delete', ComplaintSubCategoryDeleteView.as_view(), name='subcategories-delete'),
+
+    # Complaint Types
+    path('types', ComplaintTypesView.as_view(), name='types-list'),
+    path('types/create', create_complaint_types_view, name='types-create'),
+    path('types/<int:pk>/edit', ComplaintTypeUpdateView.as_view(), name='types-edit'),
+    path('types/<int:pk>/delete', ComplaintTypeDeleteView.as_view(), name='types-delete'),
+
+    path('api/subcategories/', get_complaint_subcategories, name='subcategories-api'),
+    path('api/types/', get_complaint_types, name='types-api'),
+]
