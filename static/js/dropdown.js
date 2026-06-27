@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", () => {
+export const initialiseDropdowns = (root=document) => {
   const reset = (select) => {
     select.innerHTML = `<option value="">Select...</option>`;
     select.disabled = true;
@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
-  const allSelects = document.querySelectorAll("select");
+  const allSelects = root.querySelectorAll("select");
 
   allSelects.forEach((select) => {
     const parentId = select.dataset.parent;
@@ -45,7 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!parentId || !url || !paramName) return;
 
-    const parentSelect = document.getElementById(parentId);
+    const parentSelect = root.querySelector(`#${parentId}`);
 
     if (!parentSelect) return;
 
@@ -55,4 +55,8 @@ document.addEventListener("DOMContentLoaded", () => {
       loadOptions(select, url, paramName, e.target.value);
     });
   });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initialiseDropdowns()
 });

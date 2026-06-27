@@ -1,3 +1,5 @@
+import { initialiseDropdowns } from './dropdown.js'
+
 const n = "formModal";
 
 const modal = new bootstrap.Modal(document.getElementById(n));
@@ -5,6 +7,11 @@ const modalBody = document.getElementById(`${n}Body`);
 const modalTitle = document.getElementById(`${n}Title`);
 const modalSubmitBtn = document.getElementById(`${n}SubmitBtn`);
 const modalCancelBtn = document.getElementById(`${n}CancelBtn`)
+
+const renderBody = (html) => {
+  modalBody.innerHTML = html;
+  initialiseDropdowns(modalBody);
+};
 
 const submitForm = async (url) => {
   const form = modalBody.querySelector("form");
@@ -20,7 +27,7 @@ const submitForm = async (url) => {
     modal.hide();
     window.location.reload();
   } else {
-    modalBody.innerHTML = await res.text();
+    renderBody(await res.text());
     modalSubmitBtn.onclick = () => submitForm(url);
   }
 };
@@ -31,7 +38,7 @@ window.openFormModal = async (url, title, options = {}) => {
     headers: { "X-Requested-With": "XMLHttpRequest" },
   });
 
-  modalBody.innerHTML = await res.text();
+  renderBody(await res.text());
   modalTitle.textContent = title;
 
   modalSubmitBtn.textContent = options.submitLabel ?? "Save";
