@@ -2,7 +2,7 @@ from django.http import JsonResponse
 
 from .models import ComplaintSubCategory, ComplaintType
 
-def get_complaint_subcategories(request):
+def get_complaint_subcategories_api(request):
     category_id = request.GET.get('category_id')
 
     subcategories = ComplaintSubCategory.objects.filter(
@@ -14,7 +14,7 @@ def get_complaint_subcategories(request):
         safe=False        
     )
 
-def get_complaint_types(request):
+def get_complaint_types_api(request):
     subcategory_id = request.GET.get('subcategory_id')
 
     subcategories = ComplaintType.objects.filter(

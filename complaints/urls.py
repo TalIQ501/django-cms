@@ -5,6 +5,7 @@ from .views import (
     create_complaint_categories_view,
     create_complaint_subcategories_view,
     create_complaint_types_view,
+    complaint_details_view,
     complaint_action_logs_view,
     ComplaintView,
     ComplaintCategoriesView,
@@ -19,13 +20,14 @@ from .views import (
     InboxView
 )
 
-from .api_views import get_complaint_subcategories, get_complaint_types
+from .api_views import get_complaint_subcategories_api, get_complaint_types_api
 
 app_name = 'complaints'
 
 urlpatterns = [
     # Complaints Main
     path('', ComplaintView.as_view(), name='list'),
+    path('details/<int:complaint_id>', complaint_details_view, name='details'),
     path('submit', submit_complaint_view, name='submit'),
     path('logs/<int:complaint_id>', complaint_action_logs_view, name='logs'),
 
@@ -50,6 +52,6 @@ urlpatterns = [
     path('types/<int:pk>/edit', ComplaintTypeUpdateView.as_view(), name='types-edit'),
     path('types/<int:pk>/delete', ComplaintTypeDeleteView.as_view(), name='types-delete'),
 
-    path('api/subcategories/', get_complaint_subcategories, name='subcategories-api'),
-    path('api/types/', get_complaint_types, name='types-api'),
+    path('api/subcategories/', get_complaint_subcategories_api, name='subcategories-api'),
+    path('api/types/', get_complaint_types_api, name='types-api'),
 ]

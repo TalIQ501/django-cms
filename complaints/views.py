@@ -368,6 +368,17 @@ def submit_complaint_view(request):
     })
 
 @login_required
+@permission_required('complaints.view_complaint', raise_exception=True)
+def complaint_details_view(request, complaint_id):
+    complaint = get_object_or_404(Complaint, id=complaint_id)
+
+    return render(request, "partials/complaint_details.html", {
+        "id": complaint_id,
+        "complaint": complaint
+    })
+
+
+@login_required
 @permission_required('complaints.view_complaintactionlog', raise_exception=True)
 def complaint_action_logs_view(request, complaint_id):
     complaint = get_object_or_404(Complaint, id=complaint_id)
@@ -382,5 +393,5 @@ def complaint_action_logs_view(request, complaint_id):
 
     return render(request, "shared/table_template.html", {
         "table": table,
-        "heading": f"Action Log"
+        "heading": f"Action Log - Complaint #{complaint_id}"
     })
