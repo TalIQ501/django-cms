@@ -92,6 +92,29 @@ class ComplaintTable(tables.Table):
             '<a class="btn btn-sm btn-primary" href="{}">History</a>',
             logs_url,
         )
+    
+class InboxTable(tables.Table):
+    actions = tables.Column(empty_values=(), orderable=False)
+
+    class Meta:
+        model = ComplaintActionLog
+        template_name = 'django_tables2/bootstrap.html'
+        fields = (
+            'id',
+            'mark_level',
+            'trs_time',
+            'action',
+            'marked_to',
+            'marked_by',
+        )
+
+    def render_actions(self, record):
+        details_url = reverse('complaints:details', args=[record.id])
+
+        return format_html(
+            '<a class="btn btn-sm btn-primary" href="{}">View</a>',
+            details_url,
+        )
 
 class ComplaintHistoryTable(tables.Table):
     class Meta:

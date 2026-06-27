@@ -10,7 +10,7 @@ from django.db import transaction
 
 from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType, ComplaintActionLog
 from .forms import ComplaintCategoryForm, ComplaintSubCategoryForm, ComplaintTypeForm, ComplaintForm
-from .tables import ComplaintCategoryTable, ComplaintSubCategoryTable, ComplaintTypeTable, ComplaintTable, ComplaintHistoryTable
+from .tables import ComplaintCategoryTable, ComplaintSubCategoryTable, ComplaintTypeTable, ComplaintTable, ComplaintHistoryTable, InboxTable
 
 # Create your views here.
 class ComplaintCategoriesView(LoginRequiredMixin, PermissionRequiredMixin, SingleTableView):
@@ -177,7 +177,7 @@ class ComplaintView(LoginRequiredMixin, PermissionRequiredMixin, SingleTableView
         
 class InboxView(LoginRequiredMixin, PermissionRequiredMixin, SingleTableView):
     model = ComplaintActionLog
-    table_class = ComplaintHistoryTable
+    table_class = InboxTable
     template_name = 'shared/table_template.html'
     permission_required = 'complaints.view_complaintactionlog'
     raise_exception = True
