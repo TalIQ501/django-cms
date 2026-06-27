@@ -6,6 +6,7 @@ from django.urls import reverse
 from config.utils import table_actions
 
 from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType, ComplaintActionLog
+from .utils import complaint_table_actions
 
 class ComplaintTypeTable(tables.Table):
     actions = tables.Column(empty_values=(), orderable=False)
@@ -87,10 +88,11 @@ class ComplaintTable(tables.Table):
 
     def render_actions(self, record):
         logs_url = reverse('complaints:logs', args=[record.id])
+        details_url = reverse('complaints:details', args=[record.id])
 
-        return format_html(
-            '<a class="btn btn-sm btn-primary" href="{}">History</a>',
-            logs_url,
+        return complaint_table_actions(
+            details_url=details_url,
+            logs_url=logs_url,
         )
     
 class InboxTable(tables.Table):
