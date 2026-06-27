@@ -169,11 +169,39 @@ class ComplaintView(LoginRequiredMixin, PermissionRequiredMixin, SingleTableView
         elif user.groups.filter(name='Coordinator').exists():
             return Complaint.objects.filter(complaint_type__complaint_subcategory__complaint_category__active_user=user)
         
-        elif user.groups.filter(name='Basic').exists():
+        elif user.groups.filter(name='Initiator').exists():
             return Complaint.objects.filter(submitted_by=self.request.user)
 
         else:
             return Complaint.objects.none()
+        
+class InboxView(LoginRequiredMixin, PermissionRequiredMixin, SingleTableView):
+    model = ComplaintActionLog
+    table_class = ComplaintHistoryTable
+    template_name = 'shared/table_template.html'
+    permission_required = 'complaints.view_complaintactionlog'
+    raise_exception = True
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context['heading'] = 'Inbox'
+
+        return context
+    
+    def get_queryset(self):
+        return ComplaintActionLog.objects.select_related(
+            "complaint",
+            "marked_by",
+            "marked_to"
+        ).order_by(
+            "complaint_id", 
+            "-trs_time"
+        ).distinct(
+            "complaint_id"
+        ).filter(
+            marked_to=self.request.user
+        )
 
 @login_required
 @permission_required('complaints.add_complaintcategory', raise_exception=True)
@@ -214,10 +242,20 @@ def create_complaint_categories_view(request):
 @login_required
 @permission_required('complaints.add_complaintsubcategory', raise_exception=True)
 def create_complaint_subcategories_view(request):
-    if request.method == 'POST':
-        form = ComplaintSubCategoryForm(request.POST)
+    form = ComplaintSubCategoryForm(request.POST or None)
 
-        if form.is_valid():
+    def form_error(message=None):
+        if message:
+            form.add_error(None, message)
+        return render(request, "partials/complaint_form.html", {
+            "form": form,
+        })
+
+    if request.method == 'POST':
+        try:
+            if not form.is_valid():
+                return form_error()
+
             result = form.save(commit=False)
 
             result.added_by = request.user
@@ -226,6 +264,8 @@ def create_complaint_subcategories_view(request):
 
             messages.success(request, "Complaint Subcategory Created Successfully")
             return JsonResponse({ "success": True })
+        except Exception:
+            return form_error('Unexpected error occurred')
         
     return render(
         request,
