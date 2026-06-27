@@ -2,6 +2,8 @@ from django import forms
 
 from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType
 
+from users.models import User
+
 class ComplaintCategoryForm(forms.ModelForm):
     class Meta:
         model = ComplaintCategory
@@ -21,6 +23,12 @@ class ComplaintCategoryForm(forms.ModelForm):
             })
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['active_user'].queryset = User.objects.filter(
+            groups__name='Coordinator'
+        )
+
 class ComplaintSubCategoryForm(forms.ModelForm):
     class Meta:
         model = ComplaintSubCategory
@@ -33,7 +41,7 @@ class ComplaintSubCategoryForm(forms.ModelForm):
         widgets = {
             'name': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Enter Complaint Category'
+                'placeholder': 'Enter Complaint Sub-Category'
             }),
             'complaint_category': forms.Select(attrs={
                 'class': 'form-select'
@@ -53,7 +61,7 @@ class ComplaintTypeForm(forms.ModelForm):
         widgets = {
             'name': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Enter Complaint Category'
+                'placeholder': 'Enter Complaint Type'
             }),
             'time_to_complete': forms.NumberInput(attrs={
                 'class': 'form-control'
