@@ -77,6 +77,7 @@ class ComplaintTable(tables.Table):
         model = Complaint
         template_name = 'django_tables2/bootstrap.html'
         fields = (
+            'id',
             'date_registered',
             'submitted_by',
             'description',
@@ -97,6 +98,7 @@ class ComplaintHistoryTable(tables.Table):
         model = ComplaintActionLog
         template_name = 'django_tables2/bootstrap.html'
         fields = (
+            'id',
             'mark_level',
             'trs_time',
             'action',
