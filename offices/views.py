@@ -266,6 +266,7 @@ def create_office_view(request):
     def form_error(message=None):
         if message:
             form.add_error(None, message)
+
         return render(request, "shared/partials/form_template.html", {
             "form": form,
         })
@@ -294,3 +295,40 @@ def create_office_view(request):
         }
     )
 
+@login_required
+@permission_required('offices.add_office', raise_exception=True)
+def create_office_allocation_view(request):
+    form = OfficeAllocationForm(request.POST or None)
+
+    def form_error(message=None):
+        if message:
+            form.add_error(None, message)
+        return render(request, "shared/partials/form_template.html", {
+            "form": form,
+        })
+
+    if request.method == 'POST':
+        try:
+            if not form.is_valid():
+                print(form.errors.as_json())
+                return form_error()
+            
+            result = form.save(commit=False)
+
+            result.added_by = request.user
+
+            result.save()
+
+            return JsonResponse({ "success": True })
+        
+        except Exception:
+            return form_error("Unexpected error occurred.")
+
+    return render(
+        request, 
+        'shared/partials/form_template.html',
+        {
+            'form': form,
+            'form_title': 'Create Offices',
+        }
+    )

@@ -66,7 +66,10 @@ class OfficeAllocation(models.Model):
         default=date.today,
         null=False
     )
-    end_date = models.DateField(null=True)
+    end_date = models.DateField(
+        null=True,
+        blank=True
+    )
     added_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT

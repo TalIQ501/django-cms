@@ -2,6 +2,7 @@ from django.urls import path
 from .views import (
     create_office_type_view, 
     create_office_view, 
+    create_office_allocation_view,
     create_buildings_view, 
     OfficesView, 
     OfficeUpdateView, 
@@ -29,7 +30,7 @@ urlpatterns = [
 
     # Office Allocations
     path('allocations', OfficeAllocationsView.as_view(), name='allocations-list'),
-    path('allocations/create', create_office_view, name='allocations-create'),
+    path('allocations/create', create_office_allocation_view, name='allocations-create'),
     path('allocations/<int:pk>/edit', OfficeAllocationsUpdateView.as_view(), name='allocations-edit'),
     path('alloacations/<int:pk>/delete', OfficeAllocationsDeleteView.as_view(), name='allocations-delete'),
 

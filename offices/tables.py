@@ -67,7 +67,12 @@ class OfficeAllocationTable(tables.Table):
     class Meta:
         model = OfficeAllocation
         template_name = 'django_tables2/bootstrap.html'
-        fields = ('office', 'company', 'start_date', 'end_date')
+        fields = (
+            'office', 
+            'company', 
+            'start_date', 
+            'end_date'
+        )
 
     def render_actions(self, record):
         edit_url = reverse("offices:allocations-edit", args=[record.id])
