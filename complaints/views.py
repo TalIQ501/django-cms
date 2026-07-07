@@ -379,6 +379,10 @@ def complaint_details_view(request, complaint_id):
         .first()
     )
 
+    history_qs = ComplaintActionLog.objects.filter(
+        complaint=complaint
+    ).order_by("-trs_time")
+
     is_coordinator = request.user.groups.filter(name="Coordinator").exists()
     is_admin = request.user.groups.filter(name="Admin").exists()
     is_initator = request.user.groups.filter(name="Initiator").exists()
@@ -401,6 +405,7 @@ def complaint_details_view(request, complaint_id):
     )
 
     form = ActionForm(request.POST or None)
+    history_table = ComplaintHistoryTable(history_qs)
 
     if is_actor:
 
@@ -439,7 +444,8 @@ def complaint_details_view(request, complaint_id):
         "id": complaint_id,
         "complaint": complaint,
         "form": form,
-        "is_actor": is_actor
+        "is_actor": is_actor,
+        "history_table": history_table
     })
 
 
