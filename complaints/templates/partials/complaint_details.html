@@ -71,11 +71,10 @@
             </div>
         </div>
     </div>
+    {% if is_actor %}
     <div class="card mb-4">
         <div class="card-body">
-            {% if is_actor %}
-                {% include 'shared/partials/form_template.html' with form=form form_id='action-form' %}
-            {% endif %}
+            {% include 'shared/partials/form_template.html' with form=form form_id='action-form' %}
             <button
                 type="submit"
                 form="action-form"
@@ -84,5 +83,6 @@
             </button>
         </div>
     </div>
+    {% endif %}
 </div>
 {% endblock %}
