@@ -1,4 +1,7 @@
-<form method="post">
+<form
+  {% if form_id %} id="{{ form_id }}"{% endif %}
+  method="post"
+>
   {% csrf_token %}
   {% for field in form %}
     <div class="mb-3">
