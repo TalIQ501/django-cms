@@ -9,7 +9,7 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.db import transaction
 
 from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType, ComplaintActionLog
-from .forms import ComplaintCategoryForm, ComplaintSubCategoryForm, ComplaintTypeForm, ComplaintForm
+from .forms import ComplaintCategoryForm, ComplaintSubCategoryForm, ComplaintTypeForm, ComplaintForm, ActionForm
 from .tables import ComplaintCategoryTable, ComplaintSubCategoryTable, ComplaintTypeTable, ComplaintTable, ComplaintHistoryTable, InboxTable
 
 # Create your views here.
@@ -372,9 +372,74 @@ def submit_complaint_view(request):
 def complaint_details_view(request, complaint_id):
     complaint = get_object_or_404(Complaint, id=complaint_id)
 
+    last_log = (
+        ComplaintActionLog.objects
+        .filter(complaint=complaint)
+        .order_by("-trs_time")
+        .first()
+    )
+
+    is_coordinator = request.user.groups.filter(name="Coordinator").exists()
+    is_admin = request.user.groups.filter(name="Admin").exists()
+    is_initator = request.user.groups.filter(name="Initiator").exists()
+
+    is_marked = (
+        ComplaintActionLog.objects
+        .filter(complaint=complaint, marked_to=request.user)
+        .order_by("-trs_time")
+        .first()
+    )
+
+    is_actor = (
+        last_log is not None
+        and is_marked
+        and (
+            (last_log.mark_level == 1 and is_coordinator)
+            or (last_log.mark_level == 2 and is_admin)
+            or (last_log.mark_level == 0 and is_initator)
+        )
+    )
+
+    form = ActionForm(request.POST or None)
+
+    if is_actor:
+
+        def form_error(message=None):
+            if message:
+                form.add_error(None, message)
+            return render(request, "partials/complaint_details.html", {
+                "form": form,
+            })
+        
+        if request.method == 'POST':
+            try:
+                if not form.is_valid():
+                    return form_error()
+            
+                result = form.save(commit=False)
+
+                result.marked_by = request.user
+                result.order_by = request.user
+                result.complaint = last_log.complaint
+
+                if last_log.mark_level == 1:
+                    result.marked_to = complaint.submitted_by
+                    
+                    if result.action == "resolved":
+                        result.mark_level = 0
+                    else:
+                        result.mark_level = 1
+
+                result.save()
+
+            except Exception:
+                return form_error("Unexpected error occurred.")
+
     return render(request, "partials/complaint_details.html", {
         "id": complaint_id,
-        "complaint": complaint
+        "complaint": complaint,
+        "form": form,
+        "is_actor": is_actor
     })
 
 

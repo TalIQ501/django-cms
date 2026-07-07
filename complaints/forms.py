@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType
+from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType, ComplaintActionLog
 
 from users.models import User
 
@@ -103,3 +103,31 @@ class ComplaintForm(forms.ModelForm):
                 'class': 'form-select',
             }),
         }
+
+class ActionForm(forms.ModelForm):
+    class Meta:
+        model = ComplaintActionLog
+        fields = [
+            'action',
+            'remarks',
+        ]
+
+        widgets = {
+            'action': forms.Select(attrs={
+                'class': 'form-select'
+            }),
+            'remarks': forms.Textarea(attrs={
+                'class': 'form-control',
+                'placeholder': 'Remarks',
+                'rows': 2
+            }),
+        }
+        
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields['action'].choices = [
+            ('in_progress', 'IN-PROGRESS'),
+            ('on_hold', 'ON-HOLD'),
+            ('resolved', 'RESOLVED'),
+        ]

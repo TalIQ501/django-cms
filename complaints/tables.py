@@ -123,11 +123,7 @@ class ComplaintHistoryTable(tables.Table):
         model = ComplaintActionLog
         template_name = 'django_tables2/bootstrap.html'
         fields = (
-            'id',
-            'mark_level',
-            'trs_time',
             'action',
-            'marked_to',
-            'marked_by',
-            'remarks'
+            'trs_time',
+            'marked_by'
         )

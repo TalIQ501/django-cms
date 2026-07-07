@@ -113,7 +113,7 @@ class ComplaintActionLog(models.Model):
         editable=False
     )
     mark_level = models.IntegerField(editable=False)
-    remarks = models.CharField(editable=False)
+    remarks = models.CharField()
     order_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
