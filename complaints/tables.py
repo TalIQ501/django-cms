@@ -111,7 +111,7 @@ class InboxTable(tables.Table):
         )
 
     def render_actions(self, record):
-        details_url = reverse('complaints:details', args=[record.id])
+        details_url = reverse('complaints:details', args=[record.complaint_id])
 
         return format_html(
             '<a class="btn btn-sm btn-primary" href="{}">View</a>',
