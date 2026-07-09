@@ -168,3 +168,6 @@ REST_FRAMEWORK = {
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
 }
+
+# Constants
+COMPLAINT_ESCALATION_TIME = 48
