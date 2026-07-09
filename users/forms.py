@@ -1,19 +1,29 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.contrib.auth.models import Group
+
 from .models import User
 
-class RegisterForm(UserCreationForm):
-    email = forms.EmailField()
+class UserCreateForm(UserCreationForm):
+    role = forms.ModelChoiceField(
+        queryset=Group.objects.exclude(name='System'),
+        required=True
+    )
 
-    class Meta:
+    class Meta(UserCreationForm.Meta):
         model = User
-
         fields = [
             'username',
             'email',
-            'password1',
-            'password2'
+            'first_name',
+            'department'
         ]
+
+    def save(self, commit = True):
+        user = super().save(commit=commit)
+        if commit:
+            user.groups.set([self.cleaned_data['role']])
+        return user
 
 class LoginForm(AuthenticationForm):
     def __init__(self, request = ..., *args, **kwargs):

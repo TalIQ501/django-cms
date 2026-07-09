@@ -12,6 +12,9 @@ class Department(models.Model):
     )
     trs_time = models.DateTimeField(auto_now_add=True)
 
+    def __str__(self):
+        return self.name
+
 class User(AbstractUser):
     status = models.CharField(
         default='active'
@@ -19,7 +22,7 @@ class User(AbstractUser):
     phone_number = models.CharField(
         max_length=20,
         blank=True
-    ),
+    )
     department = models.ForeignKey(
         Department,
         on_delete=models.SET_NULL,
