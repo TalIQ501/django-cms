@@ -19,6 +19,8 @@ from .views import (
     BuildingDeleteView
 )
 
+from .api_views import get_office_allocations_api
+
 app_name = 'offices'
 
 urlpatterns = [
@@ -45,4 +47,7 @@ urlpatterns = [
     path('buildings/create', create_buildings_view, name='buildings-create'),
     path('buildings/<int:pk>/edit', BuildingUpdateView.as_view(), name='buildings-edit'),
     path('buildings/<int:pk>/delete', BuildingDeleteView.as_view(), name='buildings-delete'),
+
+    # API Views
+    path('api/allocations/', get_office_allocations_api, name='allocations-api')
 ]

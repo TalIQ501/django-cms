@@ -16,9 +16,7 @@
             <option value="">Select Role</option>
             {% for r in roles %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}
         </select>
-        {% if form.role.errors %}
-            <div class="alert alert-danger py-1 mt-1">{{ form.role.errors|striptags }}</div>
-        {% endif %}
+        {% if form.role.errors %}<div class="alert alert-danger py-1 mt-1">{{ form.role.errors|striptags }}</div>{% endif %}
     </div>
     {% comment %} Initiator Company Dropdown {% endcomment %}
     <div class="mb-3" data-field-wrapper>
@@ -33,6 +31,21 @@
         </select>
         {% if form.initiator_company.errors %}
             <div class="alert alert-danger py-1 mt-1">{{ form.initiator_company.errors|striptags }}</div>
+        {% endif %}
+    </div>
+    {% comment %} Office Allocation Dropdown {% endcomment %}
+    <div class="mb-3" data-field-wrapper>
+        <label for="office-allocation-dropdown" class="form-label">Office Allocation</label>
+        <select name="office_allocation"
+                id="office-allocation-dropdown"
+                class="form-select"
+                data-parent="initiator-company-dropdown"
+                data-source="/offices/api/allocations/?active=true"
+                data-param="company">
+            <option value="">Select Office Allocation</option>
+        </select>
+        {% if form.office_allocation.errors %}
+            <div class="alert alert-danger py-1 mt-1">{{ form.office_allocation.errors|striptags }}</div>
         {% endif %}
     </div>
 </form>

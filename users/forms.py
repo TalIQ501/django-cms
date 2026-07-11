@@ -15,7 +15,8 @@ class UserCreateForm(UserCreationForm):
         fields = [
             'username',
             'email',
-            'initiator_company'
+            'initiator_company',
+            'office_allocation'
         ]
 
     def __init__(self, *args, **kwargs):
@@ -31,8 +32,8 @@ class UserCreateForm(UserCreationForm):
         cleaned_data = super().clean()
         role = cleaned_data.get('role')
 
-        if role and role.name == 'Initiator' and not cleaned_data.get('initiator_company'):
-            self.add_error('initiator_company', 'Company is required for initiators')
+        if role and role.name == 'Initiator' and not cleaned_data.get('office_allocation'):
+            self.add_error('office_allocation', 'Office Allocation is required for initiators')
 
         return cleaned_data
 

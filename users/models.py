@@ -3,6 +3,7 @@ from django.db import models
 from django.conf import settings
 
 from companies.models import Company
+from offices.models import OfficeAllocation
 
 class Department(models.Model):
     name = models.CharField()
@@ -32,6 +33,12 @@ class User(AbstractUser):
     )
     initiator_company = models.ForeignKey(
         Company,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True
+    )
+    office_allocation = models.ForeignKey(
+        OfficeAllocation,
         on_delete=models.PROTECT,
         null=True,
         blank=True

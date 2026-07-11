@@ -40,7 +40,8 @@ export const initialiseDropdowns = (root = document) => {
     select.disabled = true;
 
     try {
-      const res = await fetch(`${url}?${paramName}=${value}`);
+      const separator = url.includes("?") ? "&" : "?"
+      const res = await fetch(`${url}${separator}${paramName}=${value}`);
       const data = await res.json();
       populate(select, data);
     } catch (err) {
