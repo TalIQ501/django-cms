@@ -26,7 +26,8 @@
                 class="form-select"
                 data-parent="complaint-category"
                 data-source="/complaints/api/subcategories/"
-                data-param="category_id">
+                data-param="category_id"
+                data-stay-visible>
             <option value="">Select Sub-Category</option>
         </select>
     </div>
@@ -38,7 +39,8 @@
                 class="form-select"
                 data-parent="complaint-subcategory"
                 data-source="/complaints/api/types/"
-                data-param="subcategory_id">
+                data-param="subcategory_id"
+                data-stay-visible>
             <option value="">Select Complaint Type</option>
         </select>
         {% if form.complaint_type.errors %}

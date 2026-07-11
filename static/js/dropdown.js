@@ -2,22 +2,26 @@ export const initialiseDropdowns = (root = document) => {
   const reset = (select) => {
     select.innerHTML = `<option value="">Select...</option>`;
     select.disabled = true;
-    hide(select);
+    if (select.dataset.stayVisible === undefined) {
+      hide(select);
+    }
   };
 
   const enable = (select) => {
     select.disabled = false;
-    show(select);
+    if (select.dataset.stayVisible === undefined) {
+      show(select);
+    }
   };
 
   const hide = (select) => {
-    const wrapper = select.closest('[data-field-wrapper]') || select;
-    wrapper.classList.add('d-none');
+    const wrapper = select.closest("[data-field-wrapper]") || select;
+    wrapper.classList.add("d-none");
   };
 
   const show = (select) => {
-    const wrapper = select.closest('[data-field-wrapper]') || select;
-    wrapper.classList.remove('d-none');
+    const wrapper = select.closest("[data-field-wrapper]") || select;
+    wrapper.classList.remove("d-none");
   };
 
   const populate = (select, items) => {
@@ -59,7 +63,7 @@ export const initialiseDropdowns = (root = document) => {
     const url = select.dataset.source;
     const paramName = select.dataset.param;
     const optionsRaw = select.dataset.options;
-    const showWhen = select.dataset.showWhen; // optional: only load when parent value matches this exactly
+    const showWhen = select.dataset.showWhen;
 
     if (parentId) {
       reset(select);
