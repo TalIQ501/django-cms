@@ -1,16 +1,24 @@
+import json
+
 from django.shortcuts import render, redirect
 
 from django.contrib.auth import login, logout
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import Group
+from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.auth.views import LoginView
+from django.utils.safestring import mark_safe
 from django.http import JsonResponse
 from django.urls import reverse
+
 from django_tables2 import SingleTableView
 
 from .models import User
 from .forms import UserCreateForm, LoginForm
 from .tables import UserTable
+
+from companies.models import Company
+from complaints.models import ComplaintCategory
 
 class CustomLoginView(LoginView):
     template_name = "users/login.html"
@@ -23,7 +31,7 @@ class UserView(LoginRequiredMixin, PermissionRequiredMixin, SingleTableView):
     permission_required = 'users.view_user'
     raise_exception = True
 
-    def context_data(self, **kwargs):
+    def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
         context['heading'] = 'Users'
@@ -46,16 +54,38 @@ def dashboard_view(request):
         }
     )
 
+def logout_view(request):
+    if request.method == 'POST':
+        logout(request)
+        return redirect('users:login')
+    return redirect('users:dashboard')
 
+@login_required
+@permission_required('users.add_user', raise_exception=True)
 def create_user_view(request):
+    companies = Company.objects.all()
     form = UserCreateForm(request.POST or None)
+    initiator_role = Group.objects.get(name='Initiator')
+
+    company_actions = {
+        str(initiator_role.id): [{ 'id': c.id, 'name': c.name } for c in companies]
+    }
+
+    context = {
+        'form': form,
+        'initiator_id': initiator_role.id,
+        'roles': Group.objects.exclude(name='System'),
+        'company_options_json': json.dumps(company_actions)
+    }
 
     def form_error(message=None):
         if message:
             form.add_error(None, message)
-        return render(request, "shared/partials/form_template.html", {
-            "form": form,
-        })
+        return render(
+            request, 
+            "partials/user_form.html",
+            context
+        )
     
     if request.method == 'POST':
         try:
@@ -71,15 +101,6 @@ def create_user_view(request):
         
     return render(
         request,
-        'shared/partials/form_template.html',
-        {
-            'form': form,
-            'form_title': 'Create User'
-        }
+        "partials/user_form.html",
+        context
     )
-
-def logout_view(request):
-    if request.method == 'POST':
-        logout(request)
-        return redirect('users:login')
-    return redirect('users:dashboard')

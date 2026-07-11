@@ -15,9 +15,26 @@ class UserCreateForm(UserCreationForm):
         fields = [
             'username',
             'email',
-            'first_name',
-            'department'
+            'initiator_company'
         ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            if isinstance(field.widget, (forms.Select, forms.SelectMultiple)):
+                field.widget.attrs.update({ "class": "form-select" })
+            else:
+                field.widget.attrs.update({ "class": "form-control" })
+
+
+    def clean(self):
+        cleaned_data = super().clean()
+        role = cleaned_data.get('role')
+
+        if role and role.name == 'Initiator' and not cleaned_data.get('initiator_company'):
+            self.add_error('initiator_company', 'Company is required for initiators')
+
+        return cleaned_data
 
     def save(self, commit = True):
         user = super().save(commit=commit)

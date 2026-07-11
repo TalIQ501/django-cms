@@ -1,16 +1,36 @@
-export const initialiseDropdowns = (root=document) => {
+export const initialiseDropdowns = (root = document) => {
   const reset = (select) => {
     select.innerHTML = `<option value="">Select...</option>`;
     select.disabled = true;
+    hide(select);
   };
 
   const enable = (select) => {
     select.disabled = false;
+    show(select);
   };
 
-  const loadOptions = async (select, url, paramName, value) => {
-    reset(select);
+  const hide = (select) => {
+    const wrapper = select.closest('[data-field-wrapper]') || select;
+    wrapper.classList.add('d-none');
+  };
 
+  const show = (select) => {
+    const wrapper = select.closest('[data-field-wrapper]') || select;
+    wrapper.classList.remove('d-none');
+  };
+
+  const populate = (select, items) => {
+    let html = `<option value="">Select...</option>`;
+    items.forEach((item) => {
+      html += `<option value="${item.id}">${item.name}</option>`;
+    });
+    select.innerHTML = html;
+    enable(select);
+  };
+
+  const loadOptionsRemote = async (select, url, paramName, value) => {
+    reset(select);
     if (!value) return;
 
     select.disabled = true;
@@ -18,18 +38,18 @@ export const initialiseDropdowns = (root=document) => {
     try {
       const res = await fetch(`${url}?${paramName}=${value}`);
       const data = await res.json();
-
-      let html = `<option value="">Select...</option>`;
-
-      data.forEach((item) => {
-        html += `<option value="${item.id}">${item.name}</option>`;
-      });
-
-      select.innerHTML = html;
-      enable(select);
+      populate(select, data);
     } catch (err) {
       console.error("Load error:", err);
     }
+  };
+
+  const loadOptionsLocal = (select, optionsMap, value) => {
+    reset(select);
+    if (!value) return;
+
+    const items = optionsMap[value] || [];
+    populate(select, items);
   };
 
   const allSelects = root.querySelectorAll("select");
@@ -38,25 +58,46 @@ export const initialiseDropdowns = (root=document) => {
     const parentId = select.dataset.parent;
     const url = select.dataset.source;
     const paramName = select.dataset.param;
+    const optionsRaw = select.dataset.options;
+    const showWhen = select.dataset.showWhen; // optional: only load when parent value matches this exactly
 
     if (parentId) {
       reset(select);
     }
 
-    if (!parentId || !url || !paramName) return;
+    if (!parentId) return;
 
     const parentSelect = root.querySelector(`#${parentId}`);
-
     if (!parentSelect) return;
 
-    reset(select);
+    const handleChange = (value) => {
+      const shouldLoad = showWhen ? value === showWhen : !!value;
+
+      if (!shouldLoad) {
+        reset(select);
+        return;
+      }
+
+      if (url && paramName) {
+        loadOptionsRemote(select, url, paramName, value);
+      } else if (optionsRaw) {
+        let optionsMap;
+        try {
+          optionsMap = JSON.parse(optionsRaw);
+        } catch (err) {
+          console.error("Invalid data-options JSON:", err);
+          return;
+        }
+        loadOptionsLocal(select, optionsMap, value);
+      }
+    };
 
     parentSelect.addEventListener("change", (e) => {
-      loadOptions(select, url, paramName, e.target.value);
+      handleChange(e.target.value);
     });
   });
-}
+};
 
 document.addEventListener("DOMContentLoaded", () => {
-  initialiseDropdowns()
+  initialiseDropdowns();
 });

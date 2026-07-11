@@ -1,0 +1,38 @@
+<form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+        {% if field.name != "role" and field.name != "initiator_company" %}
+            <div class="mb-3">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="alert alert-danger py-1 mt-1">{{ field.errors|striptags }}</div>{% endif %}
+            </div>
+        {% endif %}
+    {% endfor %}
+    {% comment %} Role Dropdown {% endcomment %}
+    <div class="mb-3">
+        <label for="role-dropdown" class="form-label">Role</label>
+        <select name="role" id="role-dropdown" class="form-select">
+            <option value="">Select Role</option>
+            {% for r in roles %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}
+        </select>
+        {% if form.role.errors %}
+            <div class="alert alert-danger py-1 mt-1">{{ form.role.errors|striptags }}</div>
+        {% endif %}
+    </div>
+    {% comment %} Initiator Company Dropdown {% endcomment %}
+    <div class="mb-3" data-field-wrapper>
+        <label for="initiator-company-dropdown" class="form-label">Company</label>
+        <select name="initiator_company"
+                id="initiator-company-dropdown"
+                class="form-select"
+                data-parent="role-dropdown"
+                data-options="{{ company_options_json }}"
+                data-show-when="{{ initiator_id }}">
+            <option value="">Select Company</option>
+        </select>
+        {% if form.initiator_company.errors %}
+            <div class="alert alert-danger py-1 mt-1">{{ form.initiator_company.errors|striptags }}</div>
+        {% endif %}
+    </div>
+</form>

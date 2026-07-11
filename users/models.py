@@ -2,6 +2,8 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.conf import settings
 
+from companies.models import Company
+
 class Department(models.Model):
     name = models.CharField()
     status = models.CharField()
@@ -27,4 +29,10 @@ class User(AbstractUser):
         Department,
         on_delete=models.SET_NULL,
         null=True
+    )
+    initiator_company = models.ForeignKey(
+        Company,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True
     )
