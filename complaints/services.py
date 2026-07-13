@@ -1,7 +1,9 @@
 from django.contrib.auth import get_user_model
-from django.db.models import OuterRef, Subquery
+from django.db.models import OuterRef, Subquery, F, ExpressionWrapper, DateTimeField
+from django.db.models.functions import Now
+from django.utils import timezone
 
-from datetime import timezone, timedelta
+from datetime import timedelta
 
 from config.settings import COMPLAINT_ESCALATION_TIME, AUTH_USER_MODEL
 
@@ -12,15 +14,20 @@ def get_overdue_complaints():
         complaint_id=OuterRef('complaint_id')
     ).order_by('-trs_time')
 
-    cutoff = timezone.now() - timedelta(hours=COMPLAINT_ESCALATION_TIME)
-
-    overue_complaints = ComplaintActionLog.objects.filter(
+    overdue_complaints = ComplaintActionLog.objects.filter(
         id=Subquery(latest_log_subquery.values('id')[:1]),
         mark_level=1,
-        action='initiated'
+        action='initiated',
+    ).annotate(
+        deadline=ExpressionWrapper(
+            F('trs_time') + F('complaint__resolution_hours') * timedelta(hours=1),
+            output_field=DateTimeField(),
+        )
+    ).filter(
+        deadline__lte=Now()
     ).select_related('complaint')
 
-    return [log.complaint for log in overue_complaints]
+    return [log.complaint for log in overdue_complaints]
 
 def escalate_complaint(complaint):
     user_model = get_user_model()
