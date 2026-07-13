@@ -1,7 +1,7 @@
 <form method="post">
     {% csrf_token %}
     {% for field in form %}
-        {% if field.name != "role" and field.name != "initiator_company" %}
+        {% if field.name != "role" and field.name != "initiator_company" and field.name != "office_allocation" %}
             <div class="mb-3">
                 <label class="form-label">{{ field.label }}</label>
                 {{ field }}
