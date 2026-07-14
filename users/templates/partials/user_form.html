@@ -1,7 +1,7 @@
 <form method="post">
     {% csrf_token %}
     {% for field in form %}
-        {% if field.name != "role" and field.name != "initiator_company" and field.name != "office_allocation" %}
+        {% if field.name != "role" and field.name != "initiator_company" and field.name != "office_allocation" and field.name != 'active_category' %}
             <div class="mb-3">
                 <label class="form-label">{{ field.label }}</label>
                 {{ field }}
@@ -46,6 +46,21 @@
         </select>
         {% if form.office_allocation.errors %}
             <div class="alert alert-danger py-1 mt-1">{{ form.office_allocation.errors|striptags }}</div>
+        {% endif %}
+    </div>
+        {% comment %} Active User Category Dropdown {% endcomment %}
+    <div class="mb-3" data-field-wrapper>
+        <label for="active-category-dropdown" class="form-label">Active User Category</label>
+        <select name="active_category"
+                id="active-category-dropdown"
+                class="form-select"
+                data-parent="role-dropdown"
+                data-source="/complaints/api/categories"
+                data-show-when="{{ coordinator_id }}">
+            <option value="">Select Category</option>
+        </select>
+        {% if form.active_category.errors %}
+            <div class="alert alert-danger py-1 mt-1">{{ form.active_category.errors|striptags }}</div>
         {% endif %}
     </div>
 </form>

@@ -4,10 +4,17 @@ from django.contrib.auth.models import Group
 
 from .models import User
 
+from complaints.models import ComplaintCategory
+
 class UserCreateForm(UserCreationForm):
     role = forms.ModelChoiceField(
         queryset=Group.objects.exclude(name='System'),
         required=True
+    )
+    active_category = forms.ModelChoiceField(
+        queryset=ComplaintCategory.objects.all(),
+        required=False,
+        label='Active Category'
     )
 
     class Meta(UserCreationForm.Meta):

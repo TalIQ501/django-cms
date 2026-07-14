@@ -20,7 +20,11 @@ from .views import (
     InboxView
 )
 
-from .api_views import get_complaint_subcategories_api, get_complaint_types_api
+from .api_views import (
+    get_complaint_categories_api,
+    get_complaint_subcategories_api,
+    get_complaint_types_api
+)
 
 app_name = 'complaints'
 
@@ -52,6 +56,8 @@ urlpatterns = [
     path('types/<int:pk>/edit', ComplaintTypeUpdateView.as_view(), name='types-edit'),
     path('types/<int:pk>/delete', ComplaintTypeDeleteView.as_view(), name='types-delete'),
 
+    # APIs
+    path('api/categories/', get_complaint_categories_api, name='categories-api'),
     path('api/subcategories/', get_complaint_subcategories_api, name='subcategories-api'),
     path('api/types/', get_complaint_types_api, name='types-api'),
 ]

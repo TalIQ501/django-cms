@@ -2,12 +2,12 @@ import json
 
 from django.shortcuts import render, redirect
 
-from django.contrib.auth import login, logout
+from django.contrib.auth import logout
 from django.contrib.auth.models import Group
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.auth.views import LoginView
-from django.utils.safestring import mark_safe
+from django.db import transaction, IntegrityError
 from django.http import JsonResponse
 from django.urls import reverse
 
@@ -18,7 +18,6 @@ from .forms import UserCreateForm, LoginForm
 from .tables import UserTable
 
 from companies.models import Company
-from complaints.models import ComplaintCategory
 
 class CustomLoginView(LoginView):
     template_name = "users/login.html"
@@ -65,39 +64,51 @@ def logout_view(request):
 def create_user_view(request):
     companies = Company.objects.all()
     form = UserCreateForm(request.POST or None)
-    initiator_role = Group.objects.get(name='Initiator')
+    roles_dict = dict(Group.objects.filter(name__in=['Initiator', 'Coordinator']).values_list('name', 'id'))
+
+    initiator_role = roles_dict['Initiator']
+    coordinator_role = roles_dict['Coordinator']
 
     company_actions = {
-        str(initiator_role.id): [{ 'id': c.id, 'name': c.name } for c in companies]
+        str(initiator_role): [{ 'id': c.id, 'name': c.name } for c in companies]
     }
 
     context = {
         'form': form,
-        'initiator_id': initiator_role.id,
+        'initiator_id': initiator_role,
+        'coordinator_id': coordinator_role,
         'roles': Group.objects.exclude(name='System'),
         'company_options_json': json.dumps(company_actions)
     }
 
-    def form_error(message=None):
+    def form_error(message=None, status=400):
         if message:
             form.add_error(None, message)
-        return render(
-            request, 
-            "partials/user_form.html",
-            context
-        )
+        return JsonResponse({
+            'success': False,
+            'errors': form.errors,
+        }, status=status)
     
     if request.method == 'POST':
         try:
             if not form.is_valid():
                 return form_error()
             
-            form.save()
+            with transaction.atomic():
+                user = form.save()
+                
+                active_category = form.cleaned_data.get('active_category')
+
+                if active_category is not None:
+                    active_category.active_user = user
+                    active_category.save(update_fields=['active_user'])
 
             return JsonResponse({ 'success': True })
+        except IntegrityError:
+            return form_error('Could not link category to usder', status=400)
 
         except Exception:
-            return form_error("Unexpected error occurred.")
+            return form_error("Unexpected error occurred.", status=500)
         
     return render(
         request,
