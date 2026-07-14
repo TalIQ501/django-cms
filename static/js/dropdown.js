@@ -43,13 +43,14 @@ export const initialiseDropdowns = (root = document) => {
     select.disabled = true;
 
     try {
-      const data = await withLoader(async () => {
+      let finalUrl = url;
+      if (paramName) {
         const separator = url.includes("?") ? "&" : "?";
-        const res = await fetch(`${url}${separator}${paramName}=${value}`);
-        return res.json();
-      });
+        finalUrl = `${url}${separator}${paramName}=${value}`;
+      }
 
-      populate(select, data);
+      const res = await withLoader(() => fetch(finalUrl).then((r) => r.json()));
+      populate(select, res);
     } catch (err) {
       console.error("Load error:", err);
     }
@@ -68,7 +69,7 @@ export const initialiseDropdowns = (root = document) => {
   allSelects.forEach((select) => {
     const parentId = select.dataset.parent;
     const url = select.dataset.source;
-    const paramName = select.dataset.param;
+     const paramName = select.dataset.param;
     const optionsRaw = select.dataset.options;
     const showWhen = select.dataset.showWhen;
 
@@ -89,7 +90,7 @@ export const initialiseDropdowns = (root = document) => {
         return;
       }
 
-      if (url && paramName) {
+      if (url) {
         loadOptionsRemote(select, url, paramName, value);
       } else if (optionsRaw) {
         let optionsMap;
