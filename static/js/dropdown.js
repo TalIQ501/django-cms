@@ -1,3 +1,5 @@
+import { withLoader } from "./loadSpinner.js";
+
 export const initialiseDropdowns = (root = document) => {
   const reset = (select) => {
     select.innerHTML = `<option value="">Select...</option>`;
@@ -5,6 +7,7 @@ export const initialiseDropdowns = (root = document) => {
     if (select.dataset.stayVisible === undefined) {
       hide(select);
     }
+    select.dispatchEvent(new Event("change"));
   };
 
   const enable = (select) => {
@@ -40,9 +43,12 @@ export const initialiseDropdowns = (root = document) => {
     select.disabled = true;
 
     try {
-      const separator = url.includes("?") ? "&" : "?"
-      const res = await fetch(`${url}${separator}${paramName}=${value}`);
-      const data = await res.json();
+      const data = await withLoader(async () => {
+        const separator = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${separator}${paramName}=${value}`);
+        return res.json();
+      });
+
       populate(select, data);
     } catch (err) {
       console.error("Load error:", err);
