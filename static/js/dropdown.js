@@ -30,12 +30,13 @@ export const initialiseDropdowns = (root = document) => {
   const populate = (select, items, selectedValue = null) => {
     let html = `<option value="">Select...</option>`;
     items.forEach((item) => {
-        const isSelected = selectedValue !== null && String(item.id) === String(selectedValue);
-        html += `<option value="${item.id}" ${isSelected ? "selected" : ""}>${item.name}</option>`;
+      const isSelected =
+        selectedValue !== null && String(item.id) === String(selectedValue);
+      html += `<option value="${item.id}" ${isSelected ? "selected" : ""}>${item.name}</option>`;
     });
     select.innerHTML = html;
     enable(select);
-};
+  };
 
   const loadOptionsRemote = async (select, url, paramName, value) => {
     reset(select);
@@ -72,7 +73,7 @@ export const initialiseDropdowns = (root = document) => {
   allSelects.forEach((select) => {
     const parentId = select.dataset.parent;
     const url = select.dataset.source;
-     const paramName = select.dataset.param;
+    const paramName = select.dataset.param;
     const optionsRaw = select.dataset.options;
     const showWhen = select.dataset.showWhen;
 
