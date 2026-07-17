@@ -1,7 +1,7 @@
 import json
 
 from django.shortcuts import render, redirect
-
+from django.views.generic import UpdateView, DeleteView
 from django.contrib.auth import logout
 from django.contrib.auth.models import Group
 from django.contrib.auth.decorators import login_required, permission_required
@@ -9,12 +9,12 @@ from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMix
 from django.contrib.auth.views import LoginView
 from django.db import transaction, IntegrityError
 from django.http import JsonResponse
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 
 from django_tables2 import SingleTableView
 
 from .models import User
-from .forms import UserCreateForm, LoginForm
+from .forms import UserCreateForm, UserUpdateForm, LoginForm
 from .tables import UserTable
 
 from companies.models import Company
@@ -41,6 +41,53 @@ class UserView(LoginRequiredMixin, PermissionRequiredMixin, SingleTableView):
 
         return context
 
+class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
+    model = User
+    form_class = UserUpdateForm
+    template_name = 'partials/user_form.html'
+    permission_required = 'users.change_user'
+    raise_exception = True
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        companies = Company.objects.all()
+        roles_dict = dict(Group.objects.filter(name__in=['Initiator', 'Coordinator']).values_list('name', 'id'))
+        initiator_role = roles_dict.get('Initiator')
+        coordinator_role = roles_dict.get('Coordinator')
+
+        company_actions = {
+            str(initiator_role): [{'id': c.id, 'name': c.name} for c in companies]
+        }
+
+        context.update({
+            'roles': Group.objects.exclude(name='System'),
+            'initiator_id': initiator_role,
+            'coordinator_id': coordinator_role,
+            'company_options_json': json.dumps(company_actions),
+        })
+        return context
+
+    def form_valid(self, form):
+        form.save()
+        return JsonResponse({ "success": True })
+    
+    def form_invalid(self, form):
+        return JsonResponse({ 
+            "success" : False,
+            "errors": form.errors
+        })
+
+class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
+    model = User
+    template_name = 'shared/partials/confirm_delete_template.html'
+    permission_required = 'complaints.delete_complaintcategory'
+    raise_exception = True
+    success_url = reverse_lazy('users:list')
+
+    def delete(self, request, *args, **kwargs):
+        self.get_object().delete()
+        return JsonResponse({ "success": True })
 
 @login_required
 def dashboard_view(request):

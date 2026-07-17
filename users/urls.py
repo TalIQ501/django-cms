@@ -4,20 +4,21 @@ from .views import (
     dashboard_view,
     create_user_view,
     UserView,
-    CustomLoginView
+    UserUpdateView,
+    UserDeleteView,
+    CustomLoginView,
 )
 
 app_name= "users"
 
 urlpatterns = [
     path('', UserView.as_view(), name='list'),
-    path(
-        'login/', 
-        CustomLoginView.as_view(),
-        name='login'
-    ),
-    path('logout/', logout_view, name='logout'),
     path('create/', create_user_view, name='create'),
-    path('dashboard/', dashboard_view, name='dashboard'),
+    path('<int:pk>/edit', UserUpdateView.as_view(), name='edit'),
+    path('<int:pk>/delete', UserDeleteView.as_view(), name='delete'),
+    
+    path('login/', CustomLoginView.as_view(), name='login'),
 
+    path('logout/', logout_view, name='logout'),
+    path('dashboard/', dashboard_view, name='dashboard'),
 ]
