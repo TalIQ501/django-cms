@@ -27,20 +27,22 @@ export const initialiseDropdowns = (root = document) => {
     wrapper.classList.remove("d-none");
   };
 
-  const populate = (select, items) => {
+  const populate = (select, items, selectedValue = null) => {
     let html = `<option value="">Select...</option>`;
     items.forEach((item) => {
-      html += `<option value="${item.id}">${item.name}</option>`;
+        const isSelected = selectedValue !== null && String(item.id) === String(selectedValue);
+        html += `<option value="${item.id}" ${isSelected ? "selected" : ""}>${item.name}</option>`;
     });
     select.innerHTML = html;
     enable(select);
-  };
+};
 
   const loadOptionsRemote = async (select, url, paramName, value) => {
     reset(select);
     if (!value) return;
 
     select.disabled = true;
+    const targetValue = select.dataset.initial;
 
     try {
       let finalUrl = url;
@@ -50,7 +52,7 @@ export const initialiseDropdowns = (root = document) => {
       }
 
       const res = await withLoader(() => fetch(finalUrl).then((r) => r.json()));
-      populate(select, res);
+      populate(select, res, targetValue);
     } catch (err) {
       console.error("Load error:", err);
     }
@@ -60,8 +62,9 @@ export const initialiseDropdowns = (root = document) => {
     reset(select);
     if (!value) return;
 
+    const targetValue = select.dataset.initial;
     const items = optionsMap[value] || [];
-    populate(select, items);
+    populate(select, items, targetValue);
   };
 
   const allSelects = root.querySelectorAll("select");
@@ -107,6 +110,10 @@ export const initialiseDropdowns = (root = document) => {
     parentSelect.addEventListener("change", (e) => {
       handleChange(e.target.value);
     });
+
+    if (parentSelect.value) {
+      handleChange(parentSelect.value);
+    }
   });
 };
 
