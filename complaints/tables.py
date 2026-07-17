@@ -127,3 +127,13 @@ class ComplaintHistoryTable(tables.Table):
             'trs_time',
             'marked_by'
         )
+
+class RemarksTable(tables.Table):
+    class Meta:
+        model = ComplaintActionLog
+        template_name = 'django_tables2/bootstrap.html'
+        fields = (
+            'action',
+            'marked_by',
+            'remarks'
+        )

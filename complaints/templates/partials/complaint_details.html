@@ -1,94 +1,94 @@
 {% extends "base.html" %}
-
 {% block content %}
-<div class="container py-4">
-    <div class="card mb-4">
-        <div class="card-header">
-            <h5 class="mb-0">Complaint Details</h5>
-        </div>
-        <div class="card-body">
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <div class="border rounded p-3 h-100">
-                        <p class="text-muted small mb-1">Submitted By</p>
-                        <p class="fw-semibold mb-0">{{ complaint.submitted_by }}</p>
+    <div class="container py-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Complaint Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 h-100">
+                            <p class="text-muted small mb-1">Submitted By</p>
+                            <p class="fw-semibold mb-0">{{ complaint.submitted_by }}</p>
+                        </div>
                     </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="border rounded p-3 h-100">
-                        <p class="text-muted small mb-1">Date Registered</p>
-                        <p class="fw-semibold mb-0">{{ complaint.date_registered|date:"Y/m/d" }}</p>
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 h-100">
+                            <p class="text-muted small mb-1">Date Registered</p>
+                            <p class="fw-semibold mb-0">{{ complaint.date_registered|date:"Y/m/d" }}</p>
+                        </div>
                     </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="border rounded p-3 h-100">
-                        <p class="text-muted small mb-1">Status</p>
-                        <p class="fw-semibold mb-0">{{ complaint.status }}</p>
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 h-100">
+                            <p class="text-muted small mb-1">Status</p>
+                            <p class="fw-semibold mb-0">{{ complaint.status }}</p>
+                        </div>
                     </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="border rounded p-3 h-100">
-                        <p class="text-muted small mb-1">Priority</p>
-                        <p class="fw-semibold mb-0">{{ complaint.get_priority_display }}</p>
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 h-100">
+                            <p class="text-muted small mb-1">Priority</p>
+                            <p class="fw-semibold mb-0">{{ complaint.get_priority_display }}</p>
+                        </div>
                     </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="border rounded p-3 h-100">
-                        <p class="text-muted small mb-1">Extension No.</p>
-                        <p class="fw-semibold mb-0">{{ complaint.ext_no }}</p>
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 h-100">
+                            <p class="text-muted small mb-1">Extension No.</p>
+                            <p class="fw-semibold mb-0">{{ complaint.ext_no }}</p>
+                        </div>
                     </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="border rounded p-3 h-100">
-                        <p class="text-muted small mb-1">Contact No.</p>
-                        <p class="fw-semibold mb-0">{{ complaint.contact_no }}</p>
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 h-100">
+                            <p class="text-muted small mb-1">Contact No.</p>
+                            <p class="fw-semibold mb-0">{{ complaint.contact_no }}</p>
+                        </div>
                     </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="border rounded p-3 h-100">
-                        <p class="text-muted small mb-1">Resolution Hours</p>
-                        <p class="fw-semibold mb-0">{{ complaint.resolution_hours }}</p>
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 h-100">
+                            <p class="text-muted small mb-1">Resolution Hours</p>
+                            <p class="fw-semibold mb-0">{{ complaint.resolution_hours }}</p>
+                        </div>
                     </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="border rounded p-3 h-100">
-                        <p class="text-muted small mb-1">Complaint Type</p>
-                        <p class="fw-semibold mb-0">{{ complaint.complaint_type }}</p>
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 h-100">
+                            <p class="text-muted small mb-1">Complaint Type</p>
+                            <p class="fw-semibold mb-0">{{ complaint.complaint_type }}</p>
+                        </div>
                     </div>
-                </div>
-                <div class="col-12">
-                    <div class="border rounded p-3">
-                        <p class="text-muted small mb-1">Office Allocation</p>
-                        <p class="fw-semibold mb-0">{{ complaint.office_allocation }}</p>
+                    <div class="col-12">
+                        <div class="border rounded p-3">
+                            <p class="text-muted small mb-1">Office Allocation</p>
+                            <p class="fw-semibold mb-0">{{ complaint.office_allocation }}</p>
+                        </div>
                     </div>
-                </div>
-                <div class="col-12">
-                    <div class="border rounded p-3">
-                        <p class="text-muted small mb-1">Description</p>
-                        <p class="fw-semibold mb-0">{{ complaint.description }}</p>
+                    <div class="col-12">
+                        <div class="border rounded p-3">
+                            <p class="text-muted small mb-1">Description</p>
+                            <p class="fw-semibold mb-0">{{ complaint.description }}</p>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-    <div class="card mb-4">
-        <div class="card-body">
-            {% if is_actor %}
-                {% include 'shared/partials/form_template.html' with form=form form_id='action-form' %}
-                <button
-                    type="submit"
-                    form="action-form"
-                    class="btn btn-primary">
-                    Save
-                </button>
-            {% endif %}
+        <div class="card mb-4">
+            <div class="card-body">
+                {% if is_actor %}
+                    {% include 'shared/partials/form_template.html' with form=form form_id='action-form' %}
+                    <button type="submit" form="action-form" class="btn btn-primary">Save</button>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card mb-4">
+            <div class="card-body">
+                {% load django_tables2 %}
+                {% render_table history_table %}
+            </div>
+        </div>
+        <div class="card mb-4">
+            <div class="card-body">
+                {% load django_tables2 %}
+                {% render_table remarks_table %}
+            </div>
         </div>
     </div>
-    <div class="card mb-4">
-        <div class="card-body">
-            {% load django_tables2 %}
-            {% render_table history_table %}
-        </div>
-    </div>
-</div>
 {% endblock %}

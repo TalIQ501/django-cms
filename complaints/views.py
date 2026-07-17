@@ -10,7 +10,15 @@ from django.db import transaction
 
 from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType, ComplaintActionLog
 from .forms import ComplaintCategoryForm, ComplaintSubCategoryForm, ComplaintTypeForm, ComplaintForm, ActionForm
-from .tables import ComplaintCategoryTable, ComplaintSubCategoryTable, ComplaintTypeTable, ComplaintTable, ComplaintHistoryTable, InboxTable
+from .tables import (
+    ComplaintCategoryTable,
+    ComplaintSubCategoryTable,
+    ComplaintTypeTable,
+    ComplaintTable,
+    ComplaintHistoryTable,
+    InboxTable,
+    RemarksTable
+)
 
 # Create your views here.
 class ComplaintCategoriesView(LoginRequiredMixin, PermissionRequiredMixin, SingleTableView):
@@ -406,6 +414,7 @@ def complaint_details_view(request, complaint_id):
 
     form = ActionForm(request.POST or None)
     history_table = ComplaintHistoryTable(history_qs)
+    remarks_table = RemarksTable(history_qs)
 
     if is_actor:
 
@@ -445,7 +454,8 @@ def complaint_details_view(request, complaint_id):
         "complaint": complaint,
         "form": form,
         "is_actor": is_actor,
-        "history_table": history_table
+        "history_table": history_table,
+        "remarks_table": remarks_table
     })
 
 
