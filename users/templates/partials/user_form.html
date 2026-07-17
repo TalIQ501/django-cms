@@ -14,7 +14,12 @@
         <label for="role-dropdown" class="form-label">Role</label>
         <select name="role" id="role-dropdown" class="form-select">
             <option value="">Select Role</option>
-            {% for r in roles %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}
+            {% for r in roles %}
+                <option value="{{ r.id }}"
+                        {% if form.role.value|stringformat:"s" == r.id|stringformat:"s" %}selected{% endif %}>
+                    {{ r.name }}
+                </option>
+            {% endfor %}
         </select>
         {% if form.role.errors %}<div class="alert alert-danger py-1 mt-1">{{ form.role.errors|striptags }}</div>{% endif %}
     </div>
@@ -26,7 +31,8 @@
                 class="form-select"
                 data-parent="role-dropdown"
                 data-options="{{ company_options_json }}"
-                data-show-when="{{ initiator_id }}">
+                data-show-when="{{ initiator_id }}"
+                data-initial="{{ form.initiator_company.value|default:'' }}">
             <option value="">Select Company</option>
         </select>
         {% if form.initiator_company.errors %}
@@ -41,14 +47,15 @@
                 class="form-select"
                 data-parent="initiator-company-dropdown"
                 data-source="/offices/api/allocations/?active=true"
-                data-param="company">
+                data-param="company"
+                data-initial="{{ form.office_allocation.value|default:'' }}">
             <option value="">Select Office Allocation</option>
         </select>
         {% if form.office_allocation.errors %}
             <div class="alert alert-danger py-1 mt-1">{{ form.office_allocation.errors|striptags }}</div>
         {% endif %}
     </div>
-        {% comment %} Active User Category Dropdown {% endcomment %}
+    {% comment %} Active User Category Dropdown {% endcomment %}
     <div class="mb-3" data-field-wrapper>
         <label for="active-category-dropdown" class="form-label">Active User Category</label>
         <select name="active_category"
@@ -56,7 +63,8 @@
                 class="form-select"
                 data-parent="role-dropdown"
                 data-source="/complaints/api/categories"
-                data-show-when="{{ coordinator_id }}">
+                data-show-when="{{ coordinator_id }}"
+                data-initial="{{ form.active_category.value|default:'' }}">
             <option value="">Select Category</option>
         </select>
         {% if form.active_category.errors %}
