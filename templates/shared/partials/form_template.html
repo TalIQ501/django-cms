@@ -1,8 +1,16 @@
 <form
   {% if form_id %} id="{{ form_id }}"{% endif %}
+  {% if form_name %} name="{{ form_name }}"{% endif %}
   method="post"
 >
   {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger py-1 mt-1">
+      {{ form.non_field_errors|striptags }}
+    </div>
+  {% endif %}
+  
   {% for field in form %}
     <div class="mb-3">
       <label class="form-label">{{ field.label }}</label>

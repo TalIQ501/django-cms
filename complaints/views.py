@@ -8,8 +8,8 @@ from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMix
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db import transaction
 
-from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType, ComplaintActionLog
-from .forms import ComplaintCategoryForm, ComplaintSubCategoryForm, ComplaintTypeForm, ComplaintForm, ActionForm
+from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType, ComplaintActionLog, Comment
+from .forms import ComplaintCategoryForm, ComplaintSubCategoryForm, ComplaintTypeForm, ComplaintForm, ActionForm, CommentForm
 from .tables import (
     ComplaintCategoryTable,
     ComplaintSubCategoryTable,
@@ -391,6 +391,10 @@ def complaint_details_view(request, complaint_id):
         complaint=complaint
     ).order_by("-trs_time")
 
+    comments_qs = Comment.objects.filter(
+        complaint=complaint
+    ).order_by("-trs_time")
+
     is_coordinator = request.user.groups.filter(name="Coordinator").exists()
     is_admin = request.user.groups.filter(name="Admin").exists()
     is_initator = request.user.groups.filter(name="Initiator").exists()
@@ -412,25 +416,34 @@ def complaint_details_view(request, complaint_id):
         )
     )
 
-    form = ActionForm(request.POST or None)
+    action_form = ActionForm(request.POST or None)
+    comment_form = CommentForm(request.POST or None)
     history_table = ComplaintHistoryTable(history_qs)
     remarks_table = RemarksTable(history_qs)
 
-    if is_actor:
+    context = {
+        "id": complaint_id,
+        "complaint": complaint,
+        "action_form": action_form,
+        "comment_form": comment_form,
+        "is_actor": is_actor,
+        "history_table": history_table,
+        "remarks_table": remarks_table,
+        "comments": comments_qs
+    }
 
-        def form_error(message=None):
-            if message:
-                form.add_error(None, message)
-            return render(request, "partials/complaint_details.html", {
-                "form": form,
-            })
-        
-        if request.method == 'POST':
+    def form_error(error_form, message=None, ):
+        if message:
+            error_form.add_error(None, message)
+        return render(request, "partials/complaint_details.html", context)
+    
+    if request.method == 'POST':
+        if "submit_action" in request.POST and is_actor:
             try:
-                if not form.is_valid():
-                    return form_error()
+                if not action_form.is_valid():
+                    return form_error(action_form)
             
-                result = form.save(commit=False)
+                result = action_form.save(commit=False)
 
                 result.marked_by = request.user
                 result.order_by = request.user
@@ -447,16 +460,24 @@ def complaint_details_view(request, complaint_id):
                 result.save()
 
             except Exception:
-                return form_error("Unexpected error occurred.")
+                return form_error(action_form, "Unexpected error occurred")
+            
+        elif "submit_comment" in request.POST:
+            try:
+                if not comment_form.is_valid():
+                    return form_error(comment_form)
+            
+                result = comment_form.save(commit=False)
 
-    return render(request, "partials/complaint_details.html", {
-        "id": complaint_id,
-        "complaint": complaint,
-        "form": form,
-        "is_actor": is_actor,
-        "history_table": history_table,
-        "remarks_table": remarks_table
-    })
+                result.made_by = request.user
+                result.complaint = last_log.complaint
+
+                result.save()
+
+            except Exception:
+                return form_error(comment_form, "Unexpected error occurred.")
+
+    return render(request, "partials/complaint_details.html", context)
 
 
 @login_required

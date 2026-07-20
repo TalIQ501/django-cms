@@ -70,14 +70,14 @@
                 </div>
             </div>
         </div>
-        <div class="card mb-4">
-            <div class="card-body">
-                {% if is_actor %}
-                    {% include 'shared/partials/form_template.html' with form=form form_id='action-form' %}
-                    <button type="submit" form="action-form" class="btn btn-primary">Save</button>
-                {% endif %}
+        {% if is_actor %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    {% include 'shared/partials/form_template.html' with form=action_form form_name='submit_action' form_id='action-form' %}
+                    <button type="submit" name="submit_action" form="action-form" class="btn btn-primary">Save</button>
+                </div>
             </div>
-        </div>
+        {% endif %}
         <div class="card mb-4">
             <div class="card-body">
                 {% load django_tables2 %}
@@ -88,6 +88,17 @@
             <div class="card-body">
                 {% load django_tables2 %}
                 {% render_table remarks_table %}
+            </div>
+        </div>
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5>Add Comment</h5>
+                <div class='mb-3'>
+                    {% include 'shared/partials/form_template.html' with form=comment_form form_name='submit_comment' form_id='comment-form' %}
+                    <button type="submit" name="submit_comment" form="comment-form" class="btn btn-primary">Save</button>
+                </div>
+                <h5>Comments</h5>
+                {% include 'partials/complaint_comments.html' with comments=comments %}
             </div>
         </div>
     </div>

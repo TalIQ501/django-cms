@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType, ComplaintActionLog
+from .models import Complaint, ComplaintCategory, ComplaintSubCategory, ComplaintType, ComplaintActionLog, Comment
 
 from users.models import User
 
@@ -131,3 +131,16 @@ class ActionForm(forms.ModelForm):
             ('on_hold', 'ON-HOLD'),
             ('resolved', 'RESOLVED'),
         ]
+
+class CommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = [
+            'comment'
+        ]
+
+        widgets = {
+            'comment': forms.TextInput(attrs={
+                'class': 'form-control'
+            })
+        }

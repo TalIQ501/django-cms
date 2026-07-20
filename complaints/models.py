@@ -126,3 +126,15 @@ class ComplaintActionLog(models.Model):
     )
     action = models.CharField(choices=ACTION_CHOICES)
     trs_time = models.DateTimeField(auto_now_add=True)
+
+class Comment(models.Model):
+    comment = models.CharField()
+    complaint = models.ForeignKey(
+        Complaint,
+        on_delete=models.PROTECT
+    )
+    made_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT
+    )
+    trs_time = models.DateTimeField(auto_now_add=True)
