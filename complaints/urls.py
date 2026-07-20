@@ -21,9 +21,11 @@ from .views import (
 )
 
 from .api_views import (
-    get_complaint_categories_api,
-    get_complaint_subcategories_api,
-    get_complaint_types_api
+    ComplaintCategoryList,
+    ComplaintSubCategoryList,
+    ComplaintTypeList,
+    ComplaintDetail,
+    InboxList
 )
 
 app_name = 'complaints'
@@ -57,7 +59,10 @@ urlpatterns = [
     path('types/<int:pk>/delete', ComplaintTypeDeleteView.as_view(), name='types-delete'),
 
     # APIs
-    path('api/categories/', get_complaint_categories_api, name='categories-api'),
-    path('api/subcategories/', get_complaint_subcategories_api, name='subcategories-api'),
-    path('api/types/', get_complaint_types_api, name='types-api'),
+    path('api/categories/', ComplaintCategoryList.as_view(), name='categories-api'),
+    path('api/subcategories/', ComplaintSubCategoryList.as_view(), name='subcategories-api'),
+    path('api/types/', ComplaintTypeList.as_view(), name='types-api'),
+    path('api/complaints/', ComplaintTypeList.as_view(), name='types-api'),
+    path('api/complaints/<int:pk>', ComplaintDetail.as_view(), name='detail-api'),
+    path('api/inbox/', InboxList.as_view(), name='inbox-api'),
 ]

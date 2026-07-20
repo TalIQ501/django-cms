@@ -9,6 +9,11 @@ from .views import (
     CustomLoginView,
 )
 
+from rest_framework_simplejwt.views import TokenRefreshView
+
+from .api_views import ApiTokenObtainPairView, IdentityView, LogoutView
+
+
 app_name= "users"
 
 urlpatterns = [
@@ -21,4 +26,9 @@ urlpatterns = [
 
     path('logout/', logout_view, name='logout'),
     path('dashboard/', dashboard_view, name='dashboard'),
+
+    path('api/token', ApiTokenObtainPairView.as_view(), name='api-token'),
+    path('api/token/refresh', TokenRefreshView.as_view(), name='api-token-refresh'),
+    path('api/identity', IdentityView.as_view(), name='api-identity'),
+    path('api/logout', LogoutView.as_view(), name='api-login')
 ]
