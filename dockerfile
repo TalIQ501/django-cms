@@ -13,7 +13,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN SECRET_KEY=^u1wbi9nmxh%qqr%fr179lmsix14t=^xa6xx-y2%lznj*@bl)+ python manage.py collectstatic --noinput
+RUN SECRET_KEY=dummy python manage.py collectstatic --noinput
 
 EXPOSE 7860
 
