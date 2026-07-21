@@ -25,7 +25,9 @@ from .api_views import (
     ComplaintSubCategoryList,
     ComplaintTypeList,
     ComplaintDetail,
-    InboxList
+    ComplaintHistoryList,
+    CommentList,
+    InboxList,
 )
 
 app_name = 'complaints'
@@ -63,6 +65,8 @@ urlpatterns = [
     path('api/subcategories/', ComplaintSubCategoryList.as_view(), name='subcategories-api'),
     path('api/types/', ComplaintTypeList.as_view(), name='types-api'),
     path('api/complaints/', ComplaintTypeList.as_view(), name='types-api'),
-    path('api/complaints/<int:pk>', ComplaintDetail.as_view(), name='detail-api'),
+    path('api/complaints/<int:pk>', ComplaintDetail.as_view(), name='details-api'),
     path('api/inbox/', InboxList.as_view(), name='inbox-api'),
+    path('api/history', ComplaintHistoryList.as_view(), name='action-history-api'),
+    path('api/comments', CommentList.as_view(), name='comments-api')
 ]
