@@ -40,8 +40,8 @@ urlpatterns = [
     path('api/identity', IdentityView.as_view(), name='api-identity'),
     path('api/logout', LogoutView.as_view(), name='api-login'),
 
-    path('users/', UserList.as_view()),
-    path('users/create/', UserCreate.as_view()),
-    path('users/<int:user_id>/update/', UserUpdate.as_view()),
-    path('users/<int:user_id>/delete/', UserDelete.as_view()),
+    path('api/users/', UserList.as_view()),
+    path('api/users/create/', UserCreate.as_view()),
+    path('api/users/<int:user_id>/update/', UserUpdate.as_view()),
+    path('api/users/<int:user_id>/delete/', UserDelete.as_view()),
 ]
