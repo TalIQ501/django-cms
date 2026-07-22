@@ -67,6 +67,8 @@ ROOT_URLCONF = 'config.urls'
 
 DISABLE_AUTH_FOR_TESTING = os.environ.get('DISABLE_AUTH_FOR_TESTING', 'False') == 'True'
 
+print(f"DISABLE_AUTH_FOR_TESTING = {DISABLE_AUTH_FOR_TESTING}")
+
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -168,9 +170,10 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": (
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        'config.authentication.TestingBypassAuthentication',
         "rest_framework_simplejwt.authentication.JWTAuthentication",
-    ),
+    ],
     "DEFAULT_PERMISSION_CLASSES": [
         'rest_framework.permissions.IsAuthenticated'
     ]

@@ -6,6 +6,7 @@ class DisableAuthForTestingMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
+        print(f"Middleware running, DISABLE_AUTH_FOR_TESTING={getattr(settings, 'DISABLE_AUTH_FOR_TESTING', False)}")
         if getattr(settings, 'DISABLE_AUTH_FOR_TESTING', False):
             from django.contrib.auth import get_user_model
             from django.contrib.auth.models import AnonymousUser
