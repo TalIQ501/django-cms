@@ -22,11 +22,24 @@ from .views import (
 
 from .api_views import (
     ComplaintCategoryList,
+    ComplaintCategoryCreate,
+    ComplaintCategoryUpdate,
+    ComplaintCategoryDelete,
     ComplaintSubCategoryList,
+    ComplaintSubCategoryCreate,
+    ComplaintSubCategoryUpdate,
+    ComplaintSubCategoryDelete,
     ComplaintTypeList,
+    ComplaintTypeCreate,
+    ComplaintTypeUpdate,
+    ComplaintTypeDelete,
+    ComplaintList,
+    ComplaintCreate,
     ComplaintDetail,
+    ComplaintActionCreate,
     ComplaintHistoryList,
     CommentList,
+    CommentCreate,
     InboxList,
 )
 
@@ -60,13 +73,29 @@ urlpatterns = [
     path('types/<int:pk>/edit', ComplaintTypeUpdateView.as_view(), name='types-edit'),
     path('types/<int:pk>/delete', ComplaintTypeDeleteView.as_view(), name='types-delete'),
 
-    # APIs
-    path('api/categories/', ComplaintCategoryList.as_view(), name='categories-api'),
-    path('api/subcategories/', ComplaintSubCategoryList.as_view(), name='subcategories-api'),
-    path('api/types/', ComplaintTypeList.as_view(), name='types-api'),
-    path('api/complaints/', ComplaintTypeList.as_view(), name='types-api'),
-    path('api/complaints/<int:pk>', ComplaintDetail.as_view(), name='details-api'),
-    path('api/inbox/', InboxList.as_view(), name='inbox-api'),
-    path('api/history', ComplaintHistoryList.as_view(), name='action-history-api'),
-    path('api/comments', CommentList.as_view(), name='comments-api')
+    # Read APIs
+    path('api/categories/', ComplaintCategoryList.as_view()),
+    path('api/categories/create/', ComplaintCategoryCreate.as_view()),
+    path('api/categories/<int:pk>/update/', ComplaintCategoryUpdate.as_view()),
+    path('api/categories/<int:pk>/delete/', ComplaintCategoryDelete.as_view()),
+
+    path('api/subcategories/', ComplaintSubCategoryList.as_view()),
+    path('api/subcategories/create/', ComplaintSubCategoryCreate.as_view()),
+    path('api/subcategories/<int:pk>/update/', ComplaintSubCategoryUpdate.as_view()),
+    path('api/subcategories/<int:pk>/delete/', ComplaintSubCategoryDelete.as_view()),
+
+    path('api/types/', ComplaintTypeList.as_view()),
+    path('api/types/create/', ComplaintTypeCreate.as_view()),
+    path('api/types/<int:pk>/update/', ComplaintTypeUpdate.as_view()),
+    path('api/types/<int:pk>/delete/', ComplaintTypeDelete.as_view()),
+
+    path('api/complaints/', ComplaintList.as_view()),
+    path('api/complaints/create/', ComplaintCreate.as_view()),
+    path('api/complaints/<int:complaint_id>/', ComplaintDetail.as_view()),
+    path('api/complaints/<int:complaint_id>/history/', ComplaintHistoryList.as_view()),
+    path('api/complaints/<int:complaint_id>/comments/', CommentList.as_view()),
+    path('api/complaints/<int:complaint_id>/action/', ComplaintActionCreate.as_view()),
+    path('api/complaints/<int:complaint_id>/comments/create/', CommentCreate.as_view()),
+
+    path('api/inbox/', InboxList.as_view()),
 ]

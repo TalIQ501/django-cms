@@ -9,85 +9,46 @@ from .models import (
     Comment
 )
 
+
 class ComplaintCategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = ComplaintCategory
         fields = [
             'id', 
-            'name',
-            'active_user',
-            'added_by',
-            'trs_time'
+            'name', 
+            'active_user', 
+            'added_by'
         ]
+        read_only_fields = ['added_by']
+
 
 class ComplaintSubCategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = ComplaintSubCategory
         fields = [
-            'id',
-            'name',
-            'complaint_category',
-            'added_by',
-            'trs_time'
+            'id', 
+            'name', 
+            'complaint_category', 
+            'added_by'
         ]
+        read_only_fields = ['added_by']
+
 
 class ComplaintTypeSerializer(serializers.ModelSerializer):
     class Meta:
         model = ComplaintType
         fields = [
-            'name',
-            'complaint_subcategory',
-            'time_to_complete',
-            'added_by',
-            'trs_time'
+            'id', 
+            'name', 
+            'complaint_subcategory', 
+            'added_by'
         ]
-
-class ComplaintSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Complaint
-        fields = [
-            'id',
-            'submitted_by',
-            'date_registered',
-            'status',
-            'priority',
-            'ext_no',
-            'contact_no',
-            'resolution_hours',
-            'complaint_type',
-            'office_allocation',
-            'trs_time'
-        ]
-
-class ComplaintActionLogSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = ComplaintActionLog
-        fields = [
-            'marked_by',
-            'marked_to',
-            'order_by',
-            'mark_level',
-            'remarks',
-            'complaint',
-            'action',
-            'trs_time'
-        ]
-
-class CommentSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Comment
-        fields = [
-            'comment',
-            'complaint',
-            'made_by',
-            'trs_time'
-        ]
+        read_only_fields = ['added_by']
 
 
-class ComplaintDetailSerializer(serializers.ModelSerializer):
+class ComplaintListSerializer(serializers.ModelSerializer):
     submitted_by = serializers.CharField(source='submitted_by.username', read_only=True)
     complaint_type = serializers.CharField(source='complaint_type.name', read_only=True)
-    is_actor = serializers.SerializerMethodField()
 
     class Meta:
         model = Complaint
@@ -96,19 +57,60 @@ class ComplaintDetailSerializer(serializers.ModelSerializer):
             'status', 
             'submitted_by', 
             'complaint_type', 
-            'created_at', 
-            'is_actor'
+            'created_at'
         ]
 
-    def get_is_actor(self, obj):
-        return self.context.get('is_actor', False)
-    
+
+class ComplaintCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Complaint
+        exclude = [
+            'submitted_by', 
+            'status'
+        ]
+
+
+class ComplaintActionLogSerializer(serializers.ModelSerializer):
+    marked_by = serializers.CharField(source='marked_by.username', read_only=True)
+    marked_to = serializers.CharField(source='marked_to.username', read_only=True)
+    complaint_id = serializers.IntegerField(source='complaint.id', read_only=True)
+
+    class Meta:
+        model = ComplaintActionLog
+        fields = [
+            'id', 
+            'action', 
+            'remarks', 
+            'mark_level', 
+            'marked_by', 
+            'marked_to', 
+            'complaint_id', 
+            'trs_time'
+        ]
+
+
 class ActionCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = ComplaintActionLog
-        fields = ['action', 'remarks']
+        fields = [
+            'action', 
+            'remarks'
+        ]
+
+
+class CommentSerializer(serializers.ModelSerializer):
+    made_by = serializers.CharField(source='made_by.username', read_only=True)
+
+    class Meta:
+        model = Comment
+        fields = [
+            'id', 
+            'text', 
+            'made_by', 
+            'trs_time'
+        ]
 
 class CommentCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Comment
-        fields = ['comment']
+        fields = ['text']

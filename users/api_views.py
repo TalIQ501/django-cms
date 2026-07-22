@@ -1,10 +1,20 @@
+from django.shortcuts import get_object_or_404
+from django.db import transaction, IntegrityError
+
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .serializers import ApiTokenObtainPairSerializer
+from .serializers import (
+    ApiTokenObtainPairSerializer, 
+    UserListSerializer, 
+    UserCreateSerializer,
+    UserUpdateSerializer                      
+)
+
+from .models import User
 
 
 class ApiTokenObtainPairView(TokenObtainPairView):
@@ -31,3 +41,59 @@ class LogoutView(APIView):
             return Response(status=206)
         except Exception:
             return Response(status=400)
+
+class UserList(APIView):
+    permission_classes = [IsAuthenticated]
+    required_permission = 'users.view_user'
+
+    def get(self, request):
+        users = User.objects.all()
+        serializer = UserListSerializer(users, many=True)
+        return Response(serializer.data)
+    
+class UserCreate(APIView):
+    permission_classes = [IsAuthenticated]
+    required_permission = 'users.add_user'
+
+    def post(self, request):
+        serializer = UserCreateSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=400)
+
+        try:
+            with transaction.atomic():
+                user = serializer.save()
+
+                active_category = serializer.validated_data.get('active_category')
+                if active_category is not None:
+                    active_category.active_user = user
+                    active_category.save(update_fields=['active_user'])
+
+        except IntegrityError:
+            return Response({"detail": "Could not link category to user"}, status=400)
+        except Exception:
+            return Response({"detail": "Unexpected error occurred"}, status=500)
+
+        return Response(UserListSerializer(user).data, status=201)
+    
+class UserUpdate(APIView):
+    permission_classes = [IsAuthenticated]
+    required_permission = 'users.change_user'
+
+    def patch(self, request, user_id):
+        user = get_object_or_404(User, id=user_id)
+        serializer = UserUpdateSerializer(user, data=request.data, partial=True)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=400)
+
+        serializer.save()
+        return Response(serializer.data)
+    
+class UserDelete(APIView):
+    permission_classes = [IsAuthenticated]
+    required_permission = 'complaints.delete_complaintcategory'
+
+    def delete(self, request, user_id):
+        user = get_object_or_404(User, id=user_id)
+        user.delete()
+        return Response(status=204)
