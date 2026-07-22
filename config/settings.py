@@ -67,8 +67,6 @@ ROOT_URLCONF = 'config.urls'
 
 DISABLE_AUTH_FOR_TESTING = os.environ.get('DISABLE_AUTH_FOR_TESTING', 'False') == 'True'
 
-print(f"DISABLE_AUTH_FOR_TESTING = {DISABLE_AUTH_FOR_TESTING}")
-
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
