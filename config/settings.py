@@ -57,12 +57,15 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'config.middleware.DisableAuthForTesting'
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     *(['whitenoise.middleware.WhiteNoiseMiddleware'] if not DEBUG else []),
 ]
 
 ROOT_URLCONF = 'config.urls'
+
+DISABLE_AUTH_FOR_TESTING = os.environ.get('DISABLE_AUTH_FOR_TESTING', 'False') == 'True'
 
 TEMPLATES = [
     {
