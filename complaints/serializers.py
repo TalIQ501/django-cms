@@ -57,7 +57,7 @@ class ComplaintListSerializer(serializers.ModelSerializer):
             'status', 
             'submitted_by', 
             'complaint_type', 
-            'created_at'
+            'date_registered'
         ]
 
 
