@@ -19,7 +19,24 @@ from .views import (
     BuildingDeleteView
 )
 
-from .api_views import get_office_allocations_api
+from .api_views import (
+    OfficeList,
+    OfficeCreate,
+    OfficeUpdate,
+    OfficeDelete,
+    OfficeTypeList,
+    OfficeTypeCreate,
+    OfficeTypeUpdate,
+    OfficeTypeDelete,
+    BuildingList,
+    BuildingCreate,
+    BuildingUpdate,
+    BuildingDelete,
+    OfficeAllocationList,
+    OfficeAllocationCreate,
+    OfficeAllocationUpdate,
+    OfficeAllocationDelete
+)
 
 app_name = 'offices'
 
@@ -49,5 +66,23 @@ urlpatterns = [
     path('buildings/<int:pk>/delete', BuildingDeleteView.as_view(), name='buildings-delete'),
 
     # API Views
-    path('api/allocations/', get_office_allocations_api, name='allocations-api')
+    path('api/offices/', OfficeList.as_view()),
+    path('api/offices/create/', OfficeCreate.as_view()),
+    path('api/offices/<int:pk>/update/', OfficeUpdate.as_view()),
+    path('api/offices/<int:pk>/delete/', OfficeDelete.as_view()),
+
+    path('api/office-types/', OfficeTypeList.as_view()),
+    path('api/office-types/create/', OfficeTypeCreate.as_view()),
+    path('api/office-types/<int:pk>/update/', OfficeTypeUpdate.as_view()),
+    path('api/office-types/<int:pk>/delete/', OfficeTypeDelete.as_view()),
+
+    path('api/buildings/', BuildingList.as_view()),
+    path('api/buildings/create/', BuildingCreate.as_view()),
+    path('api/buildings/<int:pk>/update/', BuildingUpdate.as_view()),
+    path('api/buildings/<int:pk>/delete/', BuildingDelete.as_view()),
+
+    path('api/allocations/', OfficeAllocationList.as_view()),
+    path('api/allocations/create/', OfficeAllocationCreate.as_view()),
+    path('api/allocations/<int:pk>/update/', OfficeAllocationUpdate.as_view()),
+    path('api/allocations/<int:pk>/delete/', OfficeAllocationDelete.as_view()),
 ]

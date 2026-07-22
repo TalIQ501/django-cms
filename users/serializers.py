@@ -1,4 +1,7 @@
+from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+
+from .models import User
 
 class ApiTokenObtainPairSerializer(TokenObtainPairSerializer):
     @classmethod
@@ -13,3 +16,48 @@ class ApiTokenObtainPairSerializer(TokenObtainPairSerializer):
         data['username'] = self.user.username
         data['role'] = self.user.role
         return data
+    
+class UserListSerializer(serializers.ModelSerializer):
+    role = serializers.CharField(source='groups.first.name', read_only=True)
+
+    class Meta:
+        model = User
+        fields = [
+            'id', 
+            'username', 
+            'email', 
+            'role', 
+            'is_active'
+        ]
+
+
+class UserCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = [
+            'username', 
+            'email', 
+            'password', 
+            'role', 
+            'active_category'
+        ]
+        extra_kwargs = {
+            'password': {'write_only': True}
+        }
+
+    def create(self, validated_data):
+        password = validated_data.pop('password')
+        user = User(**validated_data)
+        user.set_password(password)
+        user.save()
+        return user
+
+
+class UserUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = [
+            'username', 
+            'email', 
+            'role'
+        ]
