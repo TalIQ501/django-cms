@@ -11,7 +11,15 @@ from .views import (
 
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from .api_views import ApiTokenObtainPairView, IdentityView, LogoutView
+from .api_views import (
+    ApiTokenObtainPairView, 
+    IdentityView, 
+    LogoutView,
+    UserList,
+    UserCreate,
+    UserUpdate,
+    UserDelete
+)
 
 
 app_name= "users"
@@ -30,5 +38,10 @@ urlpatterns = [
     path('api/token', ApiTokenObtainPairView.as_view(), name='api-token'),
     path('api/token/refresh', TokenRefreshView.as_view(), name='api-token-refresh'),
     path('api/identity', IdentityView.as_view(), name='api-identity'),
-    path('api/logout', LogoutView.as_view(), name='api-login')
+    path('api/logout', LogoutView.as_view(), name='api-login'),
+
+    path('users/', UserList.as_view()),
+    path('users/create/', UserCreate.as_view()),
+    path('users/<int:user_id>/update/', UserUpdate.as_view()),
+    path('users/<int:user_id>/delete/', UserDelete.as_view()),
 ]
