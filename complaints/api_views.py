@@ -82,7 +82,13 @@ class ComplaintSubCategoryList(APIView):
     required_permission = 'complaints.view_complaintsubcategory'
 
     def get(self, request):
+        categories = request.get_params.getiist('category')
+
         subcategories = ComplaintSubCategory.objects.all()
+        
+        if categories:
+            subcategories = subcategories.filter(category__in=categories)
+
         return Response(ComplaintSubCategorySerializer(subcategories, many=True).data)
 
 
@@ -171,6 +177,7 @@ class ComplaintTypeDelete(APIView):
         complaint_type = get_object_or_404(ComplaintType, id=pk)
         complaint_type.delete()
         return Response(status=204)
+
     
 class ComplaintList(APIView):
     permission_classes = [IsAuthenticated]
@@ -191,7 +198,6 @@ class ComplaintList(APIView):
             queryset = Complaint.objects.none()
 
         return Response(ComplaintListSerializer(queryset, many=True).data)
-
 
 
 class ComplaintCreate(APIView):
