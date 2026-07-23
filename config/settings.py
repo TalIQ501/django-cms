@@ -66,8 +66,8 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'config.urls'
 
-DISABLE_AUTH_FOR_TESTING = os.environ.get('DISABLE_AUTH_FOR_TESTING', 'False') == 'True'
-ROLLBACK_WRITES_FOR_TESTING = os.environ.get('ROLLBACK_WRITES_FOR_TESTING', 'False') == 'True'
+DISABLE_AUTH = os.environ.get('DISABLE_AUTH', 'False') == 'True'
+ROLLBACK_WRITES = os.environ.get('ROLLBACK_WRITES', 'False') == 'True'
 
 TEMPLATES = [
     {

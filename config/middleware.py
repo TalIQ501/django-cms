@@ -7,7 +7,7 @@ class DisableAuthForTestingMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        if getattr(settings, 'DISABLE_AUTH_FOR_TESTING', False):
+        if getattr(settings, 'DISABLE_AUTH', False):
             from django.contrib.auth import get_user_model
             from django.contrib.auth.models import AnonymousUser
 
@@ -21,7 +21,7 @@ class RollbackWritesMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        if not getattr(settings, 'ROLLBACK_WRITES_FOR_TESTING', False):
+        if not getattr(settings, 'ROLLBACK_WRITES', False):
             return self.get_response(request)
 
         with transaction.atomic():
