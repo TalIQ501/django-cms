@@ -23,7 +23,26 @@ class OfficeList(APIView):
     required_permission = 'offices.view_office'
 
     def get(self, request):
+        office_no = request.get_params.get('office_no')
+        floor_no = request.get_params.get('floor_no')
+        office_status = request.get_params.get('office_status')
+        office_type = request.get_params.get('office_type')
+        building = request.get_params.get('building')
+
         offices = Office.objects.all()
+
+        if office_no:
+            offices = Office.objects.filter('office_no')
+        if floor_no:
+            offices = Office.objects.filter('floor_no')
+        if office_status:
+            offices = Office.objects.filter('office_status')
+        if office_type:
+            offices = Office.objects.filter('office_type')
+        if building:
+            offices = Office.objects.filter('building')
+        
+        
         return Response(OfficeSerializer(offices, many=True).data)
 
 
@@ -165,7 +184,23 @@ class OfficeAllocationList(APIView):
     required_permission = 'offices.view_officeallocation'
 
     def get(self, request):
-        return Response(OfficeAllocationSerializer(OfficeAllocation.objects.all(), many=True).data)
+        company = request.query_params.get('company')
+        office = request.query_params.get('office')
+        active = request.query_params.get('active')
+        # start_date = request.query_paramas.get('start_date')
+        # end_date = request.query_paramas.get('end_date')
+        
+        allocs = OfficeAllocation.objects.all()
+
+        if company:
+            allocs = OfficeAllocation.objects.filter(company=company)
+        if office:
+            allocs = OfficeAllocation.objects.filter(office=office)
+        if active is not None:
+            active = active == 'true'
+            allocs = OfficeAllocation.objects.filter(end_date__is_null=active)
+
+        return Response(OfficeAllocationSerializer(allocs, many=True).data)
 
 
 class OfficeAllocationCreate(APIView):
