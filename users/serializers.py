@@ -35,10 +35,10 @@ class UserCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = [
-            'username', 
-            'email', 
-            'password', 
-            'role', 
+            'username',
+            'email',
+            'password',
+            'role',
             'active_category'
         ]
         extra_kwargs = {
@@ -57,7 +57,7 @@ class UserUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = [
-            'username', 
-            'email', 
+            'username',
+            'email',
             'role'
         ]

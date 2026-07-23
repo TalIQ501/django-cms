@@ -53,10 +53,10 @@ class ComplaintListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Complaint
         fields = [
-            'id', 
-            'status', 
-            'submitted_by', 
-            'complaint_type', 
+            'id',
+            'status',
+            'submitted_by',
+            'complaint_type',
             'date_registered'
         ]
 
@@ -65,7 +65,7 @@ class ComplaintCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Complaint
         exclude = [
-            'submitted_by', 
+            'submitted_by',
             'status'
         ]
 
@@ -78,13 +78,13 @@ class ComplaintActionLogSerializer(serializers.ModelSerializer):
     class Meta:
         model = ComplaintActionLog
         fields = [
-            'id', 
-            'action', 
-            'remarks', 
-            'mark_level', 
-            'marked_by', 
-            'marked_to', 
-            'complaint_id', 
+            'id',
+            'action',
+            'remarks',
+            'mark_level',
+            'marked_by',
+            'marked_to',
+            'complaint_id',
             'trs_time'
         ]
 
@@ -93,7 +93,7 @@ class ActionCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = ComplaintActionLog
         fields = [
-            'action', 
+            'action',
             'remarks'
         ]
 
@@ -104,9 +104,9 @@ class CommentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Comment
         fields = [
-            'id', 
-            'text', 
-            'made_by', 
+            'id',
+            'text',
+            'made_by',
             'trs_time'
         ]
 
