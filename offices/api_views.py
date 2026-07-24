@@ -22,11 +22,11 @@ class OfficeList(APIView):
     required_permission = 'offices.view_office'
 
     def get(self, request):
-        office_no = request.get_params.get('office_no')
-        floor_no = request.get_params.get('floor_no')
-        office_status = request.get_params.get('office_status')
-        office_type = request.get_params.get('office_type')
-        building = request.get_params.get('building')
+        office_no = request.query_params.get('office_no')
+        floor_no = request.query_params.get('floor_no')
+        office_status = request.query_params.get('office_status')
+        office_type = request.query_params.get('office_type')
+        building = request.query_params.get('building')
 
         offices = Office.objects.all()
 

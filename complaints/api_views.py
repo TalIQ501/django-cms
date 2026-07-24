@@ -82,7 +82,7 @@ class ComplaintSubCategoryList(APIView):
     required_permission = 'complaints.view_complaintsubcategory'
 
     def get(self, request):
-        categories = request.get_params.getiist('category')
+        categories = request.query_params.getiist('category')
 
         subcategories = ComplaintSubCategory.objects.all()
         
