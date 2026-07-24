@@ -82,12 +82,12 @@ class ComplaintSubCategoryList(APIView):
     required_permission = 'complaints.view_complaintsubcategory'
 
     def get(self, request):
-        categories = request.query_params.getiist('category')
+        categories = request.query_params.getlist('category')
 
         subcategories = ComplaintSubCategory.objects.all()
         
         if categories:
-            subcategories = subcategories.filter(category__in=categories)
+            subcategories = subcategories.filter(complaint_category__in=categories)
 
         return Response(ComplaintSubCategorySerializer(subcategories, many=True).data)
 
@@ -135,8 +135,15 @@ class ComplaintTypeList(APIView):
     permission_classes = [IsAuthenticated]
     required_permission = 'complaints.view_complaint_type'
 
+
     def get(self, request):
+        subcategories = request.query_params.getlist('subcategories')
+
         types = ComplaintType.objects.all()
+            
+        if subcategories:
+            types = types.filter(complaint_subcategory__in=subcategories)
+
         return Response(ComplaintTypeSerializer(types, many=True).data)
 
 
