@@ -133,7 +133,7 @@ class ComplaintSubCategoryDelete(APIView):
 
 class ComplaintTypeList(APIView):
     permission_classes = [IsAuthenticated]
-    required_permission = 'complaints.view_complaint_type'  # kept exactly as your original — note it's inconsistent with add/change/delete below, which use complainttype (no underscore)
+    required_permission = 'complaints.view_complaint_type'
 
     def get(self, request):
         types = ComplaintType.objects.all()

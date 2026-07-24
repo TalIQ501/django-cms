@@ -1,4 +1,3 @@
-# offices/views.py
 from django.shortcuts import get_object_or_404
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -205,7 +204,7 @@ class OfficeAllocationList(APIView):
 
 class OfficeAllocationCreate(APIView):
     permission_classes = [IsAuthenticated]
-    required_permission = 'offices.add_officeallocation'  # see note below — your original used add_office here
+    required_permission = 'offices.add_officeallocation'
 
     def post(self, request):
         serializer = OfficeAllocationSerializer(data=request.data)
