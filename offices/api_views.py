@@ -1,4 +1,3 @@
-# offices/views.py
 from django.shortcuts import get_object_or_404
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -32,15 +31,15 @@ class OfficeList(APIView):
         offices = Office.objects.all()
 
         if office_no:
-            offices = Office.objects.filter('office_no')
+            offices = Office.objects.filter(office_no=office_no)
         if floor_no:
-            offices = Office.objects.filter('floor_no')
+            offices = Office.objects.filter(floor_no=floor_no)
         if office_status:
-            offices = Office.objects.filter('office_status')
+            offices = Office.objects.filter(office_status=office_status)
         if office_type:
-            offices = Office.objects.filter('office_type')
+            offices = Office.objects.filter(office_type=office_type)
         if building:
-            offices = Office.objects.filter('building')
+            offices = Office.objects.filter(building=building)
         
         
         return Response(OfficeSerializer(offices, many=True).data)
@@ -205,7 +204,7 @@ class OfficeAllocationList(APIView):
 
 class OfficeAllocationCreate(APIView):
     permission_classes = [IsAuthenticated]
-    required_permission = 'offices.add_officeallocation'  # see note below — your original used add_office here
+    required_permission = 'offices.add_officeallocation'
 
     def post(self, request):
         serializer = OfficeAllocationSerializer(data=request.data)
