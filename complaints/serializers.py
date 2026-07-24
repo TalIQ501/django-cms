@@ -51,11 +51,13 @@ class ComplaintListSerializer(serializers.ModelSerializer):
 
 
 class ComplaintCreateSerializer(serializers.ModelSerializer):
+    category_id = serializers.IntegerField(write_only=True, required=True)
+
     class Meta:
         model = Complaint
         exclude = [
             'submitted_by',
-            'status'
+            'status',
         ]
 
 

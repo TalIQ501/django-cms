@@ -212,19 +212,16 @@ class ComplaintCreate(APIView):
     required_permission = 'complaints.add_complaint'
 
     def post(self, request):
-        category_id = request.data.get('complaint_category')
-        if not category_id:
-            return Response({"detail": "Complaint category is required."}, status=400)
+        serializer = ComplaintCreateSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=400)
+
+        category_id = serializer.validated_data.pop('category_id')
 
         try:
             category = ComplaintCategory.objects.get(id=category_id)
         except ComplaintCategory.DoesNotExist:
             return Response({"detail": "Invalid complaint category selected."}, status=400)
-
-        serializer = ComplaintCreateSerializer(data=request.data)
-
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=400)
 
         try:
             with transaction.atomic():
