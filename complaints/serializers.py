@@ -40,6 +40,7 @@ class ComplaintTypeSerializer(serializers.ModelSerializer):
 class ComplaintListSerializer(serializers.ModelSerializer):
     submitted_by = serializers.CharField(source='submitted_by.username', read_only=True)
     complaint_type = serializers.CharField(source='complaint_type.name', read_only=True)
+    priority_display = serializers.CharField(source='get_priority_display', read_only=True)
 
     complaint_type_displayname = serializers.StringRelatedField(source='complaint_type')
     office_allocation_displayname = serializers.StringRelatedField(source='office_allocation')
