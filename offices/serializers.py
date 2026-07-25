@@ -8,6 +8,10 @@ from .models import (
 
 
 class OfficeSerializer(serializers.ModelSerializer):
+    added_by = serializers.CharField(source='added_by.username', read_only=True)
+    office_type_displayname = serializers.CharField(source='office_type.name')
+    building_displayname = serializers.CharField(source='building.name')
+
     class Meta:
         model = Office
         fields = '__all__'
@@ -29,6 +33,10 @@ class BuildingSerializer(serializers.ModelSerializer):
 
 
 class OfficeAllocationSerializer(serializers.ModelSerializer):
+    company_displayname = serializers.StringRelatedField(source='company', read_only=True)
+    office = serializers.StringRelatedField(source='office', read_only=True)
+    added_by = serializers.CharField(source='added_by.username')
+
     class Meta:
         model = OfficeAllocation
         fields = '__all__'
