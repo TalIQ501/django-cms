@@ -32,12 +32,13 @@ class OfficeList(APIView):
 
         offices = Office.objects.all()
 
-        latest_company_subquery = OfficeAllocation.objects.filter(
+        latest_allocation = OfficeAllocation.objects.filter(
             office=OuterRef('pk')
-        ).order_by('-trs_time').values('company')[:1]
+        ).order_by('-trs_time')
 
         offices = Office.objects.annotate(
-            latest_allocation_company=Subquery(latest_company_subquery)
+            latest_allocation_company_id=Subquery(latest_allocation.values('company')[:1]),
+            latest_allocation_company_name=Subquery(latest_allocation.values('company__name')[:1]),
         )
 
         if office_no:
