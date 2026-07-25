@@ -1,4 +1,3 @@
-from django.db.models import OuterRef, Subquery
 
 from rest_framework import serializers
 from .models import (
@@ -13,7 +12,8 @@ class OfficeListSerializer(serializers.ModelSerializer):
     added_by = serializers.CharField(source='added_by.username', read_only=True)
     office_type_displayname = serializers.CharField(source='office_type.name', read_only=True)
     building_displayname = serializers.CharField(source='building.name', read_only=True)
-    latest_allocation_company = serializers.CharField(read_only=True)
+    current_company = serializers.CharField(read_only=True)
+    current_company_displayname = serializers.CharField(read_only=True)
 
     class Meta:
         model = Office
