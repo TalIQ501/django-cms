@@ -32,3 +32,7 @@ Thumbs.db
 build/
 dist/
 *.egg-info/
+
+# ===== CI / CD =====
+
+deploy.py
