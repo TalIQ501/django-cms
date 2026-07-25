@@ -15,8 +15,10 @@ class ComplaintCategorySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ComplaintCategory
-        fields = '__all__'
         read_only_fields = ['added_by']
+        exclude = [
+            'active_user'
+        ]
 
 
 class ComplaintSubCategorySerializer(serializers.ModelSerializer):
