@@ -11,13 +11,13 @@ from .models import (
 
 
 class ComplaintCategorySerializer(serializers.ModelSerializer):
-    active_user_displayname = serializers.StringRelatedField(source='active_user')
+    active_user_displayname = serializers.StringRelatedField(source='active_user', read_only=True)
 
     class Meta:
         model = ComplaintCategory
-        read_only_fields = ['added_by']
         exclude = [
-            'active_user'
+            'active_user', 
+            'added_by'
         ]
 
 

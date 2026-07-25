@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.shortcuts import get_object_or_404
 from django.db import transaction
 from rest_framework.views import APIView
@@ -49,8 +48,6 @@ class ComplaintCategoryCreate(APIView):
         try:
             category = serializer.save(added_by=request.user)
         except Exception:
-            if not getattr(settings, 'DISABLE_AUTH', False):
-                pass
             return Response({"detail": "Unexpected error occurred."}, status=500)
 
         return Response(ComplaintCategorySerializer(category).data, status=201)
