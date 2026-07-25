@@ -48,7 +48,8 @@ class ComplaintCategoryCreate(APIView):
         try:
             category = serializer.save(added_by=request.user)
         except Exception:
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": str(e)}, status=500)
+            #return Response({"detail": "Unexpected error occurred."}, status=500)
 
         return Response(ComplaintCategorySerializer(category).data, status=201)
 
