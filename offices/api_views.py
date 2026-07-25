@@ -1,4 +1,6 @@
 from django.shortcuts import get_object_or_404
+from django.db.models import OuterRef, Subquery
+
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -10,10 +12,10 @@ from .models import (
     OfficeAllocation
 )
 from .serializers import (
-    OfficeSerializer, 
-    OfficeTypeSerializer, 
-    BuildingSerializer, 
-    OfficeAllocationSerializer
+    OfficeListSerializer, 
+    OfficeTypeListSerializer, 
+    BuildingListSerializer, 
+    OfficeAllocationListSerializer
 )
 
 
@@ -30,6 +32,14 @@ class OfficeList(APIView):
 
         offices = Office.objects.all()
 
+        latest_company_subquery = OfficeAllocation.objects.filter(
+            office=OuterRef('pk')
+        ).order_by('-trs_time').values('company')[:1]
+
+        offices = Office.objects.annotate(
+            latest_allocation_company=Subquery(latest_company_subquery)
+        )
+
         if office_no:
             offices = Office.objects.filter(office_no=office_no)
         if floor_no:
@@ -42,7 +52,7 @@ class OfficeList(APIView):
             offices = Office.objects.filter(building=building)
         
         
-        return Response(OfficeSerializer(offices, many=True).data)
+        return Response(OfficeListSerializer(offices, many=True).data)
 
 
 class OfficeCreate(APIView):
@@ -50,7 +60,7 @@ class OfficeCreate(APIView):
     required_permission = 'offices.add_office'
 
     def post(self, request):
-        serializer = OfficeSerializer(data=request.data)
+        serializer = OfficeListSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
 
@@ -59,7 +69,7 @@ class OfficeCreate(APIView):
         except Exception:
             return Response({"detail": "Unexpected error occurred."}, status=500)
 
-        return Response(OfficeSerializer(office).data, status=201)
+        return Response(OfficeListSerializer(office).data, status=201)
 
 
 class OfficeUpdate(APIView):
@@ -68,7 +78,7 @@ class OfficeUpdate(APIView):
 
     def patch(self, request, pk):
         office = get_object_or_404(Office, id=pk)
-        serializer = OfficeSerializer(office, data=request.data, partial=True)
+        serializer = OfficeListSerializer(office, data=request.data, partial=True)
         
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
@@ -91,7 +101,7 @@ class OfficeTypeList(APIView):
     required_permission = 'offices.view_officetype'
 
     def get(self, request):
-        return Response(OfficeTypeSerializer(OfficeType.objects.all(), many=True).data)
+        return Response(OfficeTypeListSerializer(OfficeType.objects.all(), many=True).data)
 
 
 class OfficeTypeCreate(APIView):
@@ -99,14 +109,14 @@ class OfficeTypeCreate(APIView):
     required_permission = 'offices.add_officetype'
 
     def post(self, request):
-        serializer = OfficeTypeSerializer(data=request.data)
+        serializer = OfficeTypeListSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
         try:
             office_type = serializer.save(added_by=request.user)
         except Exception:
             return Response({"detail": "Unexpected error occurred."}, status=500)
-        return Response(OfficeTypeSerializer(office_type).data, status=201)
+        return Response(OfficeTypeListSerializer(office_type).data, status=201)
 
 
 class OfficeTypeUpdate(APIView):
@@ -115,7 +125,7 @@ class OfficeTypeUpdate(APIView):
 
     def patch(self, request, pk):
         office_type = get_object_or_404(OfficeType, id=pk)
-        serializer = OfficeTypeSerializer(office_type, data=request.data, partial=True)
+        serializer = OfficeTypeListSerializer(office_type, data=request.data, partial=True)
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
         serializer.save()
@@ -137,7 +147,7 @@ class BuildingList(APIView):
     required_permission = 'offices.view_building'
 
     def get(self, request):
-        return Response(BuildingSerializer(Building.objects.all(), many=True).data)
+        return Response(BuildingListSerializer(Building.objects.all(), many=True).data)
 
 
 class BuildingCreate(APIView):
@@ -145,14 +155,14 @@ class BuildingCreate(APIView):
     required_permission = 'offices.add_building'
 
     def post(self, request):
-        serializer = BuildingSerializer(data=request.data)
+        serializer = BuildingListSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
         try:
             building = serializer.save(added_by=request.user)
         except Exception:
             return Response({"detail": "Unexpected error occurred."}, status=500)
-        return Response(BuildingSerializer(building).data, status=201)
+        return Response(BuildingListSerializer(building).data, status=201)
 
 
 class BuildingUpdate(APIView):
@@ -161,7 +171,7 @@ class BuildingUpdate(APIView):
 
     def patch(self, request, pk):
         building = get_object_or_404(Building, id=pk)
-        serializer = BuildingSerializer(building, data=request.data, partial=True)
+        serializer = BuildingListSerializer(building, data=request.data, partial=True)
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
         serializer.save()
@@ -199,7 +209,7 @@ class OfficeAllocationList(APIView):
             active = active == 'true'
             allocs = OfficeAllocation.objects.filter(end_date__is_null=active)
 
-        return Response(OfficeAllocationSerializer(allocs, many=True).data)
+        return Response(OfficeAllocationListSerializer(allocs, many=True).data)
 
 
 class OfficeAllocationCreate(APIView):
@@ -207,14 +217,14 @@ class OfficeAllocationCreate(APIView):
     required_permission = 'offices.add_officeallocation'
 
     def post(self, request):
-        serializer = OfficeAllocationSerializer(data=request.data)
+        serializer = OfficeAllocationListSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
         try:
             allocation = serializer.save(added_by=request.user)
         except Exception:
             return Response({"detail": "Unexpected error occurred."}, status=500)
-        return Response(OfficeAllocationSerializer(allocation).data, status=201)
+        return Response(OfficeAllocationListSerializer(allocation).data, status=201)
 
 
 class OfficeAllocationUpdate(APIView):
@@ -223,7 +233,7 @@ class OfficeAllocationUpdate(APIView):
 
     def patch(self, request, pk):
         allocation = get_object_or_404(OfficeAllocation, id=pk)
-        serializer = OfficeAllocationSerializer(allocation, data=request.data, partial=True)
+        serializer = OfficeAllocationListSerializer(allocation, data=request.data, partial=True)
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
         serializer.save()
