@@ -34,7 +34,7 @@ class BuildingSerializer(serializers.ModelSerializer):
 
 class OfficeAllocationSerializer(serializers.ModelSerializer):
     company_displayname = serializers.StringRelatedField(source='company', read_only=True)
-    office = serializers.StringRelatedField(source='office', read_only=True)
+    office_displayname = serializers.StringRelatedField(source='office', read_only=True)
     added_by = serializers.CharField(source='added_by.username')
 
     class Meta:
