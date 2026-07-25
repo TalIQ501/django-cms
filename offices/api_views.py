@@ -37,8 +37,8 @@ class OfficeList(APIView):
         ).order_by('-trs_time')
 
         offices = Office.objects.annotate(
-            latest_allocation_company_id=Subquery(latest_allocation.values('company')[:1]),
-            latest_allocation_company_name=Subquery(latest_allocation.values('company__name')[:1]),
+            current_company_id=Subquery(latest_allocation.values('company')[:1]),
+            current_company_displayname=Subquery(latest_allocation.values('company__name')[:1]),
         )
 
         if office_no:
