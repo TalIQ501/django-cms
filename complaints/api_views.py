@@ -49,7 +49,7 @@ class ComplaintCategoryCreate(APIView):
         try:
             category = serializer.save(added_by=request.user)
         except Exception:
-            if not getattr(settings, 'ROLLBACK_WRITES', False):
+            if not getattr(settings, 'DISABLE_AUTH', False):
                 pass
             return Response({"detail": "Unexpected error occurred."}, status=500)
 
