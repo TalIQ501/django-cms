@@ -37,13 +37,13 @@ class OfficeList(APIView):
         )
 
         if office_no:
-            offices = Office.objects.filter(office_no=office_no)
+            offices = offices.filter(office_no=office_no)
         if office_name:
-            offices = Office.objects.filter(office_name=office_name)
+            offices = offices.filter(office_name=office_name)
         if floor_no:
-            offices = Office.objects.filter(floor_no=floor_no)
+            offices = offices.filter(floor_no=floor_no)
         if office_status:
-            offices = Office.objects.filter(office_status=office_status)
+            offices = offices.filter(office_status=office_status)
       
         return Response(OfficeListSerializer(offices, many=True).data)
 
