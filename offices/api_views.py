@@ -197,23 +197,26 @@ class OfficeAllocationList(APIView):
     required_permission = 'offices.view_officeallocation'
 
     def get(self, request):
-        company = request.query_params.get('company')
-        office = request.query_params.get('office')
-        active = request.query_params.get('active')
-        # start_date = request.query_paramas.get('start_date')
-        # end_date = request.query_paramas.get('end_date')
-        
-        allocs = OfficeAllocation.objects.all()
+        try:
+            company = request.query_params.get('company')
+            office = request.query_params.get('office')
+            active = request.query_params.get('active')
+            # start_date = request.query_paramas.get('start_date')
+            # end_date = request.query_paramas.get('end_date')
+            
+            allocs = OfficeAllocation.objects.all()
 
-        if company:
-            allocs = allocs.objects.filter(company=company)
-        if office:
-            allocs = allocs.objects.filter(office=office)
-        if active is not None:
-            active = active == 'true'
-            allocs = allocs.objects.filter(end_date__isnull=active)
+            if company:
+                allocs = allocs.objects.filter(company=company)
+            if office:
+                allocs = allocs.objects.filter(office=office)
+            if active is not None:
+                active = active == 'true'
+                allocs = allocs.objects.filter(end_date__isnull=active)
 
-        return Response(OfficeAllocationListSerializer(allocs, many=True).data)
+            return Response(OfficeAllocationListSerializer(allocs, many=True).data)
+        except Exception as e:
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
 
 class OfficeAllocationCreate(APIView):
