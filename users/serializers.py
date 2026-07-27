@@ -19,6 +19,7 @@ class ApiTokenObtainPairSerializer(TokenObtainPairSerializer):
     
 class UserListSerializer(serializers.ModelSerializer):
     role = serializers.CharField(source='groups.first.name', read_only=True)
+    active_category = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -27,8 +28,17 @@ class UserListSerializer(serializers.ModelSerializer):
             'username',
             'email',
             'role',
-            'is_active'
+            'is_active',
+            'ext_no',
+            'phone_number',
+            'initiator_company'
         ]
+
+    def get_active_category(self, obj):
+        category = obj.complaintcategory_set.first()
+        if category is None:
+            return None
+        return { 'id': category.id, 'name': category.name }
 
 
 class UserCreateSerializer(serializers.ModelSerializer):
