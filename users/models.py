@@ -43,3 +43,7 @@ class User(AbstractUser):
         null=True,
         blank=True
     )
+    ext_no = models.CharField(
+        max_length=5,
+        blank=True
+    )
