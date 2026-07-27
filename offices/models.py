@@ -51,7 +51,7 @@ class Office(models.Model):
     trs_time = models.DateTimeField(auto_now_add=True)
 
     def __str__(self) -> str:
-        return self.office_name or 'Umnamed'
+        return self.office_name
 
 class OfficeAllocation(models.Model):
     company = models.ForeignKey(
