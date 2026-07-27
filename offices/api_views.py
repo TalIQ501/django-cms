@@ -25,6 +25,7 @@ class OfficeList(APIView):
 
     def get(self, request):
         office_no = request.query_params.get('office_no')
+        office_name = request.query_params.get('office_name')
         floor_no = request.query_params.get('floor_no')
         office_status = request.query_params.get('office_status')
         office_type = request.query_params.get('office_type')
@@ -43,6 +44,8 @@ class OfficeList(APIView):
 
         if office_no:
             offices = Office.objects.filter(office_no=office_no)
+        if office_name:
+            offices = Office.objects.filter(office_name=office_name)
         if floor_no:
             offices = Office.objects.filter(floor_no=floor_no)
         if office_status:
