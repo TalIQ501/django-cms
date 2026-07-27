@@ -18,7 +18,8 @@ from .api_views import (
     UserList,
     UserCreate,
     UserUpdate,
-    UserDelete
+    UserDelete,
+    SimpleLoginView
 )
 
 
@@ -44,4 +45,6 @@ urlpatterns = [
     path('api/users/create/', UserCreate.as_view()),
     path('api/users/<int:user_id>/update/', UserUpdate.as_view()),
     path('api/users/<int:user_id>/delete/', UserDelete.as_view()),
+
+    path('api/simple-login', SimpleLoginView.as_view(), name='api-simple-login'),
 ]
