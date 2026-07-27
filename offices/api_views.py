@@ -211,7 +211,7 @@ class OfficeAllocationList(APIView):
             allocs = allocs.objects.filter(office=office)
         if active is not None:
             active = active == 'true'
-            allocs = allocs.objects.filter(end_date__is_null=active)
+            allocs = allocs.objects.filter(end_date__isnull=active)
 
         return Response(OfficeAllocationListSerializer(allocs, many=True).data)
 
