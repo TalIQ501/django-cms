@@ -26,10 +26,11 @@ class IdentityView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        group = request.user.groups.first()
         return Response({
             'username': request.user.username,
-            'role': request.user.role,
-            'id': request.user.id
+            'role': group.name if group else None,
+            'id': request.user.id,
         })
     
 class LogoutView(APIView):

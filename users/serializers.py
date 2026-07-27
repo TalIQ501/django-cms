@@ -8,13 +8,15 @@ class ApiTokenObtainPairSerializer(TokenObtainPairSerializer):
     def get_token(cls, user):
         token = super().get_token(user)
         token['username'] = user.username
-        token['role'] = user.role
+        group = user.groups.first()
+        token['role'] = group.name if group else None
         return token
 
     def validate(self, attrs):
         data = super().validate(attrs)
+        group = self.user.groups.first()
         data['username'] = self.user.username
-        data['role'] = self.user.role
+        data['role'] = group.name if group else None
         return data
     
 class UserListSerializer(serializers.ModelSerializer):
