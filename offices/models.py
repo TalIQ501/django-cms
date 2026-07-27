@@ -39,6 +39,7 @@ class Office(models.Model):
         on_delete=models.SET_NULL,
         null=True
     )
+    office_name = models.TextField(null=True, blank=True)
     building = models.ForeignKey(
         Building,
         on_delete=models.CASCADE
@@ -50,7 +51,7 @@ class Office(models.Model):
     trs_time = models.DateTimeField(auto_now_add=True)
 
     def __str__(self) -> str:
-        return self.office_no
+        return self.office_name
 
 class OfficeAllocation(models.Model):
     company = models.ForeignKey(
