@@ -7,14 +7,10 @@ from rest_framework.permissions import IsAuthenticated
 
 from .models import (
     Office, 
-    OfficeType, 
-    Building, 
     OfficeAllocation
 )
 from .serializers import (
     OfficeListSerializer, 
-    OfficeTypeListSerializer, 
-    BuildingListSerializer, 
     OfficeAllocationListSerializer
 )
 
@@ -28,8 +24,6 @@ class OfficeList(APIView):
         office_name = request.query_params.get('office_name')
         floor_no = request.query_params.get('floor_no')
         office_status = request.query_params.get('office_status')
-        office_type = request.query_params.get('office_type')
-        building = request.query_params.get('building')
 
         offices = Office.objects.all()
 
@@ -50,12 +44,7 @@ class OfficeList(APIView):
             offices = Office.objects.filter(floor_no=floor_no)
         if office_status:
             offices = Office.objects.filter(office_status=office_status)
-        if office_type:
-            offices = Office.objects.filter(office_type=office_type)
-        if building:
-            offices = Office.objects.filter(building=building)
-        
-        
+      
         return Response(OfficeListSerializer(offices, many=True).data)
 
 
@@ -98,97 +87,6 @@ class OfficeDelete(APIView):
     def delete(self, request, pk):
         office = get_object_or_404(Office, id=pk)
         office.delete()
-        return Response(status=204)
-    
-class OfficeTypeList(APIView):
-    permission_classes = [IsAuthenticated]
-    required_permission = 'offices.view_officetype'
-
-    def get(self, request):
-        return Response(OfficeTypeListSerializer(OfficeType.objects.all(), many=True).data)
-
-
-class OfficeTypeCreate(APIView):
-    permission_classes = [IsAuthenticated]
-    required_permission = 'offices.add_officetype'
-
-    def post(self, request):
-        serializer = OfficeTypeListSerializer(data=request.data)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=400)
-        try:
-            office_type = serializer.save(added_by=request.user)
-        except Exception:
-            return Response({"detail": "Unexpected error occurred."}, status=500)
-        return Response(OfficeTypeListSerializer(office_type).data, status=201)
-
-
-class OfficeTypeUpdate(APIView):
-    permission_classes = [IsAuthenticated]
-    required_permission = 'offices.change_officetype'
-
-    def patch(self, request, pk):
-        office_type = get_object_or_404(OfficeType, id=pk)
-        serializer = OfficeTypeListSerializer(office_type, data=request.data, partial=True)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=400)
-        serializer.save()
-        return Response(serializer.data)
-
-
-class OfficeTypeDelete(APIView):
-    permission_classes = [IsAuthenticated]
-    required_permission = 'offices.delete_officetype'
-
-    def delete(self, request, pk):
-        office_type = get_object_or_404(OfficeType, id=pk)
-        office_type.delete()
-        return Response(status=204)
-
-
-class BuildingList(APIView):
-    permission_classes = [IsAuthenticated]
-    required_permission = 'offices.view_building'
-
-    def get(self, request):
-        return Response(BuildingListSerializer(Building.objects.all(), many=True).data)
-
-
-class BuildingCreate(APIView):
-    permission_classes = [IsAuthenticated]
-    required_permission = 'offices.add_building'
-
-    def post(self, request):
-        serializer = BuildingListSerializer(data=request.data)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=400)
-        try:
-            building = serializer.save(added_by=request.user)
-        except Exception:
-            return Response({"detail": "Unexpected error occurred."}, status=500)
-        return Response(BuildingListSerializer(building).data, status=201)
-
-
-class BuildingUpdate(APIView):
-    permission_classes = [IsAuthenticated]
-    required_permission = 'offices.change_building'
-
-    def patch(self, request, pk):
-        building = get_object_or_404(Building, id=pk)
-        serializer = BuildingListSerializer(building, data=request.data, partial=True)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=400)
-        serializer.save()
-        return Response(serializer.data)
-
-
-class BuildingDelete(APIView):
-    permission_classes = [IsAuthenticated]
-    required_permission = 'offices.delete_building'
-
-    def delete(self, request, pk):
-        building = get_object_or_404(Building, id=pk)
-        building.delete()
         return Response(status=204)
 
 
