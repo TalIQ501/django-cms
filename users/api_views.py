@@ -143,4 +143,7 @@ class SimpleLoginView(APIView):
             "username": user.username,
             "email": user.email,
             "role": group.name if group else None,
+            'office_allocation': user.office_allocation,
+            'active_category': user.active_category,
+            'initiator_company': user.initiator_company
         })
