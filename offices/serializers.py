@@ -38,9 +38,8 @@ class BuildingListSerializer(serializers.ModelSerializer):
 class OfficeAllocationListSerializer(serializers.ModelSerializer):
     company_displayname = serializers.StringRelatedField(source='company', read_only=True)
     office_displayname = serializers.StringRelatedField(source='office', read_only=True)
-    added_by = serializers.CharField(source='added_by.username')
+    added_by = serializers.CharField(source='added_by.username', read_only=True)
 
     class Meta:
         model = OfficeAllocation
         fields = '__all__'
-        read_only_fields = ['added_by']
