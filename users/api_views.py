@@ -47,9 +47,12 @@ class UserList(APIView):
     required_permission = 'users.view_user'
 
     def get(self, request):
-        users = User.objects.all()
-        serializer = UserListSerializer(users, many=True)
-        return Response(serializer.data)
+        try:
+            users = User.objects.all()
+            serializer = UserListSerializer(users, many=True)
+            return Response(serializer.data)
+        except Exception as e:
+            return Response({ "error": e }, status=500)
     
 class UserCreate(APIView):
     permission_classes = [IsAuthenticated]
