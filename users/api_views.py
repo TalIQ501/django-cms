@@ -137,13 +137,14 @@ class SimpleLoginView(APIView):
             return Response({"detail": "Account is inactive."}, status=403)
 
         group = user.groups.first()
+        active_category = user.complaint_category_active_user.first()
 
         return Response({
             "id": user.id,
             "username": user.username,
             "email": user.email,
             "role": group.name if group else None,
-            'office_allocation': user.office_allocation,
-            'active_category': user.active_category,
-            'initiator_company': user.initiator_company
+            "office_allocation": user.office_allocation_id,
+            "active_category": active_category.id if active_category else None,
+            "initiator_company": user.initiator_company_id,
         })
