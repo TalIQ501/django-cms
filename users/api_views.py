@@ -14,6 +14,8 @@ from .serializers import (
     UserUpdateSerializer                      
 )
 
+from complaints.models import ComplaintCategory
+
 from .models import User
 
 
@@ -63,17 +65,24 @@ class UserCreate(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
 
+        category_id = request.data.get('active_category')  # read from raw input directly
+
         try:
             with transaction.atomic():
                 user = serializer.save()
 
-                active_category = serializer.validated_data.get('active_category')
-                if active_category is not None:
-                    active_category.active_user = user
-                    active_category.save(update_fields=['active_user'])
+                if category_id is not None:
+                    try:
+                        category = ComplaintCategory.objects.get(id=category_id)
+                    except ComplaintCategory.DoesNotExist:
+                        raise ValueError("Invalid category")
+                    category.active_user = user
+                    category.save(update_fields=['active_user'])
 
         except IntegrityError:
             return Response({"detail": "Could not link category to user"}, status=400)
+        except ValueError:
+            return Response({"detail": "Invalid active category selected."}, status=400)
         except Exception:
             return Response({"detail": "Unexpected error occurred"}, status=500)
 
