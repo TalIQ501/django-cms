@@ -31,11 +31,12 @@ class UserListSerializer(serializers.ModelSerializer):
             'is_active',
             'ext_no',
             'phone_number',
-            'initiator_company'
+            'initiator_company',
+            'active_category'
         ]
 
     def get_active_category(self, obj):
-        category = obj.complaintcategory_set.first()
+        category = obj.complaint_category_active_user.first()
         if category is None:
             return None
         return { 'id': category.id, 'name': category.name }
