@@ -34,6 +34,7 @@ class UserListSerializer(serializers.ModelSerializer):
             'ext_no',
             'phone_number',
             'initiator_company',
+            'office_allocation',
             'active_category'
         ]
 
