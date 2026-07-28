@@ -75,10 +75,42 @@ class UserCreateSerializer(serializers.ModelSerializer):
 
 
 class UserUpdateSerializer(serializers.ModelSerializer):
+    role = serializers.CharField(write_only=True, required=False)
+    active_category = serializers.IntegerField(write_only=True, required=False)
+
     class Meta:
         model = User
         fields = [
             'username',
             'email',
-            'role'
+            'role',
+            'phone_number',
+            'ext_no',
+            'office_allocation',
+            'initiator_company',
+            'active_category',
         ]
+
+    def update(self, instance, validated_data):
+        role_name = validated_data.pop('role', None)
+        active_category_id = validated_data.pop('active_category', None)
+
+        instance = super().update(instance, validated_data)
+
+        if role_name:
+            from django.contrib.auth.models import Group
+            group = Group.objects.filter(name=role_name).first()
+            if group:
+                instance.groups.clear()
+                instance.groups.add(group)
+
+        if active_category_id is not None:
+            from complaints.models import ComplaintCategory
+            try:
+                category = ComplaintCategory.objects.get(id=active_category_id)
+                category.active_user = instance
+                category.save(update_fields=['active_user'])
+            except ComplaintCategory.DoesNotExist:
+                raise serializers.ValidationError({"active_category": "Invalid category id."})
+
+        return instance
