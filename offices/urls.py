@@ -39,11 +39,11 @@ urlpatterns = [
     # API Views
     path('api/offices/', OfficeList.as_view()),
     path('api/offices/create/', OfficeCreate.as_view()),
-    path('api/offices/<int:pk>/update/', OfficeUpdate.as_view()),
+    path('api/offices/<int:pk>/edit/', OfficeUpdate.as_view()),
     path('api/offices/<int:pk>/delete/', OfficeDelete.as_view()),
 
     path('api/allocations/', OfficeAllocationList.as_view()),
     path('api/allocations/create/', OfficeAllocationCreate.as_view()),
-    path('api/allocations/<int:pk>/update/', OfficeAllocationUpdate.as_view()),
+    path('api/allocations/<int:pk>/edit/', OfficeAllocationUpdate.as_view()),
     path('api/allocations/<int:pk>/delete/', OfficeAllocationDelete.as_view()),
 ]
