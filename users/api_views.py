@@ -136,4 +136,7 @@ class SimpleLoginView(APIView):
         if not user.is_active:
             return Response({"detail": "Account is inactive."}, status=403)
 
+        group = user.groups.first()
+        active_category = user.complaint_category_active_user.first()
+
         return Response(UserListSerializer(user).data)
