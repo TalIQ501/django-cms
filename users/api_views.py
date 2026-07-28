@@ -88,8 +88,8 @@ class UserCreate(APIView):
             return Response({"detail": "Could not link category to user"}, status=400)
         except ValueError:
             return Response({"detail": "Invalid active category selected."}, status=400)
-        except Exception:
-            return Response({"detail": "Unexpected error occurred"}, status=500)
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
 
         return Response(UserListSerializer(user).data, status=201)
 
@@ -101,10 +101,14 @@ class UserUpdate(APIView):
     def patch(self, request, user_id):
         user = get_object_or_404(User, id=user_id)
         serializer = UserUpdateSerializer(user, data=request.data, partial=True)
+
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
 
-        serializer.save()
+        try:
+            serializer.save()
+        except Exception as e:
+            return Response({ 'error': f'Unexpected error occured: { str(e) }'}, status=500)
         return Response(serializer.data)
 
 
@@ -114,8 +118,12 @@ class UserDelete(APIView):
 
     def delete(self, request, user_id):
         user = get_object_or_404(User, id=user_id)
-        user.delete()
-        return Response(status=204)
+
+        try:
+            user.delete()
+        except Exception as e:
+            return Response({ 'error': f'Unexpected error occurred: { e }' }, status=500)
+        return Response({ 'detail': f'User { user.username } deleted successfully' }, status=204)
 
 
 class SimpleLoginView(APIView):

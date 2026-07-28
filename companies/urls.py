@@ -16,8 +16,8 @@ urlpatterns = [
     path('<int:pk>/edit', CompanyUpdateView.as_view(), name='edit'),
     path('<int:pk>/delete', CompanyDeleteView.as_view(), name='delete'),
 
-    path('api', CompanyList.as_view()),
+    path('api/', CompanyList.as_view()),
     path('api/create', CompanyCreate.as_view()),
-    path('api/<int:pk>/update', CompanyCreate.as_view()),
+    path('api/<int:pk>/update', CompanyUpdate.as_view()),
     path('api/<int:pk>/delete', CompanyDelete.as_view()),
 ]
