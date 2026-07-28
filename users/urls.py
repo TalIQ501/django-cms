@@ -43,7 +43,7 @@ urlpatterns = [
 
     path('api/users/', UserList.as_view()),
     path('api/users/create/', UserCreate.as_view()),
-    path('api/users/<int:user_id>/update/', UserUpdate.as_view()),
+    path('api/users/<int:user_id>/edit/', UserUpdate.as_view()),
     path('api/users/<int:user_id>/delete/', UserDelete.as_view()),
 
     path('api/simple-login', SimpleLoginView.as_view(), name='api-simple-login'),
