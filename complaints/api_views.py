@@ -192,7 +192,7 @@ class ComplaintSubCategoryDelete(APIView):
 
 class ComplaintTypeList(APIView):
     permission_classes = [IsAuthenticated, HasModelPermission]
-    required_permission = 'complaints.view_complaint_type'  # unchanged — flagged as an inconsistent codename earlier, worth fixing separately
+    required_permission = 'complaints.view_complaint_type'
 
     def get(self, request):
         try:
