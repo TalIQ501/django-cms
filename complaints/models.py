@@ -82,7 +82,7 @@ class Complaint(models.Model):
     )
     complaint_type = models.ForeignKey(
         ComplaintType,
-        on_delete=models.SET_NULL,
+        on_delete=models.PROTECT,
         null=True
     )
     office_allocation = models.ForeignKey(
