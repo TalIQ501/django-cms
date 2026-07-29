@@ -19,7 +19,7 @@ class Company(models.Model):
     )
     added_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE
+        on_delete=models.PROTECT
     )
     trs_time = models.DateTimeField(auto_now_add=True)
 
