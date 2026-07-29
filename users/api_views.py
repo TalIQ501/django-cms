@@ -58,7 +58,7 @@ class UserList(APIView):
             serializer = UserListSerializer(users, many=True)
             return Response(serializer.data)
         except Exception as e:
-            return Response({ "error": e }, status=500)
+            return Response({ "error": f'Unexpected error occurred: {e}' }, status=500)
 
 
 class UserCreate(APIView):
@@ -108,7 +108,7 @@ class UserUpdate(APIView):
         try:
             serializer.save()
         except Exception as e:
-            return Response({ 'error': f'Unexpected error occured: { str(e) }'}, status=500)
+            return Response({ 'error': f'Unexpected error occured: { e }'}, status=500)
         return Response(serializer.data)
 
 

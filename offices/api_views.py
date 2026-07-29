@@ -20,30 +20,34 @@ class OfficeList(APIView):
     required_permission = 'offices.view_office'
 
     def get(self, request):
-        office_no = request.query_params.get('office_no')
-        office_name = request.query_params.get('office_name')
-        floor_no = request.query_params.get('floor_no')
-        office_status = request.query_params.get('office_status')
+        try:
+            office_no = request.query_params.get('office_no')
+            office_name = request.query_params.get('office_name')
+            floor_no = request.query_params.get('floor_no')
+            office_status = request.query_params.get('office_status')
 
-        offices = Office.objects.all()
+            offices = Office.objects.all()
 
-        latest_allocation = OfficeAllocation.objects.filter(
-            office=OuterRef('pk')
-        ).order_by('-trs_time')
+            latest_allocation = OfficeAllocation.objects.filter(
+                office=OuterRef('pk')
+            ).order_by('-trs_time')
 
-        offices = Office.objects.annotate(
-            current_company_id=Subquery(latest_allocation.values('company')[:1]),
-            current_company_displayname=Subquery(latest_allocation.values('company__name')[:1]),
-        )
+            offices = Office.objects.annotate(
+                current_company_id=Subquery(latest_allocation.values('company')[:1]),
+                current_company_displayname=Subquery(latest_allocation.values('company__name')[:1]),
+            )
 
-        if office_no:
-            offices = offices.filter(office_no=office_no)
-        if office_name:
-            offices = offices.filter(office_name=office_name)
-        if floor_no:
-            offices = offices.filter(floor_no=floor_no)
-        if office_status:
-            offices = offices.filter(office_status=office_status)
+            if office_no:
+                offices = offices.filter(office_no=office_no)
+            if office_name:
+                offices = offices.filter(office_name=office_name)
+            if floor_no:
+                offices = offices.filter(floor_no=floor_no)
+            if office_status:
+                offices = offices.filter(office_status=office_status)
+
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
       
         return Response(OfficeListSerializer(offices, many=True).data)
 
@@ -59,8 +63,8 @@ class OfficeCreate(APIView):
 
         try:
             office = serializer.save(added_by=request.user)
-        except Exception:
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
 
         return Response(OfficeListSerializer(office).data, status=201)
 
@@ -75,8 +79,11 @@ class OfficeUpdate(APIView):
         
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
-        
-        serializer.save()
+
+        try:
+            serializer.save()
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
         return Response(serializer.data)
 
 
@@ -86,7 +93,10 @@ class OfficeDelete(APIView):
 
     def delete(self, request, pk):
         office = get_object_or_404(Office, id=pk)
-        office.delete()
+        try:
+            office.delete()
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
         return Response(status=204)
 
 
@@ -125,10 +135,12 @@ class OfficeAllocationCreate(APIView):
         serializer = OfficeAllocationListSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
+        
         try:
             allocation = serializer.save(added_by=request.user)
         except Exception:
             return Response({"detail": "Unexpected error occurred."}, status=500)
+        
         return Response(OfficeAllocationListSerializer(allocation).data, status=201)
 
 
@@ -139,9 +151,15 @@ class OfficeAllocationUpdate(APIView):
     def patch(self, request, pk):
         allocation = get_object_or_404(OfficeAllocation, id=pk)
         serializer = OfficeAllocationListSerializer(allocation, data=request.data, partial=True)
+
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
-        serializer.save()
+
+        try:
+            serializer.save()
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
+        
         return Response(serializer.data)
 
 
@@ -151,6 +169,11 @@ class OfficeAllocationDelete(APIView):
 
     def delete(self, request, pk):
         allocation = get_object_or_404(OfficeAllocation, id=pk)
-        allocation.delete()
+
+        try:
+            allocation.delete()
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
+
         return Response(status=204)
     

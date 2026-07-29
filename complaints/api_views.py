@@ -48,7 +48,7 @@ class ComplaintCategoryCreate(APIView):
         try:
             category = serializer.save(added_by=request.user)
         except Exception as e:
-            return Response({"detail": str(e)}, status=500)
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
             #return Response({"detail": "Unexpected error occurred."}, status=500)
 
         return Response(ComplaintCategorySerializer(category).data, status=201)
@@ -64,8 +64,12 @@ class ComplaintCategoryUpdate(APIView):
 
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
+
+        try:
+            serializer.save()
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
         
-        serializer.save()
         return Response(serializer.data)
 
 
@@ -75,7 +79,12 @@ class ComplaintCategoryDelete(APIView):
 
     def delete(self, request, pk):
         category = get_object_or_404(ComplaintCategory, id=pk)
-        category.delete()
+
+        try:
+            category.delete()
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
+        
         return Response(status=204)
     
 class ComplaintSubCategoryList(APIView):
@@ -83,12 +92,15 @@ class ComplaintSubCategoryList(APIView):
     required_permission = 'complaints.view_complaintsubcategory'
 
     def get(self, request):
-        categories = request.query_params.getlist('category')
+        try:
+            categories = request.query_params.getlist('category')
 
-        subcategories = ComplaintSubCategory.objects.all()
-        
-        if categories:
-            subcategories = subcategories.filter(complaint_category__in=categories)
+            subcategories = ComplaintSubCategory.objects.all()
+            
+            if categories:
+                subcategories = subcategories.filter(complaint_category__in=categories)
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
 
         return Response(ComplaintSubCategorySerializer(subcategories, many=True).data)
 
@@ -102,8 +114,12 @@ class ComplaintSubCategoryCreate(APIView):
 
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
-        
-        subcategory = serializer.save(added_by=request.user)
+
+        try:
+            subcategory = serializer.save(added_by=request.user)
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
+
         return Response(ComplaintSubCategorySerializer(subcategory).data, status=201)
 
 
@@ -117,8 +133,12 @@ class ComplaintSubCategoryUpdate(APIView):
 
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
+
+        try:
+            serializer.save()
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
         
-        serializer.save()
         return Response(serializer.data)
 
 
@@ -138,13 +158,17 @@ class ComplaintTypeList(APIView):
 
 
     def get(self, request):
-        subcategories = request.query_params.getlist('subcategories')
+        try:
+            subcategories = request.query_params.getlist('subcategories')
 
-        types = ComplaintType.objects.all()
-            
-        if subcategories:
-            types = types.filter(complaint_subcategory__in=subcategories)
+            types = ComplaintType.objects.all()
+                
+            if subcategories:
+                types = types.filter(complaint_subcategory__in=subcategories)
 
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
+        
         return Response(ComplaintTypeSerializer(types, many=True).data)
 
 
@@ -157,8 +181,12 @@ class ComplaintTypeCreate(APIView):
 
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
+
+        try:
+            complaint_type = serializer.save(added_by=request.user)
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
         
-        complaint_type = serializer.save(added_by=request.user)
         return Response(ComplaintTypeSerializer(complaint_type).data, status=201)
 
 
@@ -172,8 +200,12 @@ class ComplaintTypeUpdate(APIView):
 
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
+
+        try:
+            serializer.save()
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
         
-        serializer.save()
         return Response(serializer.data)
 
 
@@ -183,7 +215,12 @@ class ComplaintTypeDelete(APIView):
 
     def delete(self, request, pk):
         complaint_type = get_object_or_404(ComplaintType, id=pk)
-        complaint_type.delete()
+
+        try:
+            complaint_type.delete()
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
+        
         return Response(status=204)
 
     
@@ -192,18 +229,22 @@ class ComplaintList(APIView):
     required_permission = 'complaints.view_complaint'
 
     def get(self, request):
-        user = request.user
+        try:
+            user = request.user
 
-        if user.is_superuser:
-            queryset = Complaint.objects.all()
-        elif user.groups.filter(name='Coordinator').exists():
-            queryset = Complaint.objects.filter(
-                complaint_type__complaint_subcategory__complaint_category__active_user=user
-            )
-        elif user.groups.filter(name='Initiator').exists():
-            queryset = Complaint.objects.filter(submitted_by=user)
-        else:
-            queryset = Complaint.objects.none()
+            if user.is_superuser:
+                queryset = Complaint.objects.all()
+            elif user.groups.filter(name='Coordinator').exists():
+                queryset = Complaint.objects.filter(
+                    complaint_type__complaint_subcategory__complaint_category__active_user=user
+                )
+            elif user.groups.filter(name='Initiator').exists():
+                queryset = Complaint.objects.filter(submitted_by=user)
+            else:
+                queryset = Complaint.objects.none()
+
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
 
         return Response(ComplaintListSerializer(queryset, many=True).data)
 
@@ -223,6 +264,8 @@ class ComplaintCreate(APIView):
             category = ComplaintCategory.objects.get(id=category_id)
         except ComplaintCategory.DoesNotExist:
             return Response({"detail": "Invalid complaint category selected."}, status=400)
+        except Exception as e:
+                    return Response({"error": f'Unexpected error occured: {e}'}, status=500)
 
         try:
             with transaction.atomic():
@@ -246,13 +289,17 @@ class InboxList(APIView):
     required_permission = 'complaints.view_complaintactionlog'
 
     def get(self, request):
-        queryset = ComplaintActionLog.objects.select_related(
-            "complaint", "marked_by", "marked_to"
-        ).order_by(
-            "complaint_id", "-trs_time"
-        ).distinct("complaint_id").filter(
-            marked_to=request.user
-        )
+        try:
+            queryset = ComplaintActionLog.objects.select_related(
+                "complaint", "marked_by", "marked_to"
+            ).order_by(
+                "complaint_id", "-trs_time"
+            ).distinct("complaint_id").filter(
+                marked_to=request.user
+            )
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
+        
         return Response(ComplaintActionLogSerializer(queryset, many=True).data)
     
 class ComplaintDetail(APIView):
@@ -260,12 +307,16 @@ class ComplaintDetail(APIView):
     required_permission = 'complaints.view_complaint'
 
     def get(self, request, complaint_id):
-        complaint = get_object_or_404(Complaint, id=complaint_id)
-        last_log = ComplaintActionLog.objects.filter(complaint=complaint).order_by("-trs_time").first()
-        is_actor = compute_is_actor(request.user, complaint, last_log)
+        try:
+            complaint = get_object_or_404(Complaint, id=complaint_id)
+            last_log = ComplaintActionLog.objects.filter(complaint=complaint).order_by("-trs_time").first()
+            is_actor = compute_is_actor(request.user, complaint, last_log)
 
-        data = ComplaintListSerializer(complaint).data
-        data['is_actor'] = is_actor
+            data = ComplaintListSerializer(complaint).data
+            data['is_actor'] = is_actor
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
+        
         return Response(data)
 
 
@@ -274,7 +325,11 @@ class ComplaintHistoryList(APIView):
     required_permission = 'complaints.view_complaintactionlog'
 
     def get(self, request, complaint_id):
-        history_qs = ComplaintActionLog.objects.filter(complaint_id=complaint_id).order_by("-trs_time")
+        try:
+            history_qs = ComplaintActionLog.objects.filter(complaint_id=complaint_id).order_by("-trs_time")
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
+        
         return Response(ComplaintActionLogSerializer(history_qs, many=True).data)
 
 
@@ -282,7 +337,11 @@ class CommentList(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, complaint_id):
-        comments_qs = Comment.objects.filter(complaint_id=complaint_id).order_by("-trs_time")
+        try:
+            comments_qs = Comment.objects.filter(complaint_id=complaint_id).order_by("-trs_time")
+        except Exception as e:
+            return Response({"error": f'Unexpected error occured: {e}'}, status=500)
+        
         return Response(CommentSerializer(comments_qs, many=True).data)
 
 
