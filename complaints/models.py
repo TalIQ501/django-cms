@@ -26,7 +26,7 @@ class ComplaintSubCategory(models.Model):
     name = models.CharField()
     complaint_category = models.ForeignKey(
         ComplaintCategory,
-        on_delete=models.CASCADE
+        on_delete=models.PROTECT
     )
     added_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -41,7 +41,7 @@ class ComplaintType(models.Model):
     name = models.TextField()
     complaint_subcategory = models.ForeignKey(
         ComplaintSubCategory,
-        on_delete=models.CASCADE
+        on_delete=models.PROTECT
     )
     time_to_complete = models.IntegerField()
     added_by = models.ForeignKey(
@@ -63,7 +63,7 @@ class Complaint(models.Model):
 
     submitted_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE
+        on_delete=models.PROTECT
     )
     date_registered = models.DateTimeField(auto_now_add=True)
     description = models.CharField()
