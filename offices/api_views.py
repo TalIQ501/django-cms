@@ -62,6 +62,8 @@ class OfficeCreate(APIView):
 
         try:
             office = serializer.save(added_by=request.user)
+            office.current_company_id = None
+            office.current_company_displayname = None
         except IntegrityError:
             return Response({"detail": "An office with this data already exists."}, status=400)
         except Exception:
@@ -71,14 +73,23 @@ class OfficeCreate(APIView):
         return Response(OfficeListSerializer(office).data, status=201)
 
 
+from django.db.models import OuterRef, Subquery
+
 class OfficeUpdate(APIView):
     permission_classes = [IsAuthenticated, HasModelPermission]
     required_permission = 'offices.change_office'
 
     def patch(self, request, pk):
         try:
-            office = get_object_or_404(Office, id=pk)
-        except Exception:
+            latest_allocation = OfficeAllocation.objects.filter(
+                office=OuterRef('pk')
+            ).order_by('-trs_time')
+
+            office = Office.objects.annotate(
+                current_company_id=Subquery(latest_allocation.values('company')[:1]),
+                current_company_displayname=Subquery(latest_allocation.values('company__name')[:1]),
+            ).get(id=pk)
+        except Office.DoesNotExist:
             return Response({"detail": "Office not found."}, status=404)
 
         serializer = OfficeListSerializer(office, data=request.data, partial=True)
