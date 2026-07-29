@@ -62,8 +62,6 @@ class OfficeCreate(APIView):
 
         try:
             office = serializer.save(added_by=request.user)
-            office.current_company_id = None
-            office.current_company_displayname = None
         except IntegrityError:
             return Response({"detail": "An office with this data already exists."}, status=400)
         except Exception:
