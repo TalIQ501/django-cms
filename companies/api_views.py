@@ -1,23 +1,32 @@
 from django.shortcuts import get_object_or_404
+from django.db import IntegrityError
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+import logging
 
+from users.permissions import HasModelPermission
 from .models import Company
 from .serializers import CompanySerializer
 
+logger = logging.getLogger(__name__)
+
 
 class CompanyList(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasModelPermission]
     required_permission = 'companies.view_company'
 
     def get(self, request):
-        companies = Company.objects.all()
-        return Response(CompanySerializer(companies, many=True).data)
+        try:
+            companies = Company.objects.all()
+            return Response(CompanySerializer(companies, many=True).data)
+        except Exception:
+            logger.exception("Failed to list companies")
+            return Response({"detail": "Unexpected error occurred."}, status=500)
 
 
 class CompanyCreate(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasModelPermission]
     required_permission = 'companies.add_company'
 
     def post(self, request):
@@ -27,30 +36,56 @@ class CompanyCreate(APIView):
 
         try:
             company = serializer.save(added_by=request.user)
+        except IntegrityError:
+            return Response({"detail": "A company with this data already exists."}, status=400)
         except Exception:
+            logger.exception("Failed to create company")
             return Response({"detail": "Unexpected error occurred."}, status=500)
 
         return Response(CompanySerializer(company).data, status=201)
 
 
 class CompanyUpdate(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasModelPermission]
     required_permission = 'companies.change_company'
 
     def patch(self, request, pk):
-        company = get_object_or_404(Company, id=pk)
+        try:
+            company = get_object_or_404(Company, id=pk)
+        except Exception:
+            return Response({"detail": "Company not found."}, status=404)
+
         serializer = CompanySerializer(company, data=request.data, partial=True)
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
-        serializer.save()
+
+        try:
+            serializer.save()
+        except IntegrityError:
+            return Response({"detail": "A company with this data already exists."}, status=400)
+        except Exception:
+            logger.exception("Failed to update company %s", pk)
+            return Response({"detail": "Unexpected error occurred."}, status=500)
+
         return Response(serializer.data)
 
 
 class CompanyDelete(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasModelPermission]
     required_permission = 'companies.delete_company'
 
     def delete(self, request, pk):
-        company = get_object_or_404(Company, id=pk)
-        company.delete()
+        try:
+            company = get_object_or_404(Company, id=pk)
+        except Exception:
+            return Response({"detail": "Company not found."}, status=404)
+
+        try:
+            company.delete()
+        except IntegrityError:
+            return Response({"detail": "Cannot delete: company is referenced elsewhere."}, status=400)
+        except Exception:
+            logger.exception("Failed to delete company %s", pk)
+            return Response({"detail": "Unexpected error occurred."}, status=500)
+
         return Response(status=204)
