@@ -76,17 +76,17 @@ urlpatterns = [
     # Read APIs
     path('api/categories/', ComplaintCategoryList.as_view()),
     path('api/categories/create/', ComplaintCategoryCreate.as_view()),
-    path('api/categories/<int:pk>/update/', ComplaintCategoryUpdate.as_view()),
+    path('api/categories/<int:pk>/edit/', ComplaintCategoryUpdate.as_view()),
     path('api/categories/<int:pk>/delete/', ComplaintCategoryDelete.as_view()),
 
     path('api/subcategories/', ComplaintSubCategoryList.as_view()),
     path('api/subcategories/create/', ComplaintSubCategoryCreate.as_view()),
-    path('api/subcategories/<int:pk>/update/', ComplaintSubCategoryUpdate.as_view()),
+    path('api/subcategories/<int:pk>/edit/', ComplaintSubCategoryUpdate.as_view()),
     path('api/subcategories/<int:pk>/delete/', ComplaintSubCategoryDelete.as_view()),
 
     path('api/types/', ComplaintTypeList.as_view()),
     path('api/types/create/', ComplaintTypeCreate.as_view()),
-    path('api/types/<int:pk>/update/', ComplaintTypeUpdate.as_view()),
+    path('api/types/<int:pk>/edit/', ComplaintTypeUpdate.as_view()),
     path('api/types/<int:pk>/delete/', ComplaintTypeDelete.as_view()),
 
     path('api/complaints/', ComplaintList.as_view()),
