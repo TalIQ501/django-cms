@@ -47,8 +47,8 @@ class ComplaintCategoryCreate(APIView):
 
         try:
             category = serializer.save(added_by=request.user)
-        except IntegrityError:
-            return Response({"detail": "A category with this data already exists."}, status=400)
+        except IntegrityError as i:
+            return Response({"detail": f"A category with this data already exists: {i}"}, status=400)
         except Exception as e:
             logger.exception("Failed to create complaint category")
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
