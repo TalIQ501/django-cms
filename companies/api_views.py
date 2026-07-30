@@ -20,9 +20,9 @@ class CompanyList(APIView):
         try:
             companies = Company.objects.all()
             return Response(CompanySerializer(companies, many=True).data)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to list companies")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
 
 class CompanyCreate(APIView):
@@ -38,9 +38,9 @@ class CompanyCreate(APIView):
             company = serializer.save(added_by=request.user)
         except IntegrityError:
             return Response({"detail": "A company with this data already exists."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to create company")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(CompanySerializer(company).data, status=201)
 
@@ -63,9 +63,9 @@ class CompanyUpdate(APIView):
             serializer.save()
         except IntegrityError:
             return Response({"detail": "A company with this data already exists."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to update company %s", pk)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(serializer.data)
 
@@ -84,8 +84,8 @@ class CompanyDelete(APIView):
             company.delete()
         except IntegrityError:
             return Response({"detail": "Cannot delete: company is referenced elsewhere."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to delete company %s", pk)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(status=204)

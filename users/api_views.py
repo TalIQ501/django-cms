@@ -65,9 +65,9 @@ class UserList(APIView):
         try:
             users = User.objects.all()
             return Response(UserListSerializer(users, many=True).data)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to list users")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
 
 class UserCreate(APIView):
@@ -97,9 +97,9 @@ class UserCreate(APIView):
             return Response({"detail": "Could not link category to user."}, status=400)
         except ValueError:
             return Response({"detail": "Invalid active category selected."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to create user")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(UserListSerializer(user).data, status=201)
 
@@ -122,9 +122,9 @@ class UserUpdate(APIView):
             serializer.save()
         except IntegrityError:
             return Response({"detail": "A user with this data already exists."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to update user %s", user_id)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(serializer.data)
 
@@ -143,9 +143,9 @@ class UserDelete(APIView):
             user.delete()
         except IntegrityError:
             return Response({"detail": "Cannot delete: user is referenced elsewhere."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to delete user %s", user_id)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(status=204)
 
@@ -170,6 +170,6 @@ class SimpleLoginView(APIView):
                 return Response({"detail": "Account is inactive."}, status=403)
 
             return Response(UserListSerializer(user).data)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed during simple login for username %s", username)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)

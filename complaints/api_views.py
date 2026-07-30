@@ -31,9 +31,9 @@ class ComplaintCategoryList(APIView):
         try:
             categories = ComplaintCategory.objects.all()
             return Response(ComplaintCategorySerializer(categories, many=True).data)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to list complaint categories")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
 
 class ComplaintCategoryCreate(APIView):
@@ -49,9 +49,9 @@ class ComplaintCategoryCreate(APIView):
             category = serializer.save(added_by=request.user)
         except IntegrityError:
             return Response({"detail": "A category with this data already exists."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to create complaint category")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(ComplaintCategorySerializer(category).data, status=201)
 
@@ -74,9 +74,9 @@ class ComplaintCategoryUpdate(APIView):
             serializer.save()
         except IntegrityError:
             return Response({"detail": "A category with this data already exists."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to update complaint category %s", pk)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(serializer.data)
 
@@ -95,9 +95,9 @@ class ComplaintCategoryDelete(APIView):
             category.delete()
         except IntegrityError:
             return Response({"detail": "Cannot delete: category is referenced elsewhere."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to delete complaint category %s", pk)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(status=204)
 
@@ -117,9 +117,9 @@ class ComplaintSubCategoryList(APIView):
                 subcategories = subcategories.filter(complaint_category__in=categories)
 
             return Response(ComplaintSubCategorySerializer(subcategories, many=True).data)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to list complaint subcategories")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
 
 class ComplaintSubCategoryCreate(APIView):
@@ -135,9 +135,9 @@ class ComplaintSubCategoryCreate(APIView):
             subcategory = serializer.save(added_by=request.user)
         except IntegrityError:
             return Response({"detail": "A subcategory with this data already exists."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to create complaint subcategory")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(ComplaintSubCategorySerializer(subcategory).data, status=201)
 
@@ -160,9 +160,9 @@ class ComplaintSubCategoryUpdate(APIView):
             serializer.save()
         except IntegrityError:
             return Response({"detail": "A subcategory with this data already exists."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to update complaint subcategory %s", pk)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred. {e}"}, status=500)
 
         return Response(serializer.data)
 
@@ -181,9 +181,9 @@ class ComplaintSubCategoryDelete(APIView):
             subcategory.delete()
         except IntegrityError:
             return Response({"detail": "Cannot delete: subcategory is referenced elsewhere."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to delete complaint subcategory %s", pk)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(status=204)
 
@@ -203,9 +203,9 @@ class ComplaintTypeList(APIView):
                 types = types.filter(complaint_subcategory__in=subcategories)
 
             return Response(ComplaintTypeSerializer(types, many=True).data)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to list complaint types")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
 
 class ComplaintTypeCreate(APIView):
