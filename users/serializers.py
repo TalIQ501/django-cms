@@ -22,6 +22,8 @@ class ApiTokenObtainPairSerializer(TokenObtainPairSerializer):
 class UserListSerializer(serializers.ModelSerializer):
     role = serializers.CharField(source='groups.first.name', read_only=True)
     active_category = serializers.SerializerMethodField()
+    company_displayname = serializers.StringRelatedField('company', read_only=True)
+    office_allocation_displayname = serializers.StringRelatedField('office_allocation', read_only=True)
 
     class Meta:
         model = User
@@ -52,8 +54,13 @@ class UserCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = [
-            'username', 'email', 'password', 'role',
-            'active_category', 'phone_number', 'ext_no',
+            'username', 
+            'email', 
+            'password', 
+            'role',
+            'active_category', 
+            'phone_number', 
+            'ext_no',
         ]
         extra_kwargs = {'password': {'write_only': True}}
 
