@@ -16,7 +16,6 @@ class ComplaintCategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = ComplaintCategory
         exclude = [
-            'active_user', 
             'added_by'
         ]
 
