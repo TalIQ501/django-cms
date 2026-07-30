@@ -46,9 +46,9 @@ class OfficeList(APIView):
                 offices = offices.filter(office_status=office_status)
 
             return Response(OfficeListSerializer(offices, many=True).data)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to list offices")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
 
 class OfficeCreate(APIView):
@@ -64,9 +64,9 @@ class OfficeCreate(APIView):
             office = serializer.save(added_by=request.user)
         except IntegrityError:
             return Response({"detail": "An office with this data already exists."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to create office")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(OfficeListSerializer(office).data, status=201)
 
@@ -98,9 +98,9 @@ class OfficeUpdate(APIView):
             serializer.save()
         except IntegrityError:
             return Response({"detail": "An office with this data already exists."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to update office %s", pk)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(serializer.data)
 
@@ -119,9 +119,9 @@ class OfficeDelete(APIView):
             office.delete()
         except IntegrityError:
             return Response({"detail": "Cannot delete: office is referenced elsewhere."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to delete office %s", pk)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(status=204)
 
@@ -149,9 +149,9 @@ class OfficeAllocationList(APIView):
                 allocs = allocs.filter(end_date__isnull=is_active)
 
             return Response(OfficeAllocationListSerializer(allocs, many=True).data)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to list office allocations")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
 
 class OfficeAllocationCreate(APIView):
@@ -167,7 +167,7 @@ class OfficeAllocationCreate(APIView):
             allocation = serializer.save(added_by=request.user)
         except IntegrityError:
             return Response({"detail": "An allocation with this data already exists."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to create office allocation")
             return Response({"detail": "Unexpected error occurred."}, status=500)
 
@@ -194,7 +194,7 @@ class OfficeAllocationUpdate(APIView):
             return Response({"detail": "An allocation with this data already exists."}, status=400)
         except Exception:
             logger.exception("Failed to update office allocation %s", pk)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(serializer.data)
 
