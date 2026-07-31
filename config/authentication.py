@@ -5,7 +5,7 @@ from rest_framework.authentication import BaseAuthentication
 
 class TestingBypassAuthentication(BaseAuthentication):
     def authenticate(self, request):
-        if not getattr(settings, 'DISABLE_AUTH_FOR_TESTING', False):
+        if not getattr(settings, 'DISABLE_AUTH', False):
             return None
 
         test_username = request.headers.get('X-Test-As-User')
