@@ -13,9 +13,12 @@ class TestingBypassAuthentication(BaseAuthentication):
 
         if test_username:
             user = User.objects.filter(username=test_username).first()
+            if user is None:
+                from rest_framework.exceptions import AuthenticationFailed
+                raise AuthenticationFailed(f"No test user found with username '{test_username}'")
         else:
             user = User.objects.filter(is_superuser=True).first()
+            if user is None:
+                return None
 
-        if user is None:
-            return None
         return (user, None)
