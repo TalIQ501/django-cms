@@ -150,7 +150,7 @@ class UserDelete(APIView):
         return Response(status=204)
 
 
-class SimpleLoginView(APIView):
+class SimpleLogin(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
