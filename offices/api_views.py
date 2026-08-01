@@ -125,7 +125,8 @@ class OfficeDelete(APIView):
 
 
 class FloorList(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasModelPermission]
+    required_permission = 'offices.view_office'
 
     def get(self, request):
         return Response([
