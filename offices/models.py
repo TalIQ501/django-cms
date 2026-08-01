@@ -7,8 +7,20 @@ from datetime import date
 
 # Create your models here.
 class Office(models.Model):
+    FLOOR_CHOICES = [
+        ('ground', 'Ground Floor'),
+        ('first', 'First Floor'),
+        ('second', 'Second Floor'),
+        ('third', 'Third Floor'),
+        ('fourth', 'Fourth Floor'),
+        ('fifth', 'Fifth Floor'),
+        ('sixth', 'Sixth Floor'),
+        ('seventh', 'Seventh Floor'),
+        ('mezzanine', 'Mezzanine Floor'),
+    ]
+
     office_no = models.TextField()
-    floor_no = models.TextField()
+    floor_no = models.TextField(choices=FLOOR_CHOICES)
     office_status = models.TextField()
     office_name = models.TextField(null=True, blank=True)
     added_by = models.ForeignKey(
