@@ -71,8 +71,6 @@ class OfficeCreate(APIView):
         return Response(OfficeListSerializer(office).data, status=201)
 
 
-from django.db.models import OuterRef, Subquery
-
 class OfficeUpdate(APIView):
     permission_classes = [IsAuthenticated, HasModelPermission]
     required_permission = 'offices.change_office'
@@ -125,6 +123,15 @@ class OfficeDelete(APIView):
 
         return Response(status=204)
 
+
+class FloorList(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response([
+            {"value": value, "label": label}
+            for value, label in Office.FLOOR_CHOICES
+        ])
 
 # ---------- OfficeAllocation ----------
 
