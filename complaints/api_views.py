@@ -284,7 +284,7 @@ class ComplaintList(APIView):
         try:
             user = request.user
 
-            if user.groups.filter(name='Super-Coordinator'):
+            if user.is_superuser or user.groups.filter(name='Super-Coordinator').exists():
                 queryset = Complaint.objects.all()
             elif user.groups.filter(name='Coordinator').exists():
                 queryset = Complaint.objects.filter(
