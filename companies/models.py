@@ -12,7 +12,7 @@ class Company(models.Model):
 
     status = models.CharField(
         choices=STATUS_CHOICES,
-        default='ACTIVE'
+        default='active'
     )
     abbr = models.CharField(
         max_length=5
