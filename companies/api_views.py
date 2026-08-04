@@ -18,7 +18,7 @@ class CompanyList(APIView):
 
     def get(self, request):
         try:
-            companies = Company.objects.all()
+            companies = Company.objects.select_related('added_by')
             return Response(CompanySerializer(companies, many=True).data)
         except Exception as e:
             logger.exception("Failed to list companies")
