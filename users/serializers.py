@@ -22,7 +22,7 @@ class ApiTokenObtainPairSerializer(TokenObtainPairSerializer):
 class UserListSerializer(serializers.ModelSerializer):
     role = serializers.CharField(source='groups.first.name', read_only=True)
     active_category = serializers.SerializerMethodField()
-    company_displayname = serializers.StringRelatedField(source='company', read_only=True)
+    company_displayname = serializers.StringRelatedField(source='initiator_company', read_only=True)
     office_allocation_displayname = serializers.StringRelatedField(source='office_allocation', read_only=True)
 
     class Meta:

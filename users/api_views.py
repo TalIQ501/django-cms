@@ -63,7 +63,11 @@ class UserList(APIView):
 
     def get(self, request):
         try:
-            users = User.objects.all()
+            users = User.objects.select_related(
+                'initiator_company', 'office_allocation'
+            ).prefetch_related(
+                'groups', 'complaint_category_active_user'
+            ).all()
             return Response(UserListSerializer(users, many=True).data)
         except Exception as e:
             logger.exception("Failed to list users")

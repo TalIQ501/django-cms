@@ -29,7 +29,7 @@ class ComplaintCategoryList(APIView):
 
     def get(self, request):
         try:
-            categories = ComplaintCategory.objects.all()
+            categories = ComplaintCategory.objects.select_related('active_user')
             return Response(ComplaintCategorySerializer(categories, many=True).data)
         except Exception as e:
             logger.exception("Failed to list complaint categories")
@@ -112,7 +112,7 @@ class ComplaintSubCategoryList(APIView):
         try:
             categories = request.query_params.getlist('category')
 
-            subcategories = ComplaintSubCategory.objects.all()
+            subcategories = ComplaintSubCategory.objects.select_related('complaint_category')
             if categories:
                 subcategories = subcategories.filter(complaint_category__in=categories)
 
@@ -198,7 +198,7 @@ class ComplaintTypeList(APIView):
         try:
             subcategories = request.query_params.getlist('subcategories')
 
-            types = ComplaintType.objects.all()
+            types = ComplaintType.objects.select_related('complaint_subcategory')
             if subcategories:
                 types = types.filter(complaint_subcategory__in=subcategories)
 
@@ -284,18 +284,20 @@ class ComplaintList(APIView):
         try:
             user = request.user
 
+            complaints = Complaint.objects.select_related('submitted_by', 'complaint_type', 'office_allocation')
+
             if user.is_superuser or user.groups.filter(name='Super-Coordinator').exists():
-                queryset = Complaint.objects.all()
+                pass
             elif user.groups.filter(name='Coordinator').exists():
-                queryset = Complaint.objects.filter(
+                complaints = complaints.filter(
                     complaint_type__complaint_subcategory__complaint_category__active_user=user
                 )
             elif user.groups.filter(name='Initiator').exists():
-                queryset = Complaint.objects.filter(submitted_by=user)
+                complaints = complaints.filter(submitted_by=user)
             else:
-                queryset = Complaint.objects.none()
+                complaints = Complaint.objects.none()
 
-            return Response(ComplaintListSerializer(queryset, many=True).data)
+            return Response(ComplaintListSerializer(complaints, many=True).data)
         except Exception:
             logger.exception("Failed to list complaints")
             return Response({"detail": "Unexpected error occurred."}, status=500)
@@ -385,7 +387,9 @@ class ComplaintHistoryList(APIView):
 
     def get(self, request, complaint_id):
         try:
-            history_qs = ComplaintActionLog.objects.filter(complaint_id=complaint_id).order_by("-trs_time")
+            history_qs = ComplaintActionLog.objects.select_related(
+                'marked_by', 'marked_to'
+            ).filter(complaint_id=complaint_id).order_by("-trs_time")
             return Response(ComplaintActionLogSerializer(history_qs, many=True).data)
         except Exception:
             logger.exception("Failed to fetch complaint history %s", complaint_id)
@@ -397,7 +401,7 @@ class CommentList(APIView):
 
     def get(self, request, complaint_id):
         try:
-            comments_qs = Comment.objects.filter(complaint_id=complaint_id).order_by("-trs_time")
+            comments_qs = Comment.objects.select_related('made_by').filter(complaint_id=complaint_id).order_by("-trs_time")
             return Response(CommentSerializer(comments_qs, many=True).data)
         except Exception:
             logger.exception("Failed to fetch comments for complaint %s", complaint_id)
