@@ -32,6 +32,7 @@ class Office(models.Model):
     def __str__(self) -> str:
         return self.office_name or ''
 
+
 class OfficeAllocation(models.Model):
     company = models.ForeignKey(
         Company,

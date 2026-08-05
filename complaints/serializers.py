@@ -95,6 +95,7 @@ class CommentSerializer(serializers.ModelSerializer):
             'trs_time'
         ]
 
+
 class CommentCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Comment

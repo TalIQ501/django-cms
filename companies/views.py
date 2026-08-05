@@ -28,7 +28,8 @@ class CompaniesView(LoginRequiredMixin, PermissionRequiredMixin, SingleTableView
             context['btn_modal_title'] = 'Create Company'
 
         return context
-    
+   
+
 class CompanyUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     model = Company
     form_class = CompanyForm
@@ -42,7 +43,8 @@ class CompanyUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView)
 
     def form_invalid(self, form):
         return render(self.request, self.template_name, { "form": form }, status=400)
-    
+
+  
 class CompanyDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     model = Company
     template_name = "shared/partials/confirm_delete_template.html"
@@ -53,6 +55,7 @@ class CompanyDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView)
     def delete(self, request, *args, **kwargs):
         self.get_object().delete()
         return JsonResponse({ "success": True })
+
 
 @login_required
 @permission_required('companies.add_company', raise_exception=True)

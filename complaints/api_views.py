@@ -12,10 +12,15 @@ from .models import (
     Complaint, ComplaintActionLog, Comment,
 )
 from .serializers import (
-    ComplaintCategorySerializer, ComplaintSubCategorySerializer, ComplaintTypeSerializer,
-    ComplaintListSerializer, ComplaintCreateSerializer,
-    ComplaintActionLogSerializer, ActionCreateSerializer,
-    CommentSerializer, CommentCreateSerializer,
+    ComplaintCategorySerializer,
+    ComplaintSubCategorySerializer,
+    ComplaintTypeSerializer,
+    ComplaintListSerializer,
+    ComplaintCreateSerializer,
+    ComplaintActionLogSerializer,
+    ActionCreateSerializer,
+    CommentSerializer,
+    CommentCreateSerializer,
 )
 
 logger = logging.getLogger(__name__)

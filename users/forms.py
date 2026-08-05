@@ -49,7 +49,8 @@ class UserCreateForm(UserCreationForm):
         if commit:
             user.groups.set([self.cleaned_data['role']])
         return user
-    
+
+
 class UserUpdateForm(forms.ModelForm):
     role = forms.ModelChoiceField(
         queryset=Group.objects.exclude(name='System'),
@@ -102,6 +103,7 @@ class UserUpdateForm(forms.ModelForm):
         if commit:
             user.groups.set([self.cleaned_data['role']])
         return user
+
 
 class LoginForm(AuthenticationForm):
     def __init__(self, request = ..., *args, **kwargs):

@@ -5,6 +5,7 @@ from django.conf import settings
 from companies.models import Company
 from offices.models import OfficeAllocation
 
+
 class Department(models.Model):
     name = models.CharField()
     status = models.CharField()
@@ -17,6 +18,7 @@ class Department(models.Model):
 
     def __str__(self):
         return self.name
+
 
 class User(AbstractUser):
     status = models.CharField(
