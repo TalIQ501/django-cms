@@ -3,6 +3,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from .models import User
 
+
 class ApiTokenObtainPairSerializer(TokenObtainPairSerializer):
     @classmethod
     def get_token(cls, user):
@@ -18,7 +19,8 @@ class ApiTokenObtainPairSerializer(TokenObtainPairSerializer):
         data['username'] = self.user.username
         data['role'] = group.name if group else None
         return data
-    
+
+
 class UserListSerializer(serializers.ModelSerializer):
     role = serializers.CharField(source='groups.first.name', read_only=True)
     active_category = serializers.SerializerMethodField()

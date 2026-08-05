@@ -4,6 +4,7 @@ from django.conf import settings
 from config.validators import numeric_validator
 from offices.models import OfficeAllocation
 
+# Create your models here.
 class ComplaintCategory(models.Model):
     name = models.CharField()
     active_user = models.ForeignKey(
@@ -21,7 +22,7 @@ class ComplaintCategory(models.Model):
     def __str__(self) -> str:
         return self.name
 
-# Create your models here.
+
 class ComplaintSubCategory(models.Model):
     name = models.CharField()
     complaint_category = models.ForeignKey(
@@ -36,6 +37,7 @@ class ComplaintSubCategory(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
 
 class ComplaintType(models.Model):
     name = models.TextField()
@@ -90,7 +92,8 @@ class Complaint(models.Model):
         on_delete=models.PROTECT
     )
     trs_time = models.DateTimeField(auto_now_add=True)
-    
+
+
 class ComplaintActionLog(models.Model):
     ACTION_CHOICES = [
         ('initiated', 'INITIATED'),
@@ -126,6 +129,7 @@ class ComplaintActionLog(models.Model):
     )
     action = models.CharField(choices=ACTION_CHOICES)
     trs_time = models.DateTimeField(auto_now_add=True)
+
 
 class Comment(models.Model):
     comment = models.CharField()

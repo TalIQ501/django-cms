@@ -23,6 +23,7 @@ class CustomLoginView(LoginView):
     template_name = "users/login.html"
     authentication_form = LoginForm
 
+
 class UserView(LoginRequiredMixin, PermissionRequiredMixin, SingleTableView):
     model = User
     table_class = UserTable
@@ -40,6 +41,7 @@ class UserView(LoginRequiredMixin, PermissionRequiredMixin, SingleTableView):
             context['btn_modal_title'] = 'Create User'
 
         return context
+
 
 class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     model = User
@@ -78,6 +80,7 @@ class UserUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
             "errors": form.errors
         })
 
+
 class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     model = User
     template_name = 'shared/partials/confirm_delete_template.html'
@@ -88,6 +91,7 @@ class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     def delete(self, request, *args, **kwargs):
         self.get_object().delete()
         return JsonResponse({ "success": True })
+
 
 @login_required
 def dashboard_view(request):
