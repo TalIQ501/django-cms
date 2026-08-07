@@ -372,7 +372,7 @@ class ComplaintDetail(APIView):
         try:
             complaint = get_object_or_404(Complaint, id=complaint_id)
         except Exception:
-            return Response({"detail": "Complaint not found."}, status=404)
+            return Response({"detail": "Complaint not found."}, status=409)
 
         try:
             last_log = ComplaintActionLog.objects.filter(complaint=complaint).order_by("-trs_time").first()
@@ -424,7 +424,7 @@ class ComplaintActionCreate(APIView):
         try:
             complaint = get_object_or_404(Complaint, id=complaint_id)
         except Exception:
-            return Response({"detail": "Complaint not found."}, status=404)
+            return Response({"detail": "Complaint not found."}, status=409)
 
         last_log = ComplaintActionLog.objects.filter(complaint=complaint).order_by("-trs_time").first()
 

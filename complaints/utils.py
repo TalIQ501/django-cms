@@ -9,7 +9,7 @@ def complaint_table_actions(details_url, logs_url):
         "logs_url": logs_url,
     }))
 
-def compute_is_actor(self, user, complaint, last_log):
+def compute_is_actor(user, complaint, last_log):
         is_coordinator = user.groups.filter(name="Coordinator").exists()
         is_admin = user.groups.filter(name="Admin").exists()
         is_initiator = user.groups.filter(name="Initiator").exists()
