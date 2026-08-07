@@ -396,11 +396,15 @@ class ComplaintHistoryList(APIView):
 
     def get(self, request, complaint_id):
         try:
+            if not Complaint.objects.filter(id=complaint_id).exists():
+                return Response({"detail": "Complaint not found"}, status=404)
+
             history_qs = ComplaintActionLog.objects.select_related(
                 'marked_by', 'marked_to'
             ).filter(complaint_id=complaint_id).order_by("-trs_time")
+
             return Response(ComplaintActionLogSerializer(history_qs, many=True).data)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to fetch complaint history %s", complaint_id)
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
