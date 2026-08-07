@@ -226,9 +226,9 @@ class ComplaintTypeCreate(APIView):
             complaint_type = serializer.save(added_by=request.user)
         except IntegrityError:
             return Response({"detail": "A complaint type with this data already exists."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to create complaint type")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(ComplaintTypeSerializer(complaint_type).data, status=201)
 
@@ -253,7 +253,7 @@ class ComplaintTypeUpdate(APIView):
             return Response({"detail": "A complaint type with this data already exists."}, status=400)
         except Exception:
             logger.exception("Failed to update complaint type %s", pk)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(serializer.data)
 
@@ -272,9 +272,9 @@ class ComplaintTypeDelete(APIView):
             complaint_type.delete()
         except IntegrityError:
             return Response({"detail": "Cannot delete: complaint type is referenced elsewhere."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to delete complaint type %s", pk)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(status=204)
 
@@ -303,9 +303,9 @@ class ComplaintList(APIView):
                 complaints = Complaint.objects.none()
 
             return Response(ComplaintListSerializer(complaints, many=True).data)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to list complaints")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
 
 class ComplaintCreate(APIView):
@@ -338,9 +338,9 @@ class ComplaintCreate(APIView):
                 )
         except IntegrityError:
             return Response({"detail": "Could not create complaint due to a data conflict."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to create complaint")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(ComplaintListSerializer(complaint).data, status=201)
 
@@ -359,9 +359,9 @@ class InboxList(APIView):
                 marked_to=request.user
             )
             return Response(ComplaintActionLogSerializer(queryset, many=True).data)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to list inbox")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
 
 class ComplaintDetail(APIView):
@@ -381,9 +381,9 @@ class ComplaintDetail(APIView):
             data = ComplaintListSerializer(complaint).data
             data['is_actor'] = is_actor
             return Response(data)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to fetch complaint detail %s", complaint_id)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
 
 class ComplaintHistoryList(APIView):
@@ -398,7 +398,7 @@ class ComplaintHistoryList(APIView):
             return Response(ComplaintActionLogSerializer(history_qs, many=True).data)
         except Exception:
             logger.exception("Failed to fetch complaint history %s", complaint_id)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
 
 class CommentList(APIView):
@@ -408,9 +408,9 @@ class CommentList(APIView):
         try:
             comments_qs = Comment.objects.select_related('made_by').filter(complaint_id=complaint_id).order_by("-trs_time")
             return Response(CommentSerializer(comments_qs, many=True).data)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to fetch comments for complaint %s", complaint_id)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
 
 class ComplaintActionCreate(APIView):
@@ -448,9 +448,9 @@ class ComplaintActionCreate(APIView):
             )
         except IntegrityError:
             return Response({"detail": "Could not record action due to a data conflict."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to create action log for complaint %s", complaint_id)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(ComplaintActionLogSerializer(action_log).data, status=201)
 
@@ -471,8 +471,8 @@ class CommentCreate(APIView):
             comment = serializer.save(made_by=request.user, complaint=last_log.complaint)
         except IntegrityError:
             return Response({"detail": "Could not create comment due to a data conflict."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to create comment for complaint %s", complaint_id)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(CommentSerializer(comment).data, status=201)
