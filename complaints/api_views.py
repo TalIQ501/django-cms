@@ -427,6 +427,10 @@ class ComplaintActionCreate(APIView):
             return Response({"detail": "Complaint not found."}, status=404)
 
         last_log = ComplaintActionLog.objects.filter(complaint=complaint).order_by("-trs_time").first()
+
+        if last_log is None:
+            return Response({"detail": "No logs for complaint found"}, status=404)
+
         is_actor = compute_is_actor(request.user, complaint, last_log)
 
         if not is_actor:
