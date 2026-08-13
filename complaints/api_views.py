@@ -1,8 +1,11 @@
 from django.shortcuts import get_object_or_404
 from django.db import transaction, IntegrityError
+from django.db.models import Count, Avg, F, ExpressionWrapper, DurationField
+from django.utils.dateparse import parse_date
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from datetime import datetime, time
 import logging
 
 from users.permissions import HasModelPermission
@@ -437,7 +440,7 @@ class ComplaintActionCreate(APIView):
 
         is_actor = compute_is_actor(request.user, complaint, last_log)
 
-        if not is_actor:
+        if is_actor != True:
             return Response({"detail": "Not permitted to act on this complaint"}, status=403)
 
         serializer = ActionCreateSerializer(data=request.data)
