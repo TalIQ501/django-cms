@@ -523,61 +523,40 @@ class ComplaintReport(APIView):
                     date_registered__lte=datetime.combine(end_date, time.max)
                 )
 
-            category_id = request.query_params.get('category')
-            if category_id:
-                queryset = queryset.filter(
-                    complaint_type__complaint_subcategory__complaint_category_id=category_id
-                )
-
-            total_complaints = queryset.count()
+            complaint_ids = list(queryset.values_list('id', flat=True))  # evaluate once, plain list of ints
+            total_complaints = len(complaint_ids)
 
             by_status = list(
                 queryset.values('status').annotate(count=Count('id')).order_by('-count')
             )
-
             by_priority = list(
                 queryset.values('priority').annotate(count=Count('id')).order_by('priority')
             )
-
             by_category = list(
                 queryset.values(
                     'complaint_type__complaint_subcategory__complaint_category__name'
                 ).annotate(count=Count('id')).order_by('-count')
             )
 
-            resolved_complaint_ids = (
-                ComplaintActionLog.objects.filter(complaint__in=queryset, action='resolved')
-                .values_list('complaint_id', flat=True)
-                .distinct()
-            )
+            resolved_logs = ComplaintActionLog.objects.filter(
+                complaint_id__in=complaint_ids, action='resolved'
+            ).select_related('complaint')
+
+            resolved_complaint_ids = set(resolved_logs.values_list('complaint_id', flat=True))
             resolved_count = len(resolved_complaint_ids)
 
-            avg_resolution = (
-                ComplaintActionLog.objects.filter(
-                    complaint__in=queryset, action='resolved'
-                )
-                .annotate(
-                    duration=ExpressionWrapper(
-                        F('trs_time') - F('complaint__date_registered'),
-                        output_field=DurationField(),
-                    )
-                )
-                .aggregate(avg_duration=Avg('duration'))
-            )
-            avg_resolution_hours = (
-                avg_resolution['avg_duration'].total_seconds() / 3600
-                if avg_resolution['avg_duration'] else None
-            )
+            durations = [
+                (log.trs_time - log.complaint.date_registered).total_seconds() / 3600
+                for log in resolved_logs
+            ]
+            avg_resolution_hours = round(sum(durations) / len(durations), 2) if durations else None
 
             return Response({
-                "period": {
-                    "start_date": start_date_str,
-                    "end_date": end_date_str,
-                },
+                "period": {"start_date": start_date_str, "end_date": end_date_str},
                 "total_complaints": total_complaints,
                 "resolved_complaints": resolved_count,
                 "unresolved_complaints": total_complaints - resolved_count,
-                "average_resolution_hours": round(avg_resolution_hours, 2) if avg_resolution_hours else None,
+                "average_resolution_hours": avg_resolution_hours,
                 "by_status": by_status,
                 "by_priority": by_priority,
                 "by_category": by_category,
