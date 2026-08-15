@@ -493,6 +493,55 @@ class CommentCreate(APIView):
         return Response(CommentSerializer(comment).data, status=201)
 
 
+class FullReport(APIView):
+    permission_classes = [IsAuthenticated, HasModelPermission]
+    required_permission = 'complaints.view_complaint'
+
+    def get(self, request):
+        try:
+            start_date_str = request.query_params.get('start_date')
+            end_date_str = request.query_params.get('end_date')
+
+            user = request.user
+            
+            queryset = Complaint.objects.select_related('submitted_by', 'complaint_type', 'office_allocation')
+            
+            if start_date_str:
+                start_date = parse_date(start_date_str)
+                if start_date is None:
+                    return Response({"detail": "Invalid start_date. Use YYYY-MM-DD."}, status=400)
+                queryset = queryset.filter(
+                    date_registered__gte=datetime.combine(start_date, time.min)
+                )
+            
+            if end_date_str:
+                end_date = parse_date(end_date_str)
+                if end_date is None:
+                    return Response({"detail": "Invalid end_date. Use YYYY-MM-DD."}, status=400)
+                queryset = queryset.filter(
+                    date_registered__lte=datetime.combine(end_date, time.max)
+                )
+
+        
+            if user.is_superuser or user.groups.filter(name='Super-Coordinator').exists():
+                pass
+            elif user.groups.filter(name='Coordinator').exists():
+                complaints = complaints.filter(
+                    complaint_type__complaint_subcategory__complaint_category__active_user=user
+                )
+            elif user.groups.filter(name='Initiator').exists():
+                complaints = complaints.filter(submitted_by=user)
+            else:
+                complaints = Complaint.objects.none()
+        
+            return Response(ComplaintListSerializer(complaints, many=True).data)
+
+
+        except Exception as e:
+            logger.exception("Failed to generate complaint report")
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
+
+
 class GenericReport(APIView):
     permission_classes = [IsAuthenticated, HasModelPermission]
     required_permission = 'complaints.view_complaint'
