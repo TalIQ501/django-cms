@@ -560,9 +560,9 @@ class GenericReport(APIView):
                 "by_category": by_category,
             })
 
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to generate complaint report")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
 
 class DetailedReport(APIView):
@@ -683,6 +683,6 @@ class DetailedReport(APIView):
                 "complaints": complaints_detail,
             })
 
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to generate complaint report")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
