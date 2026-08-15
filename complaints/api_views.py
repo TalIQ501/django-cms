@@ -493,10 +493,7 @@ class CommentCreate(APIView):
         return Response(CommentSerializer(comment).data, status=201)
 
 
-
-
-
-class ComplaintReport(APIView):
+class GenericReport(APIView):
     permission_classes = [IsAuthenticated, HasModelPermission]
     required_permission = 'complaints.view_complaint'
 
@@ -523,19 +520,20 @@ class ComplaintReport(APIView):
                     date_registered__lte=datetime.combine(end_date, time.max)
                 )
 
-            complaint_ids = list(queryset.values_list('id', flat=True))  # evaluate once, plain list of ints
+            complaint_ids = list(queryset.values_list('id', flat=True))
             total_complaints = len(complaint_ids)
 
             by_status = list(
-                queryset.values('status').annotate(count=Count('id')).order_by('-count')
+                queryset.values(status_label='status').annotate(count=Count('id')).order_by('-count')
             )
             by_priority = list(
-                queryset.values('priority').annotate(count=Count('id')).order_by('priority')
+                queryset.values(priority_value='priority').annotate(count=Count('id')).order_by('priority')
             )
             by_category = list(
-                queryset.values(
-                    'complaint_type__complaint_subcategory__complaint_category__name'
-                ).annotate(count=Count('id')).order_by('-count')
+                queryset
+                .values(category_name='complaint_type__complaint_subcategory__complaint_category__name')
+                .annotate(count=Count('id'))
+                .order_by('-count')
             )
 
             resolved_logs = ComplaintActionLog.objects.filter(
@@ -560,6 +558,129 @@ class ComplaintReport(APIView):
                 "by_status": by_status,
                 "by_priority": by_priority,
                 "by_category": by_category,
+            })
+
+        except Exception:
+            logger.exception("Failed to generate complaint report")
+            return Response({"detail": "Unexpected error occurred."}, status=500)
+
+
+class DetailedReport(APIView):
+    permission_classes = [IsAuthenticated, HasModelPermission]
+    required_permission = 'complaints.view_complaint'
+
+    def get(self, request):
+        try:
+            start_date_str = request.query_params.get('start_date')
+            end_date_str = request.query_params.get('end_date')
+
+            if not start_date_str or not end_date_str:
+                return Response({"detail": "start_date and end_date are required."}, status=400)
+
+            start_date = parse_date(start_date_str)
+            end_date = parse_date(end_date_str)
+            if start_date is None or end_date is None:
+                return Response({"detail": "Invalid date format. Use YYYY-MM-DD."}, status=400)
+
+            start_dt = datetime.combine(start_date, time.min)
+            end_dt = datetime.combine(end_date, time.max)
+
+            user = request.user
+            if user.is_superuser:
+                base_queryset = Complaint.objects.all()
+            elif user.groups.filter(name='Coordinator').exists():
+                base_queryset = Complaint.objects.filter(
+                    complaint_type__complaint_subcategory__complaint_category__active_user=user
+                )
+            elif user.groups.filter(name='Initiator').exists():
+                base_queryset = Complaint.objects.filter(submitted_by=user)
+            else:
+                base_queryset = Complaint.objects.none()
+
+            complaint_ids_in_range = (
+                ComplaintActionLog.objects.filter(
+                    trs_time__gte=start_dt, trs_time__lte=end_dt
+                )
+                .values_list('complaint_id', flat=True)
+                .distinct()
+            )
+
+            queryset = base_queryset.filter(id__in=complaint_ids_in_range).select_related(
+                'submitted_by', 'complaint_type'
+            )
+
+            total_complaints = queryset.count()
+
+            by_status = list(
+                queryset.values('status').annotate(count=Count('id')).order_by('-count')
+            )
+            by_priority = list(
+                queryset.values('priority').annotate(count=Count('id')).order_by('priority')
+            )
+            by_category = list(
+                queryset
+                .values(category_name='complaint_type__complaint_subcategory__complaint_category__name')
+                .annotate(count=Count('id'))
+                .order_by('-count')
+            )
+
+            complaint_ids = list(queryset.values_list('id', flat=True))
+
+            latest_actions = (
+                ComplaintActionLog.objects.filter(complaint_id__in=complaint_ids)
+                .order_by('complaint_id', '-trs_time')
+                .distinct('complaint_id')
+                .values('complaint_id', 'action')
+            )
+            latest_action_by_complaint = {row['complaint_id']: row['action'] for row in latest_actions}
+
+            status_counts = {'resolved': 0, 'on_hold': 0, 'pending': 0}
+            for action in latest_action_by_complaint.values():
+                if action == 'resolved' or action == 'satisfactory':
+                    status_counts['resolved'] += 1
+                elif action == 'on_hold':
+                    status_counts['on_hold'] += 1
+                else:
+                    status_counts['pending'] += 1
+
+            complaints_detail = []
+            for complaint in queryset.order_by('-date_registered'):
+                history = (
+                    ComplaintActionLog.objects.filter(complaint=complaint)
+                    .select_related('marked_by', 'marked_to')
+                    .order_by('-trs_time')
+                )
+                complaints_detail.append({
+                    "id": complaint.id,
+                    "description": complaint.description,
+                    "status": complaint.status,
+                    "priority": complaint.priority,
+                    "date_registered": complaint.date_registered,
+                    "submitted_by": complaint.submitted_by.username if complaint.submitted_by else None,
+                    "complaint_type": complaint.complaint_type.name if complaint.complaint_type else None,
+                    "history": [
+                        {
+                            "action": log.action,
+                            "remarks": log.remarks,
+                            "mark_level": log.mark_level,
+                            "marked_by": log.marked_by.username if log.marked_by else None,
+                            "marked_to": log.marked_to.username if log.marked_to else None,
+                            "trs_time": log.trs_time,
+                        }
+                        for log in history
+                    ],
+                })
+
+            return Response({
+                "period": {"start_date": start_date_str, "end_date": end_date_str},
+                "total_complaints": total_complaints,
+                "pending": status_counts['pending'],
+                "resolved": status_counts['resolved'],
+                "on_hold": status_counts['on_hold'],
+                "by_status": by_status,
+                "by_priority": by_priority,
+                "by_category": by_category,
+                "complaints": complaints_detail,
             })
 
         except Exception:
