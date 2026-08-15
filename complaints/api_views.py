@@ -493,10 +493,7 @@ class CommentCreate(APIView):
         return Response(CommentSerializer(comment).data, status=201)
 
 
-
-
-
-class ComplaintReport(APIView):
+class GenericReport(APIView):
     permission_classes = [IsAuthenticated, HasModelPermission]
     required_permission = 'complaints.view_complaint'
 
@@ -523,19 +520,94 @@ class ComplaintReport(APIView):
                     date_registered__lte=datetime.combine(end_date, time.max)
                 )
 
-            complaint_ids = list(queryset.values_list('id', flat=True))  # evaluate once, plain list of ints
+            complaint_ids = list(queryset.values_list('id', flat=True))
             total_complaints = len(complaint_ids)
 
             by_status = list(
-                queryset.values('status').annotate(count=Count('id')).order_by('-count')
+                queryset.values(status_label='status').annotate(count=Count('id')).order_by('-count')
             )
             by_priority = list(
-                queryset.values('priority').annotate(count=Count('id')).order_by('priority')
+                queryset.values(priority_value='priority').annotate(count=Count('id')).order_by('priority')
             )
             by_category = list(
-                queryset.values(
-                    'complaint_type__complaint_subcategory__complaint_category__name'
-                ).annotate(count=Count('id')).order_by('-count')
+                queryset
+                .values(category_name='complaint_type__complaint_subcategory__complaint_category__name')
+                .annotate(count=Count('id'))
+                .order_by('-count')
+            )
+
+            resolved_logs = ComplaintActionLog.objects.filter(
+                complaint_id__in=complaint_ids, action='resolved'
+            ).select_related('complaint')
+
+            resolved_complaint_ids = set(resolved_logs.values_list('complaint_id', flat=True))
+            resolved_count = len(resolved_complaint_ids)
+
+            durations = [
+                (log.trs_time - log.complaint.date_registered).total_seconds() / 3600
+                for log in resolved_logs
+            ]
+            avg_resolution_hours = round(sum(durations) / len(durations), 2) if durations else None
+
+            return Response({
+                "period": {"start_date": start_date_str, "end_date": end_date_str},
+                "total_complaints": total_complaints,
+                "resolved_complaints": resolved_count,
+                "unresolved_complaints": total_complaints - resolved_count,
+                "average_resolution_hours": avg_resolution_hours,
+                "by_status": by_status,
+                "by_priority": by_priority,
+                "by_category": by_category,
+            })
+
+        except Exception:
+            logger.exception("Failed to generate complaint report")
+            return Response({"detail": "Unexpected error occurred."}, status=500)
+
+
+class DetailedReport(APIView):
+    permission_classes = [IsAuthenticated, HasModelPermission]
+    required_permission = 'complaints.view_complaint'
+
+    def get(self, request):
+        try:
+            start_date_str = request.query_params.get('start_date')
+            end_date_str = request.query_params.get('end_date')
+
+            queryset = Complaint.objects.all()
+
+            if start_date_str:
+                start_date = parse_date(start_date_str)
+                if start_date is None:
+                    return Response({"detail": "Invalid start_date. Use YYYY-MM-DD."}, status=400)
+                queryset = queryset.filter(
+                    date_registered__gte=datetime.combine(start_date, time.min)
+                )
+
+            if end_date_str:
+                end_date = parse_date(end_date_str)
+                if end_date is None:
+                    return Response({"detail": "Invalid end_date. Use YYYY-MM-DD."}, status=400)
+                queryset = queryset.filter(
+                    date_registered__lte=datetime.combine(end_date, time.max)
+                )
+
+            complaint_ids = list(queryset.values_list('id', flat=True))
+            total_complaints = len(complaint_ids)
+
+
+
+            by_status = list(
+                queryset.values(status_label='status').annotate(count=Count('id')).order_by('-count')
+            )
+            by_priority = list(
+                queryset.values(priority_value='priority').annotate(count=Count('id')).order_by('priority')
+            )
+            by_category = list(
+                queryset
+                .values(category_name='complaint_type__complaint_subcategory__complaint_category__name')
+                .annotate(count=Count('id'))
+                .order_by('-count')
             )
 
             resolved_logs = ComplaintActionLog.objects.filter(
