@@ -524,7 +524,7 @@ class GenericReport(APIView):
             total_complaints = len(complaint_ids)
 
             by_status = list(
-                queryset.values(status_label='status').annotate(count=Count('id')).order_by('-count')
+                queryset.values('status').annotate(count=Count('id')).order_by('-count')
             )
             by_priority = list(
                 queryset.values(priority_value='priority').annotate(count=Count('id')).order_by('priority')
