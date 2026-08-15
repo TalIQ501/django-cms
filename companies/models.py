@@ -21,7 +21,13 @@ class Company(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT
     )
+    image = models.CharField(
+        max_length=500,
+        null=True,
+        blank=True
+    )
     trs_time = models.DateTimeField(auto_now_add=True)
+
 
     def __str__(self) -> str:
         return self.name

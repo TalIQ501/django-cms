@@ -33,6 +33,8 @@ DEBUG = os.environ.get("DEBUG", "False") == "True"
 
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "").split(",")
 
+SUPABASE_URL = os.environ.get('SUPABASE_URL')
+SUPABASE_SECRET_KEY = os.environ.get('SUPABASE_SECRET_KEY')
 
 # Application definition
 
