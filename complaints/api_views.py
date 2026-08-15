@@ -526,15 +526,15 @@ class FullReport(APIView):
             if user.is_superuser or user.groups.filter(name='Super-Coordinator').exists():
                 pass
             elif user.groups.filter(name='Coordinator').exists():
-                complaints = complaints.filter(
+                queryset = queryset.filter(
                     complaint_type__complaint_subcategory__complaint_category__active_user=user
                 )
             elif user.groups.filter(name='Initiator').exists():
-                complaints = complaints.filter(submitted_by=user)
+                queryset = queryset.filter(submitted_by=user)
             else:
-                complaints = Complaint.objects.none()
+                queryset = Complaint.objects.none()
         
-            return Response(ComplaintListSerializer(complaints, many=True).data)
+            return Response(ComplaintListSerializer(queryset, many=True).data)
 
 
         except Exception as e:
