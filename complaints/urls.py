@@ -41,7 +41,8 @@ from .api_views import (
     CommentList,
     CommentCreate,
     InboxList,
-    GenericReport
+    GenericReport,
+    DetailedReport
 )
 
 app_name = 'complaints'
@@ -100,5 +101,5 @@ urlpatterns = [
 
     path('api/inbox/', InboxList.as_view()),
     path('api/report/', GenericReport.as_view()),
-    path('api/<int:pk>/report/', GenericReport.as_view())
+    path('api/report-detail/', DetailedReport.as_view())
 ]
