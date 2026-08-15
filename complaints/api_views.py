@@ -531,7 +531,8 @@ class GenericReport(APIView):
             )
             by_category = list(
                 queryset
-                .values(category_name='complaint_type__complaint_subcategory__complaint_category__name')
+                .annotate(category_name=F('complaint_type__complaint_subcategory__complaint_category__name'))
+                .values('category_name')
                 .annotate(count=Count('id'))
                 .order_by('-count')
             )
@@ -619,7 +620,8 @@ class DetailedReport(APIView):
             )
             by_category = list(
                 queryset
-                .values(category_name='complaint_type__complaint_subcategory__complaint_category__name')
+                .annotate(category_name=F('complaint_type__complaint_subcategory__complaint_category__name'))
+                .values('category_name')
                 .annotate(count=Count('id'))
                 .order_by('-count')
             )
