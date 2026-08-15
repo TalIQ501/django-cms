@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 import logging
 
+from config.storage import upload_base64_image, get_public_image_url
 from users.permissions import HasModelPermission
 from .models import Company
 from .serializers import CompanySerializer
@@ -34,8 +35,21 @@ class CompanyCreate(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
 
+        image_b64 = request.data.get('image_base64')
+        image_url = None
+
+        if image_b64:
+            try:
+                path = upload_base64_image(
+                    image_b64, bucket="company-images", path_prefix=f"companies/{request.user.id}"
+                )
+                image_url = get_public_image_url("company-images", path)
+            except Exception:
+                logger.exception("Failed to upload company image")
+                return Response({"detail": "Image upload failed."}, status=400)
+
         try:
-            company = serializer.save(added_by=request.user)
+            company = serializer.save(added_by=request.user, image=image_url)
         except IntegrityError:
             return Response({"detail": "A company with this data already exists."}, status=400)
         except Exception as e:
@@ -59,13 +73,26 @@ class CompanyUpdate(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
 
+        image_b64 = request.data.get('image_base64')
+        image_url = company.image  # keep existing unless replaced
+
+        if image_b64:
+            try:
+                path = upload_base64_image(
+                    image_b64, bucket="company-images", path_prefix=f"companies/{company.id}"
+                )
+                image_url = get_public_image_url("company-images", path)
+            except Exception as e:
+                logger.exception("Failed to upload company image")
+                return Response({"detail": f"Image upload failed. : {e}"}, status=400)
+
         try:
-            serializer.save()
+            serializer.save(image=image_url)
         except IntegrityError:
             return Response({"detail": "A company with this data already exists."}, status=400)
-        except Exception as e:
+        except Exception:
             logger.exception("Failed to update company %s", pk)
-            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
+            return Response({"detail": "Unexpected error occurred."}, status=500)
 
         return Response(serializer.data)
 
