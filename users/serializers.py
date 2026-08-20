@@ -70,7 +70,6 @@ class UserCreateSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         role_name = validated_data.pop('role', None)
-        active_category_id = validated_data.pop('active_category', None)
         password = validated_data.pop('password')
 
         user = User(**validated_data)

@@ -177,7 +177,7 @@ class OfficeAllocationCreate(APIView):
             return Response({"detail": "An allocation with this data already exists."}, status=400)
         except Exception as e:
             logger.exception("Failed to create office allocation")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(OfficeAllocationListSerializer(allocation).data, status=201)
 
@@ -200,7 +200,7 @@ class OfficeAllocationUpdate(APIView):
             serializer.save()
         except IntegrityError:
             return Response({"detail": "An allocation with this data already exists."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to update office allocation %s", pk)
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
@@ -221,8 +221,8 @@ class OfficeAllocationDelete(APIView):
             allocation.delete()
         except IntegrityError:
             return Response({"detail": "Cannot delete: allocation is referenced elsewhere."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to delete office allocation %s", pk)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(status=204)
