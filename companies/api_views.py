@@ -74,14 +74,14 @@ class CompanyUpdate(APIView):
             return Response(serializer.errors, status=400)
 
         image_b64 = request.data.get('image_base64')
-        image_url = company.image  # keep existing unless replaced
+        image_url = company.image
 
         if image_b64:
             try:
                 path = upload_base64_image(
                     image_b64, bucket="company-images", path_prefix=f"companies/{company.id}"
                 )
-                image_url = get_public_image_url("company-images", path)
+                image_url = get_public_image_url("companies_bucket", path)
             except Exception as e:
                 logger.exception("Failed to upload company image")
                 return Response({"detail": f"Image upload failed. : {e}"}, status=400)
