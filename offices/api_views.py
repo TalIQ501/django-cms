@@ -7,7 +7,6 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 import logging
 
-from config.storage import upload_base64_image, get_public_image_url
 from users.permissions import HasModelPermission
 from .models import Office, OfficeAllocation
 from .serializers import OfficeListSerializer, OfficeAllocationListSerializer
@@ -93,26 +92,13 @@ class OfficeUpdate(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
 
-        image_b64 = request.data.get('image_base64')
-        image_url = office.image  # keep existing unless a new one is provided
-
-        if image_b64:
-            try:
-                path = upload_base64_image(
-                    image_b64, bucket="office-images", path_prefix=f"offices/{office.id}"
-                )
-                image_url = get_public_image_url("office-images", path)
-            except Exception:
-                logger.exception("Failed to upload office image for office %s", pk)
-                return Response({"detail": "Image upload failed."}, status=400)
-
         try:
-            serializer.save(image=image_url)
+            serializer.save()
         except IntegrityError:
             return Response({"detail": "An office with this data already exists."}, status=400)
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to update office %s", pk)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(serializer.data)
 
