@@ -10,9 +10,8 @@ supabase = create_client(settings.SUPABASE_URL, settings.SUPABASE_SECRET_KEY)
 
 def upload_base64_image(base64_str, bucket, path_prefix):
     """
-    Decodes a data-URL-style base64 string (e.g. "data:image/png;base64,....")
-    and uploads it to the given Supabase Storage bucket.
-    Returns the raw storage path — resolve to a usable URL separately.
+    Decodes a data-URL-style base64 string and uploads it to the given bucket.
+    Returns the raw storage path.
     """
     header, encoded = base64_str.split(';base64,')
     ext = header.split('/')[-1]
