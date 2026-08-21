@@ -79,7 +79,7 @@ class CompanyUpdate(APIView):
         if image_b64:
             try:
                 path = upload_base64_image(
-                    image_b64, bucket="company-images", path_prefix=f"companies/{company.id}"
+                    image_b64, bucket="companies_bucket", path_prefix=f"companies/{company.id}"
                 )
                 image_url = get_public_image_url("companies_bucket", path)
             except Exception as e:
