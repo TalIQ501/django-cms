@@ -47,10 +47,15 @@ class ComplaintListSerializer(serializers.ModelSerializer):
     complaint_type_displayname = serializers.StringRelatedField(source='complaint_type')
     office_allocation_displayname = serializers.StringRelatedField(source='office_allocation')
 
+    status_current = serializers.SerializerMethodField()
+    
     class Meta:
         model = Complaint
         fields = '__all__'
 
+    def get_status_current(self, obj):
+        last_log = obj.complaintactionlog_set.order_by('-trs_time').first()
+        return last_log.action if last_log else None
 
 class ComplaintCreateSerializer(serializers.ModelSerializer):
     category_id = serializers.IntegerField(write_only=True, required=True)
@@ -113,6 +118,12 @@ class FullReportSerializer(serializers.ModelSerializer):
 
     image = serializers.CharField(source='office_allocation.company.image', read_only=True)
 
+    status_current = serializers.SerializerMethodField()
+
     class Meta:
         model = Complaint
         fields = '__all__'
+
+    def get_status_current(self, obj):
+        last_log = obj.complaintactionlog_set.order_by('-trs_time').first()
+        return last_log.action if last_log else None
