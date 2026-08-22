@@ -101,3 +101,18 @@ class CommentCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Comment
         fields = ['comment']
+
+
+class FullReportSerializer(serializers.ModelSerializer):
+    submitted_by_displayname = serializers.CharField(source='submitted_by.username', read_only=True)
+    complaint_type = serializers.CharField(source='complaint_type.name', read_only=True)
+    priority_displayname = serializers.CharField(source='get_priority_display', read_only=True)
+
+    complaint_type_displayname = serializers.StringRelatedField(source='complaint_type')
+    office_allocation_displayname = serializers.StringRelatedField(source='office_allocation')
+
+    image = serializers.CharField(source='office_allocation.company.image', read_only=True)
+
+    class Meta:
+        model = Complaint
+        fields = '__all__'
