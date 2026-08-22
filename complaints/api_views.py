@@ -24,6 +24,7 @@ from .serializers import (
     ActionCreateSerializer,
     CommentSerializer,
     CommentCreateSerializer,
+    FullReportSerializer,
 )
 
 logger = logging.getLogger(__name__)
@@ -534,7 +535,7 @@ class FullReport(APIView):
             else:
                 queryset = Complaint.objects.none()
         
-            return Response(ComplaintListSerializer(queryset, many=True).data)
+            return Response(FullReportSerializer(queryset, many=True).data)
 
 
         except Exception as e:
