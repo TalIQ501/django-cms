@@ -705,7 +705,7 @@ class DetailedReport(APIView):
                 complaints_detail.append({
                     "id": complaint.id,
                     "description": complaint.description,
-                    "status": complaint.status,
+                    "status": latest_action_by_complaint.get(complaint.id, complaint.status),  # ← changed
                     "priority": complaint.priority,
                     "date_registered": complaint.date_registered,
                     "submitted_by": complaint.submitted_by.username if complaint.submitted_by else None,
@@ -722,7 +722,7 @@ class DetailedReport(APIView):
                         for log in history
                     ],
                 })
-
+            
             return Response({
                 "period": {"start_date": start_date_str, "end_date": end_date_str},
                 "total_complaints": total_complaints,

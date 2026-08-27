@@ -9,4 +9,4 @@ class CompanySerializer(serializers.ModelSerializer):
         read_only_fields = [
             'added_by', 
             'image'
-        ] 
+        ]
