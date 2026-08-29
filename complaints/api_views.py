@@ -8,6 +8,7 @@ from rest_framework.permissions import IsAuthenticated
 from datetime import datetime, time
 import logging
 
+from users.models import User
 from users.permissions import HasModelPermission
 from .utils import compute_is_actor
 from .models import (
@@ -455,6 +456,9 @@ class ComplaintActionCreate(APIView):
                 marked_to = complaint.submitted_by
                 mark_level = 0 if serializer.validated_data['action'] == "resolved" else 1
 
+            # if last_log.mark_level == 2:
+            #     marked_to = User.objects.filter()
+
             action_log = serializer.save(
                 marked_by=request.user,
                 order_by=request.user,
@@ -469,6 +473,32 @@ class ComplaintActionCreate(APIView):
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response(ComplaintActionLogSerializer(action_log).data, status=201)
+
+
+class ComplaintMarkGet(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        marked_user = None
+        mark_level = None
+        mark_level_displayname = None
+
+        if request.action == 'forward':
+            if request.mark_level == 1:
+                marked_user = User.objects.filter(groups__name='Manager')
+                mark_level = 2
+                mark_level_displayname = 'Manager'
+
+        elif request.action == 'backward':
+            if request.mark_level == 1:
+                marked_user = Complaint.objects.get(id=request.complaint_id).submitted_by
+                mark_level = 0
+                mark_level_displayname = 'Initiator'
+
+        else:
+            return Response({"detail": "Invalid request" }, status=400)
+
+        return Response({marked_user, mark_level, mark_level_displayname}, status=200)
 
 
 class CommentCreate(APIView):
@@ -738,3 +768,81 @@ class DetailedReport(APIView):
         except Exception as e:
             logger.exception("Failed to generate complaint report")
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
+
+
+class CompanyWiseReport(APIView):
+    permission_classes = [IsAuthenticated, HasModelPermission]
+    required_permission = 'complaints.view_complaint'
+
+    def get(self, request):
+        try:
+            start_date_str = request.query_params.get('start_date')
+            end_date_str = request.query_params.get('end_date')
+
+            user = request.user
+
+            queryset = Complaint.objects.select_related(
+                'submitted_by', 'complaint_type', 'office_allocation', 'office_allocation__company'
+            )
+
+            if start_date_str:
+                start_date = parse_date(start_date_str)
+                if start_date is None:
+                    return Response({"detail": "Invalid start_date. Use YYYY-MM-DD."}, status=400)
+                queryset = queryset.filter(
+                    date_registered__gte=datetime.combine(start_date, time.min)
+                )
+
+            if end_date_str:
+                end_date = parse_date(end_date_str)
+                if end_date is None:
+                    return Response({"detail": "Invalid end_date. Use YYYY-MM-DD."}, status=400)
+                queryset = queryset.filter(
+                    date_registered__lte=datetime.combine(end_date, time.max)
+                )
+
+            if user.is_superuser or user.groups.filter(name='Super-Coordinator').exists():
+                pass
+            elif user.groups.filter(name='Coordinator').exists():
+                queryset = queryset.filter(
+                    complaint_type__complaint_subcategory__complaint_category__active_user=user
+                )
+            elif user.groups.filter(name='Initiator').exists():
+                queryset = queryset.filter(submitted_by=user)
+            else:
+                queryset = Complaint.objects.none()
+
+            total_complaints = queryset.count()
+
+            by_company = list(
+                queryset
+                .annotate(
+                    company_id=F('office_allocation__company_id'),
+                    company_name=F('office_allocation__company__name'),
+                )
+                .values('company_id', 'company_name')
+                .annotate(count=Count('id'))
+                .order_by('-count')
+            )
+
+            by_company_and_status = list(
+                queryset
+                .annotate(
+                    company_id=F('office_allocation__company_id'),
+                    company_name=F('office_allocation__company__name'),
+                )
+                .values('company_id', 'company_name', 'status')
+                .annotate(count=Count('id'))
+                .order_by('company_name', '-count')
+            )
+
+            return Response({
+                "period": {"start_date": start_date_str, "end_date": end_date_str},
+                "total_complaints": total_complaints,
+                "by_company": by_company,
+                "by_company_and_status": by_company_and_status,
+            })
+
+        except Exception:
+            logger.exception("Failed to generate company-wise report")
+            return Response({"detail": "Unexpected error occurred."}, status=500)
