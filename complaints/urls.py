@@ -37,13 +37,15 @@ from .api_views import (
     ComplaintCreate,
     ComplaintDetail,
     ComplaintActionCreate,
+    ComplaintMarkGet,
     ComplaintHistoryList,
     CommentList,
     CommentCreate,
     InboxList,
     GenericReport,
     DetailedReport,
-    FullReport
+    FullReport,
+    CompanyWiseReport
 )
 
 app_name = 'complaints'
@@ -98,10 +100,12 @@ urlpatterns = [
     path('api/complaints/<int:complaint_id>/history/', ComplaintHistoryList.as_view()),
     path('api/complaints/<int:complaint_id>/comments/', CommentList.as_view()),
     path('api/complaints/<int:complaint_id>/action/', ComplaintActionCreate.as_view()),
+    path('api/complaints/mark-data/', ComplaintMarkGet.as_view()),
     path('api/complaints/<int:complaint_id>/comments/create/', CommentCreate.as_view()),
 
     path('api/inbox/', InboxList.as_view()),
     path('api/report/', GenericReport.as_view()),
     path('api/report-detail/', DetailedReport.as_view()),
     path('api/report-full/', FullReport.as_view()),
+    path('api/report-company-wise/', CompanyWiseReport.as_view()),
 ]
