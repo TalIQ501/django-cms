@@ -524,8 +524,8 @@ class ComplaintMarkGet(APIView):
             return Response({
                 "marked_user": marked_user_id,
                 "marked_user_displayname": marked_user_displayname,
-                "new_mark_level": new_mark_level,
-                "new_mark_level_displayname": new_mark_level_displayname,
+                "mark_level": mark_level,
+                "mark_level_displayname": new_mark_level_displayname,
                 "action": action,
             })
 
