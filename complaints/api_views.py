@@ -510,7 +510,8 @@ class ComplaintMarkGet(APIView):
             return Response({
                 "marked_user": marked_user,
                 "mark_level": mark_level,
-                "mark_level_dipslayname": mark_level_displayname
+                "mark_level_dipslayname": mark_level_displayname,
+                "action": action
             }, status=200)
 
         except Exception as e:
