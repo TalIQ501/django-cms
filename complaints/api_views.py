@@ -488,6 +488,10 @@ class ComplaintMarkGet(APIView):
             action = request.GET.get("action")
             mark_level = request.GET.get("level")
 
+            marked_user = None
+            mark_level = None
+            mark_level_displayname = None
+
             if action == 'forward':
                 if mark_level == 1:
                     marked_user = User.objects.filter(groups__name='Manager')
@@ -504,8 +508,8 @@ class ComplaintMarkGet(APIView):
                 return Response({"detail": "Invalid request" }, status=400)
 
             return Response({
-                "marked_user": marked_user, 
-                "mark_level": mark_level, 
+                "marked_user": marked_user,
+                "mark_level": mark_level,
                 "mark_level_dipslayname": mark_level_displayname
             }, status=200)
 
