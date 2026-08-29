@@ -498,7 +498,7 @@ class ComplaintMarkGet(APIView):
             new_mark_level = None
             new_mark_level_displayname = None
 
-            if action == 'forward':
+            if action == 'on_hold':
                 if mark_level == 1:
                     manager = User.objects.filter(groups__name='Manager').first()
                     if manager is None:
@@ -508,7 +508,7 @@ class ComplaintMarkGet(APIView):
                     new_mark_level = 2
                     new_mark_level_displayname = 'Manager'
 
-            elif action == 'backward':
+            elif action == 'in_progress':
                 if mark_level == 1:
                     marked_user_id = complaint.submitted_by_id
                     marked_user_displayname = complaint.submitted_by.username
