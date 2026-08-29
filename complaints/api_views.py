@@ -478,10 +478,12 @@ class ComplaintActionCreate(APIView):
 class ComplaintMarkGet(APIView):
     permission_classes = [IsAuthenticated]
 
-    def get(self, request):
+    def get(self, request, complaint_id):
         marked_user = None
         mark_level = None
         mark_level_displayname = None
+
+        complaint = request.GET.get("complaint")
 
         if request.action == 'forward':
             if request.mark_level == 1:
@@ -491,7 +493,7 @@ class ComplaintMarkGet(APIView):
 
         elif request.action == 'backward':
             if request.mark_level == 1:
-                marked_user = Complaint.objects.get(id=request.complaint_id).submitted_by
+                marked_user = Complaint.objects.get(id=complaint_id).submitted_by
                 mark_level = 0
                 mark_level_displayname = 'Initiator'
 
