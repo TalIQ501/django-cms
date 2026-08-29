@@ -489,7 +489,6 @@ class ComplaintMarkGet(APIView):
             mark_level = request.GET.get("level")
 
             marked_user = None
-            mark_level = None
             mark_level_displayname = None
 
             if action == 'forward':
