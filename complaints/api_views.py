@@ -436,38 +436,43 @@ class ComplaintActionCreate(APIView):
             return Response({"detail": "Complaint not found."}, status=404)
 
         last_log = ComplaintActionLog.objects.filter(complaint=complaint).order_by("-trs_time").first()
-
         if last_log is None:
             return Response({"detail": "No logs for complaint found"}, status=404)
 
         is_actor = compute_is_actor(request.user, complaint, last_log)
-
-        if is_actor != True:
+        if not is_actor:
             return Response({"detail": "Not permitted to act on this complaint"}, status=403)
 
         serializer = ActionCreateSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
 
-        new_mark_level = None
-
-        if serializer.validated_data['action'] == 'resolved':
-            new_mark_level = 0
-        elif request.mark_level is not None:
-            new_mark_level = request.mark_level
-        else:
-            new_mark_level = 1
+        requested_level = request.data.get('mark_level')
+        if requested_level is not None:
+            try:
+                requested_level = int(requested_level)
+            except (TypeError, ValueError):
+                return Response({"detail": "mark_level must be an integer."}, status=400)
+            if requested_level not in (0, 1, 2):
+                return Response({"detail": "Invalid mark_level."}, status=400)
 
         try:
             marked_to = None
             mark_level = last_log.mark_level
+
             if last_log.mark_level == 1:
-                marked_to = complaint.submitted_by
-
-                mark_level = new_mark_level
-
-            # if last_log.mark_level == 2:
-            #     marked_to = User.objects.filter()
+                if serializer.validated_data['action'] == 'resolved':
+                    mark_level = 0
+                    marked_to = complaint.submitted_by
+                elif requested_level == 2:
+                    manager = User.objects.filter(groups__name='Manager').first()
+                    if manager is None:
+                        return Response({"detail": "No manager available to forward to."}, status=400)
+                    mark_level = 2
+                    marked_to = manager
+                else:
+                    mark_level = 1
+                    marked_to = complaint.submitted_by
 
             action_log = serializer.save(
                 marked_by=request.user,
