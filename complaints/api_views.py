@@ -503,7 +503,11 @@ class ComplaintMarkGet(APIView):
             else:
                 return Response({"detail": "Invalid request" }, status=400)
 
-            return Response({marked_user, mark_level, mark_level_displayname}, status=200)
+            return Response({
+                "marked_user": marked_user, 
+                "mark_level": mark_level, 
+                "mark_level_dipslayname": mark_level_displayname
+            }, status=200)
 
         except Exception as e:
             logger.exception("Failed to get complaint data %s", complaint_id)
