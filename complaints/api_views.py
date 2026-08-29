@@ -479,28 +479,35 @@ class ComplaintMarkGet(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, complaint_id):
-        marked_user = None
-        mark_level = None
-        mark_level_displayname = None
+        try:
+            complaint = get_object_or_404(Complaint, id=complaint_id)
+        except Exception:
+            return Response({"detail": "Complaint not found."}, status=409)
 
-        complaint = request.GET.get("complaint")
+        try:
+            action = request.GET.get("action")
+            mark_level = request.GET.get("level")
 
-        if request.action == 'forward':
-            if request.mark_level == 1:
-                marked_user = User.objects.filter(groups__name='Manager')
-                mark_level = 2
-                mark_level_displayname = 'Manager'
+            if action == 'forward':
+                if mark_level == 1:
+                    marked_user = User.objects.filter(groups__name='Manager')
+                    mark_level = 2
+                    mark_level_displayname = 'Manager'
 
-        elif request.action == 'backward':
-            if request.mark_level == 1:
-                marked_user = Complaint.objects.get(id=complaint_id).submitted_by
-                mark_level = 0
-                mark_level_displayname = 'Initiator'
+            elif action == 'backward':
+                if mark_level == 1:
+                    marked_user = complaint.submitted_by
+                    mark_level = 0
+                    mark_level_displayname = 'Initiator'
 
-        else:
-            return Response({"detail": "Invalid request" }, status=400)
+            else:
+                return Response({"detail": "Invalid request" }, status=400)
 
-        return Response({marked_user, mark_level, mark_level_displayname}, status=200)
+            return Response({marked_user, mark_level, mark_level_displayname}, status=200)
+
+        except Exception as e:
+            logger.exception("Failed to get complaint data %s", complaint_id)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
 
 class CommentCreate(APIView):
