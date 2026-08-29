@@ -433,7 +433,7 @@ class ComplaintActionCreate(APIView):
         try:
             complaint = get_object_or_404(Complaint, id=complaint_id)
         except Exception:
-            return Response({"detail": "Complaint not found."}, status=409)
+            return Response({"detail": "Complaint not found."}, status=404)
 
         last_log = ComplaintActionLog.objects.filter(complaint=complaint).order_by("-trs_time").first()
 
@@ -482,36 +482,52 @@ class ComplaintMarkGet(APIView):
         try:
             complaint = get_object_or_404(Complaint, id=complaint_id)
         except Exception:
-            return Response({"detail": "Complaint not found."}, status=409)
+            return Response({"detail": "Complaint not found."}, status=404)
 
         try:
             action = request.GET.get("action")
-            mark_level = request.GET.get("level")
+            mark_level_str = request.GET.get("level")
 
-            marked_user = None
-            mark_level_displayname = None
+            try:
+                mark_level = int(mark_level_str) if mark_level_str is not None else None
+            except ValueError:
+                return Response({"detail": "level must be an integer."}, status=400)
+
+            marked_user_id = None
+            marked_user_displayname = None
+            new_mark_level = None
+            new_mark_level_displayname = None
 
             if action == 'forward':
                 if mark_level == 1:
-                    marked_user = User.objects.filter(groups__name='Manager')
-                    mark_level = 2
-                    mark_level_displayname = 'Manager'
+                    manager = User.objects.filter(groups__name='Manager').first()
+                    if manager is None:
+                        return Response({"detail": "No manager available to forward to."}, status=400)
+                    marked_user_id = manager.id
+                    marked_user_displayname = manager.username
+                    new_mark_level = 2
+                    new_mark_level_displayname = 'Manager'
 
             elif action == 'backward':
                 if mark_level == 1:
-                    marked_user = complaint.submitted_by
-                    mark_level = 0
-                    mark_level_displayname = 'Initiator'
+                    marked_user_id = complaint.submitted_by_id
+                    marked_user_displayname = complaint.submitted_by.username
+                    new_mark_level = 0
+                    new_mark_level_displayname = 'Initiator'
 
             else:
-                return Response({"detail": "Invalid request" }, status=400)
+                return Response({"detail": "Invalid action."}, status=400)
+
+            if new_mark_level is None:
+                return Response({"detail": "No valid transition for this action/level combination."}, status=400)
 
             return Response({
-                "marked_user": marked_user,
-                "mark_level": mark_level,
-                "mark_level_dipslayname": mark_level_displayname,
-                "action": action
-            }, status=200)
+                "marked_user": marked_user_id,
+                "marked_user_displayname": marked_user_displayname,
+                "mark_level": new_mark_level,
+                "mark_level_displayname": new_mark_level_displayname,
+                "action": action,
+            })
 
         except Exception as e:
             logger.exception("Failed to get complaint data %s", complaint_id)
