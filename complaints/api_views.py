@@ -493,7 +493,11 @@ class ComplaintActionCreate(APIView):
             logger.exception("Failed to create action log for complaint %s", complaint_id)
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
-        return Response(ComplaintActionLogSerializer(action_log).data, status=201)
+        data = ComplaintActionLogSerializer(action_log).data
+
+        data['calc_mark_level'] = requested_level
+
+        return Response(data, status=201)
 
 
 class ComplaintMarkGet(APIView):
