@@ -356,14 +356,20 @@ class InboxList(APIView):
 
     def get(self, request):
         try:
-            queryset = ComplaintActionLog.objects.select_related(
-                "complaint", "marked_by", "marked_to"
+            queryset = ComplaintActionLog.objects.filter(
+                marked_to=request.user
             ).order_by(
                 "complaint_id", "-trs_time"
-            ).distinct("complaint_id").filter(
-                marked_to=request.user
+            ).distinct("complaint_id").values(
+                'id', 'action', 'remarks', 'mark_level', 'complaint_id',
+                'marked_by__username', 'marked_to__username', 'trs_time',
             )
-            return Response(ComplaintActionLogSerializer(queryset, many=True).data)
+
+            grouped = {}
+            for entry in queryset:
+                grouped.setdefault(entry['action'], []).append(entry)
+
+            return Response(grouped)
         except Exception as e:
             logger.exception("Failed to list inbox")
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
