@@ -459,7 +459,7 @@ class ComplaintActionCreate(APIView):
                 requested_level = int(requested_level)
             except (TypeError, ValueError):
                 return Response({"detail": "mark_level must be an integer."}, status=400)
-            if requested_level not in (0, 1, 2):
+            if requested_level not in (0, 1, 2, 3, 4, 5):
                 return Response({"detail": "Invalid mark_level."}, status=400)
 
         try:
@@ -549,7 +549,7 @@ class ComplaintMarkGet(APIView):
             return Response({
                 "marked_user": marked_user_id,
                 "marked_user_displayname": marked_user_displayname,
-                "mark_level": mark_level,
+                "mark_level": new_mark_level,
                 "mark_level_displayname": new_mark_level_displayname,
                 "action": action,
             })
