@@ -11,6 +11,7 @@ def complaint_table_actions(details_url, logs_url):
 
 def compute_is_actor(user, complaint, last_log):
     is_coordinator = user.groups.filter(name="Coordinator").exists()
+    is_manager = user.groups.filter(name="Manager").exists()
     is_admin = user.groups.filter(name="Admin").exists()
     is_initiator = user.groups.filter(name="Initiator").exists()
 
@@ -23,7 +24,8 @@ def compute_is_actor(user, complaint, last_log):
         and is_marked
         and (
             (last_log.mark_level == 1 and is_coordinator)
-            or (last_log.mark_level == 2 and is_admin)
+            or (last_log.mark_level == 2 and is_manager)
+            or (last_log.mark_level == 3 and is_admin)
             or (last_log.mark_level == 0 and is_initiator)
         )
     )
