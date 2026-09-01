@@ -467,7 +467,7 @@ class ComplaintActionCreate(APIView):
             mark_level = last_log.mark_level
 
             if last_log.mark_level == 1:
-                if serializer.validated_data['action'] == 'resolved':
+                if serializer.validated_data['action'] == 'resolved' or requested_level == 0:
                     mark_level = 0
                     marked_to = complaint.submitted_by
                 elif requested_level == 2:
