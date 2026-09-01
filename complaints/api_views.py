@@ -1,6 +1,6 @@
 from django.shortcuts import get_object_or_404
 from django.db import transaction, IntegrityError
-from django.db.models import Count, Avg, F, ExpressionWrapper, DurationField
+from django.db.models import Count, Avg, F, ExpressionWrapper, DurationField, Subquery, OuterRef
 from django.utils.dateparse import parse_date
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -298,6 +298,20 @@ class ComplaintList(APIView):
 
             if user.is_superuser or user.groups.filter(name='Super-Coordinator').exists():
                 pass
+            elif user.groups.filter(name='Manager'):
+                latest_log_id = (
+                    ComplaintActionLog.objects.filter(complaint=OuterRef('pk'))
+                    .order_by('-trs_time')
+                    .values('id')[:1]
+                )
+
+                complaints = Complaint.objects.annotate(
+                    latest_log_id=Subquery(latest_log_id)
+                ).filter(
+                    id__in=ComplaintActionLog.objects.filter(
+                        id=Subquery(latest_log_id), marked_to=user
+                    ).values('complaint_id')
+                )
             elif user.groups.filter(name='Coordinator').exists():
                 complaints = complaints.filter(
                     complaint_type__complaint_subcategory__complaint_category__active_user=user
@@ -356,17 +370,40 @@ class InboxList(APIView):
 
     def get(self, request):
         try:
-            queryset = ComplaintActionLog.objects.filter(
-                marked_to=request.user
-            ).order_by(
-                "complaint_id", "-trs_time"
-            ).distinct("complaint_id").values(
-                'id', 'action', 'remarks', 'mark_level', 'complaint_id',
-                'marked_by__username', 'marked_to__username', 'trs_time',
+            user = request.user
+
+            latest_log_marked_to = ComplaintActionLog.objects.filter(
+                complaint=OuterRef('pk')
+            ).order_by('-trs_time').values('marked_to_id')[:1]
+
+            if user.groups.filter(name='Initiator').exists():
+                # Initiators see everything THEY submitted that isn't closed/satisfactory
+                complaints = Complaint.objects.annotate(
+                    current_action=Subquery(
+                        ComplaintActionLog.objects.filter(complaint=OuterRef('pk'))
+                        .order_by('-trs_time').values('action')[:1]
+                    )
+                ).filter(submitted_by=user).exclude(current_action='satisfactory')
+            else:
+                # Everyone else sees complaints CURRENTLY marked to them
+                complaints = Complaint.objects.annotate(
+                    current_marked_to=Subquery(latest_log_marked_to)
+                ).filter(current_marked_to=user.id)
+
+            complaint_ids = list(complaints.values_list('id', flat=True))
+
+            latest_logs = (
+                ComplaintActionLog.objects.filter(complaint_id__in=complaint_ids)
+                .order_by('complaint_id', '-trs_time')
+                .distinct('complaint_id')
+                .values(
+                    'id', 'action', 'remarks', 'mark_level', 'complaint_id',
+                    'marked_by__username', 'marked_to__username', 'trs_time',
+                )
             )
 
             grouped = {}
-            for entry in queryset:
+            for entry in latest_logs:
                 grouped.setdefault(entry['action'], []).append(entry)
 
             return Response(grouped)
