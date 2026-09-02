@@ -377,7 +377,6 @@ class InboxList(APIView):
             ).order_by('-trs_time').values('marked_to_id')[:1]
 
             if user.groups.filter(name='Initiator').exists():
-                # Initiators see everything THEY submitted that isn't closed/satisfactory
                 complaints = Complaint.objects.annotate(
                     current_action=Subquery(
                         ComplaintActionLog.objects.filter(complaint=OuterRef('pk'))
@@ -385,7 +384,6 @@ class InboxList(APIView):
                     )
                 ).filter(submitted_by=user).exclude(current_action='satisfactory')
             else:
-                # Everyone else sees complaints CURRENTLY marked to them
                 complaints = Complaint.objects.annotate(
                     current_marked_to=Subquery(latest_log_marked_to)
                 ).filter(current_marked_to=user.id)
@@ -490,7 +488,12 @@ class ComplaintActionCreate(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
 
+        marked_to = request.data.get('marked_to')
+
+        if marked_to is None: return Response({"detail": "No one marked"}, status=400)
+
         requested_level = request.data.get('mark_level')
+
         if requested_level is not None:
             try:
                 requested_level = int(requested_level)
@@ -576,6 +579,8 @@ class ComplaintMarkGet(APIView):
                     marked_user_displayname = complaint.submitted_by.username
                     new_mark_level = 0
                     new_mark_level_displayname = 'Initiator'
+
+                
 
             else:
                 return Response({"detail": "Invalid action."}, status=400)

@@ -1,6 +1,6 @@
 from django.shortcuts import get_object_or_404
 from django.db import transaction, IntegrityError
-from django.contrib.auth import authenticate
+from django.contrib.auth import authenticate, update_session_auth_hash
 import logging
 
 from rest_framework.views import APIView
@@ -15,6 +15,7 @@ from .serializers import (
     UserListSerializer,
     UserCreateSerializer,
     UserUpdateSerializer,
+    ChangePasswordRequestSerializer
 )
 from complaints.models import ComplaintCategory
 from .models import User
@@ -177,3 +178,27 @@ class SimpleLogin(APIView):
         except Exception as e:
             logger.exception("Failed during simple login for username %s", username)
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
+
+class ChangePasswordRequest(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = ChangePasswordRequestSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=400)
+
+        user = request.user
+        current_password = serializer.validated_data['current_password']
+        new_password = serializer.validated_data['new_password']
+
+        if not user.check_password(current_password):
+            return Response({"detail": "Current password is incorrect."}, status=400)
+
+        try:
+            user.set_password(new_password)
+            user.save(update_fields=['password'])
+        except Exception:
+            logger.exception("Failed to change password for user %s", user.id)
+            return Response({"detail": "Unexpected error occurred."}, status=500)
+
+        return Response({"detail": "Password changed successfully."}, status=200)
