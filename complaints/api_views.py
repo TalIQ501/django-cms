@@ -488,10 +488,6 @@ class ComplaintActionCreate(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
 
-        marked_to = request.data.get('marked_to')
-
-        if marked_to is None: return Response({"detail": "No one marked"}, status=400)
-
         requested_level = request.data.get('mark_level')
 
         if requested_level is not None:
@@ -580,8 +576,6 @@ class ComplaintMarkGet(APIView):
                     new_mark_level = 0
                     new_mark_level_displayname = 'Initiator'
 
-                
-
             else:
                 return Response({"detail": "Invalid action."}, status=400)
 
@@ -599,6 +593,64 @@ class ComplaintMarkGet(APIView):
         except Exception as e:
             logger.exception("Failed to get complaint data %s", complaint_id)
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
+
+
+class ComplaintMarkCreate(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, complaint_id):
+        try:
+            complaint = get_object_or_404(Complaint, id=complaint_id)
+        except Exception:
+            return Response({"detail": "Complaint not found."}, status=404)
+
+        last_log = ComplaintActionLog.objects.filter(complaint=complaint).order_by("-trs_time").first()
+        if last_log is None:
+            return Response({"detail": "No logs for complaint found"}, status=404)
+
+        is_actor = compute_is_actor(request.user, complaint, last_log)
+        if not is_actor:
+            return Response({"detail": "Not permitted to act on this complaint"}, status=403)
+
+        serializer = ActionCreateSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=400)
+
+        marked_to = request.data.get('marked_to')
+
+        if marked_to is None: return Response({"detail": "No one marked"}, status=400)
+
+        requested_level = request.data.get('mark_level')
+
+        if requested_level is None:
+            return Response({"detail": "Mark level not sent."}, status=400)
+
+        try:
+            requested_level = int(requested_level)
+        except (TypeError, ValueError):
+            return Response({"detail": "mark_level must be an integer."}, status=400)
+        if requested_level not in (0, 1, 2, 3, 4, 5):
+            return Response({"detail": "Invalid mark_level."}, status=400)
+
+        try:
+            action_log = serializer.save(
+                marked_by=request.user,
+                order_by=request.user,
+                complaint=complaint,
+                marked_to=marked_to,
+                mark_level=requested_level,
+            )
+        except IntegrityError:
+            return Response({"detail": "Could not record action due to a data conflict."}, status=400)
+        except Exception as e:
+            logger.exception("Failed to create action log for complaint %s", complaint_id)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
+
+        data = ComplaintActionLogSerializer(action_log).data
+
+        data['calc_mark_level'] = requested_level
+
+        return Response(data, status=201)
 
 
 class CommentCreate(APIView):
