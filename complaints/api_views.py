@@ -547,46 +547,54 @@ class ComplaintMarkGet(APIView):
 
         try:
             action = request.GET.get("action")
-            mark_level_str = request.GET.get("level")
+            mark_level = request.GET.get("level")
+
+            if mark_level is None:
+                return Response({"detail": "level is required."}, status=400)
 
             try:
-                mark_level = int(mark_level_str) if mark_level_str is not None else None
+                mark_level = int(mark_level) if mark_level is not None else None
             except ValueError:
                 return Response({"detail": "level must be an integer."}, status=400)
 
             marked_user_id = None
             marked_user_displayname = None
-            new_mark_level = None
-            new_mark_level_displayname = None
+            mark_level_displayname = None
 
             if action == 'on_hold':
-                if mark_level == 1:
-                    manager = User.objects.filter(groups__name='Manager').first()
-                    if manager is None:
-                        return Response({"detail": "No manager available to forward to."}, status=400)
-                    marked_user_id = manager.id
-                    marked_user_displayname = manager.username
-                    new_mark_level = 2
-                    new_mark_level_displayname = 'Manager'
+                mark_level = mark_level + 1
 
             elif action == 'in_progress':
-                if mark_level == 1:
-                    marked_user_id = complaint.submitted_by_id
-                    marked_user_displayname = complaint.submitted_by.username
-                    new_mark_level = 0
-                    new_mark_level_displayname = 'Initiator'
-
+                mark_level = mark_level - 1
             else:
-                return Response({"detail": "Invalid action."}, status=400)
+                return Response({"detail": "Action is invalid."}, status=400)
 
-            if new_mark_level is None:
-                return Response({"detail": "No valid transition for this action/level combination."}, status=400)
+            if mark_level not in (0, 1, 2):
+                return Response({"detail": "Invalid mark level given."}, status=400)
+            elif mark_level == 1:
+                coordinator = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
+
+                if coordinator is None:
+                    return Response({"detail": "No coordinator of category assigned to forward to."}, status=400)
+
+                marked_user_id = coordinator.id
+                marked_user_displayname = coordinator.username
+                mark_level_displayname = 'Coordinator'
+            elif mark_level == 2:
+                manager = User.objects.filter(groups__name='Manager').first()
+                
+                if manager is None:
+                    return Response({"detail": "No manager available to forward to."}, status=400)
+                
+                marked_user_id = manager.id
+                marked_user_displayname = manager.username
+                mark_level_displayname = 'Manager'
 
             return Response({
                 "marked_user": marked_user_id,
                 "marked_user_displayname": marked_user_displayname,
-                "mark_level": new_mark_level,
-                "mark_level_displayname": new_mark_level_displayname,
+                "mark_level": mark_level,
+                "mark_level_displayname": mark_level_displayname,
                 "action": action,
             })
 
