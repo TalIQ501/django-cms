@@ -571,6 +571,13 @@ class ComplaintMarkGet(APIView):
 
             if mark_level not in (0, 1, 2):
                 return Response({"detail": "Invalid mark level given."}, status=400)
+            elif mark_level == 0:
+                submitted_by = complaint.submitted_by
+
+                marked_user_id = submitted_by.id
+                marked_user_displayname = submitted_by.username
+                mark_level_displayname = 'Initiator'
+
             elif mark_level == 1:
                 coordinator = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
 
