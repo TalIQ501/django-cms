@@ -99,7 +99,7 @@ class UserCreate(APIView):
                     category.save(update_fields=['active_user'])
 
         except IntegrityError:
-            return Response({"detail": "Could not link category to user."}, status=400)
+            return Response({"detail": "Could not link category to user."}, status=409)
         except ValueError:
             return Response({"detail": "Invalid active category selected."}, status=400)
         except Exception as e:
@@ -116,17 +116,14 @@ class UserUpdate(APIView):
     def patch(self, request, user_id):
         try:
             user = get_object_or_404(User, id=user_id)
-        except Exception:
-            return Response({"detail": "User not found."}, status=404)
 
-        serializer = UserUpdateSerializer(user, data=request.data, partial=True)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=400)
+            serializer = UserUpdateSerializer(user, data=request.data, partial=True)
+            if not serializer.is_valid():
+                return Response(serializer.errors, status=409)
 
-        try:
             serializer.save()
         except IntegrityError:
-            return Response({"detail": "A user with this data already exists."}, status=400)
+            return Response({"detail": "A user with this data already exists."}, status=409)
         except Exception as e:
             logger.exception("Failed to update user %s", user_id)
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
