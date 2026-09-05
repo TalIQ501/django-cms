@@ -15,6 +15,7 @@ from .api_views import (
     ApiTokenObtainPairView, 
     IdentityView, 
     LogoutView,
+    UserTypeList,
     UserList,
     UserCreate,
     UserUpdate,
@@ -41,6 +42,8 @@ urlpatterns = [
     path('api/token/refresh', TokenRefreshView.as_view(), name='api-token-refresh'),
     path('api/identity', IdentityView.as_view(), name='api-identity'),
     path('api/logout', LogoutView.as_view(), name='api-login'),
+
+    path('api/user-types/', UserTypeList.as_view()),
 
     path('api/users/', UserList.as_view()),
     path('api/users/create/', UserCreate.as_view()),

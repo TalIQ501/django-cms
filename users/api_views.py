@@ -1,6 +1,7 @@
 from django.shortcuts import get_object_or_404
 from django.db import transaction, IntegrityError
 from django.contrib.auth import authenticate, update_session_auth_hash
+from django.contrib.auth.models import Group
 import logging
 
 from rest_framework.views import APIView
@@ -12,6 +13,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from users.permissions import HasModelPermission
 from .serializers import (
     ApiTokenObtainPairSerializer,
+    UserTypeSerializer,
     UserListSerializer,
     UserCreateSerializer,
     UserUpdateSerializer,
@@ -56,6 +58,20 @@ class LogoutView(APIView):
             return Response({"detail": "Refresh token is required."}, status=400)
         except Exception:
             return Response({"detail": "Invalid or expired refresh token."}, status=400)
+
+
+class UserTypeList(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        try:
+            groups = Group.objects.exclude(name='System')
+            return Response(UserTypeSerializer(groups, many=True).data)
+        except Exception as e:
+            logger.exception('Failed to retrieve groups')
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
+
+        
 
 
 class UserList(APIView):
@@ -175,6 +191,7 @@ class SimpleLogin(APIView):
         except Exception as e:
             logger.exception("Failed during simple login for username %s", username)
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
+
 
 class ChangePasswordRequest(APIView):
     permission_classes = [IsAuthenticated]
