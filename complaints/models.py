@@ -10,7 +10,9 @@ class ComplaintCategory(models.Model):
     active_user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
-        related_name='complaint_category_active_user'
+        related_name='complaint_category_active_user',
+        null=True,
+        blank=True
     )
     added_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
