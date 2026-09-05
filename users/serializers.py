@@ -1,4 +1,5 @@
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.models import Group
 
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
@@ -21,6 +22,14 @@ class ApiTokenObtainPairSerializer(TokenObtainPairSerializer):
         data['username'] = self.user.username
         data['role'] = group.name if group else None
         return data
+
+
+class UserTypeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Group
+        fields = [
+            'name'
+        ]
 
 
 class UserListSerializer(serializers.ModelSerializer):
