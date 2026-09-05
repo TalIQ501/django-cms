@@ -112,7 +112,7 @@ class UserUpdateSerializer(serializers.ModelSerializer):
         password = validated_data.pop('password', None)
 
         if password:
-            validate_password(password, user=instance)
+            validate_password(password=password, user=instance)
             instance.set_password(password)
             instance.save(update_fields=['password'])
 
