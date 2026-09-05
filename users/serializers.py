@@ -100,6 +100,7 @@ class UserUpdateSerializer(serializers.ModelSerializer):
             'email',
             'role',
             'phone_number',
+            'password',
             'ext_no',
             'office_allocation',
             'initiator_company',
