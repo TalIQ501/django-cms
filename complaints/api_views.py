@@ -631,9 +631,15 @@ class ComplaintMarkCreate(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
 
-        marked_to = request.data.get('marked_to')
+        marked_to_id = request.data.get('marked_to')
 
-        if marked_to is None: return Response({"detail": "No one marked"}, status=400)
+        if marked_to_id is not None:
+            try:
+                marked_to = User.objects.get(id=marked_to_id)
+            except User.DoesNotExist:
+                return Response({"detail": "Invalid marked_user id."}, status=400)
+        else:
+            marked_to = None
 
         requested_level = request.data.get('mark_level')
 
