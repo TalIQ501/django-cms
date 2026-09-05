@@ -376,17 +376,10 @@ class InboxList(APIView):
                 complaint=OuterRef('pk')
             ).order_by('-trs_time').values('marked_to_id')[:1]
 
-            if user.groups.filter(name='Initiator').exists():
-                complaints = Complaint.objects.annotate(
-                    current_action=Subquery(
-                        ComplaintActionLog.objects.filter(complaint=OuterRef('pk'))
-                        .order_by('-trs_time').values('action')[:1]
-                    )
-                ).filter(submitted_by=user).exclude(current_action='satisfactory')
-            else:
-                complaints = Complaint.objects.annotate(
-                    current_marked_to=Subquery(latest_log_marked_to)
-                ).filter(current_marked_to=user.id)
+        
+            complaints = Complaint.objects.annotate(
+                current_marked_to=Subquery(latest_log_marked_to)
+            ).filter(current_marked_to=user.id)
 
             complaint_ids = list(complaints.values_list('id', flat=True))
 
