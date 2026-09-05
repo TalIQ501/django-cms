@@ -75,6 +75,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
         password = validated_data.pop('password')
 
         user = User(**validated_data)
+        validate_password(password=password, user=user)
         user.set_password(password)
         user.save()
 
@@ -90,6 +91,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
 class UserUpdateSerializer(serializers.ModelSerializer):
     role = serializers.CharField(write_only=True, required=False)
     active_category = serializers.IntegerField(write_only=True, required=False)
+    password = serializers.CharField(write_only=True, required=False)
 
     class Meta:
         model = User
@@ -107,6 +109,12 @@ class UserUpdateSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         role_name = validated_data.pop('role', None)
         active_category_id = validated_data.pop('active_category', None)
+        password = validated_data.pop('password', None)
+
+        if password:
+            validate_password(password, user=instance)
+            instance.set_password(password)
+            instance.save(update_fields=['password'])
 
         instance = super().update(instance, validated_data)
 
