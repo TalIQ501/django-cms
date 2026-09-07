@@ -3,7 +3,7 @@ from django.conf import settings
 
 # Create your models here.
 class Company(models.Model):
-    name = models.CharField()
+    name = models.CharField(max_length=50)
 
     STATUS_CHOICES = [
         ('active', 'ACTIVE'),
