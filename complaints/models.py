@@ -84,6 +84,7 @@ class Complaint(models.Model):
     resolution_hours = models.PositiveSmallIntegerField(
         default=1
     )
+    resolution_time = models.DateTimeField(null=True, blank=True)
     complaint_type = models.ForeignKey(
         ComplaintType,
         on_delete=models.PROTECT,
