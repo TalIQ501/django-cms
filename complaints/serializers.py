@@ -54,8 +54,8 @@ class ComplaintListSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
     def get_status_current(self, obj):
-        last_log = obj.complaintactionlog_set.order_by('-trs_time').first()
-        return last_log.action if last_log else None
+        logs = list(obj.complaintactionlog_set.all())
+        return logs[0].action if logs else None
 
 class ComplaintCreateSerializer(serializers.ModelSerializer):
     category_id = serializers.IntegerField(write_only=True, required=True)
