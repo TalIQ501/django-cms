@@ -1,11 +1,12 @@
 from django.shortcuts import get_object_or_404
 from django.db import transaction, IntegrityError
 from django.db.models import Count, Avg, F, ExpressionWrapper, DurationField, Subquery, OuterRef
+from django.utils import timezone
 from django.utils.dateparse import parse_date
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 import logging
 
 from users.models import User
@@ -339,7 +340,14 @@ class ComplaintCreate(APIView):
 
         try:
             with transaction.atomic():
-                complaint = serializer.save(submitted_by=request.user, status='ACTIVE')
+                now = timezone.now()
+                resolution_hours = serializer.validated_data.get('resolution_hours', 1)
+
+                complaint = serializer.save(
+                    submitted_by=request.user,
+                    status='ACTIVE',
+                    resolution_time=now + timedelta(hours=resolution_hours),
+                )
 
                 ComplaintActionLog.objects.create(
                     complaint=complaint,
