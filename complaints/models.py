@@ -70,7 +70,7 @@ class Complaint(models.Model):
         on_delete=models.PROTECT
     )
     date_registered = models.DateTimeField(auto_now_add=True)
-    description = models.CharField(max_length=100)
+    description = models.CharField(max_length=300)
     status = models.CharField()
     priority = models.PositiveSmallIntegerField(
         default=1,
