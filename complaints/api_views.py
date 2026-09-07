@@ -298,20 +298,14 @@ class ComplaintList(APIView):
 
             if user.is_superuser or user.groups.filter(name='Super-Coordinator').exists():
                 pass
-            elif user.groups.filter(name='Manager'):
-                latest_log_id = (
-                    ComplaintActionLog.objects.filter(complaint=OuterRef('pk'))
-                    .order_by('-trs_time')
-                    .values('id')[:1]
-                )
+            elif user.groups.filter(name='Manager').exists():
+                latest_log_marked_to = ComplaintActionLog.objects.filter(
+                    complaint=OuterRef('pk')
+                ).order_by('-trs_time').values('marked_to_id')[:1]
 
-                complaints = Complaint.objects.annotate(
-                    latest_log_id=Subquery(latest_log_id)
-                ).filter(
-                    id__in=ComplaintActionLog.objects.filter(
-                        id=Subquery(latest_log_id), marked_to=user
-                    ).values('complaint_id')
-                )
+                complaints = complaints.annotate(
+                    current_marked_to=Subquery(latest_log_marked_to)
+                ).filter(current_marked_to=user.id)
             elif user.groups.filter(name='Coordinator').exists():
                 complaints = complaints.filter(
                     complaint_type__complaint_subcategory__complaint_category__active_user=user
@@ -322,9 +316,9 @@ class ComplaintList(APIView):
                 complaints = Complaint.objects.none()
 
             return Response(ComplaintListSerializer(complaints, many=True).data)
-        except Exception as e:
+        except Exception:
             logger.exception("Failed to list complaints")
-            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
+            return Response({"detail": "Unexpected error occurred."}, status=500)
 
 
 class ComplaintCreate(APIView):
