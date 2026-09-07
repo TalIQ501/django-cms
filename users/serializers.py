@@ -56,10 +56,11 @@ class UserListSerializer(serializers.ModelSerializer):
         ]
 
     def get_active_category(self, obj):
-        category = obj.complaint_category_active_user.first()
-        if category is None:
+        categories = list(obj.complaint_category_active_user.all())
+        if not categories:
             return None
-        return { 'id': category.id, 'name': category.name }
+        category = categories[0]
+        return {'id': category.id, 'name': category.name}
 
 
 class UserCreateSerializer(serializers.ModelSerializer):
