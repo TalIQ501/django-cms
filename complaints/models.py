@@ -93,7 +93,7 @@ class Complaint(models.Model):
         OfficeAllocation,
         on_delete=models.PROTECT
     )
-    trs_time = models.DateTimeField(auto_now_add=True)
+    trs_time = models.DateTimeField(auto_now_add=True, db_index=True)
 
 
 class ComplaintActionLog(models.Model):
@@ -130,7 +130,7 @@ class ComplaintActionLog(models.Model):
         editable=False
     )
     action = models.CharField(choices=ACTION_CHOICES)
-    trs_time = models.DateTimeField(auto_now_add=True)
+    trs_time = models.DateTimeField(auto_now_add=True, db_index=True)
 
 
 class Comment(models.Model):
