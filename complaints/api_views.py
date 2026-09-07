@@ -1,6 +1,6 @@
 from django.shortcuts import get_object_or_404
 from django.db import transaction, IntegrityError
-from django.db.models import Count, Avg, F, ExpressionWrapper, DurationField, Subquery, OuterRef
+from django.db.models import Count, F, Subquery, OuterRef, Prefetch
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from rest_framework.views import APIView
@@ -287,6 +287,7 @@ class ComplaintTypeDelete(APIView):
 
 # ---------- Complaint ----------
 
+
 class ComplaintList(APIView):
     permission_classes = [IsAuthenticated, HasModelPermission]
     required_permission = 'complaints.view_complaint'
@@ -295,7 +296,14 @@ class ComplaintList(APIView):
         try:
             user = request.user
 
-            complaints = Complaint.objects.select_related('submitted_by', 'complaint_type', 'office_allocation')
+            complaints = Complaint.objects.select_related(
+                'submitted_by', 'complaint_type', 'office_allocation'
+            ).prefetch_related(
+                Prefetch(
+                    'complaintactionlog_set',
+                    queryset=ComplaintActionLog.objects.order_by('-trs_time'),
+                )
+            )
 
             if user.is_superuser or user.groups.filter(name='Super-Coordinator').exists():
                 pass
