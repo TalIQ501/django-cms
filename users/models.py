@@ -7,7 +7,7 @@ from offices.models import OfficeAllocation
 
 
 class Department(models.Model):
-    name = models.CharField()
+    name = models.CharField(max_length=50)
     status = models.CharField()
     added_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

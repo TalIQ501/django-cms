@@ -6,7 +6,7 @@ from offices.models import OfficeAllocation
 
 # Create your models here.
 class ComplaintCategory(models.Model):
-    name = models.CharField()
+    name = models.CharField(max_length=50)
     active_user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -26,7 +26,7 @@ class ComplaintCategory(models.Model):
 
 
 class ComplaintSubCategory(models.Model):
-    name = models.CharField()
+    name = models.CharField(max_length=50)
     complaint_category = models.ForeignKey(
         ComplaintCategory,
         on_delete=models.PROTECT
@@ -42,7 +42,7 @@ class ComplaintSubCategory(models.Model):
 
 
 class ComplaintType(models.Model):
-    name = models.TextField()
+    name = models.TextField(max_length=50)
     complaint_subcategory = models.ForeignKey(
         ComplaintSubCategory,
         on_delete=models.PROTECT
@@ -70,7 +70,7 @@ class Complaint(models.Model):
         on_delete=models.PROTECT
     )
     date_registered = models.DateTimeField(auto_now_add=True)
-    description = models.CharField()
+    description = models.CharField(max_length=100)
     status = models.CharField()
     priority = models.PositiveSmallIntegerField(
         default=1,
@@ -119,7 +119,7 @@ class ComplaintActionLog(models.Model):
         editable=False
     )
     mark_level = models.IntegerField(editable=False)
-    remarks = models.CharField()
+    remarks = models.CharField(max_length=50)
     order_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -130,12 +130,12 @@ class ComplaintActionLog(models.Model):
         on_delete=models.PROTECT,
         editable=False
     )
-    action = models.CharField(choices=ACTION_CHOICES)
+    action = models.CharField(choices=ACTION_CHOICES, max_length=50)
     trs_time = models.DateTimeField(auto_now_add=True, db_index=True)
 
 
 class Comment(models.Model):
-    comment = models.CharField()
+    comment = models.CharField(max_length=50)
     complaint = models.ForeignKey(
         Complaint,
         on_delete=models.PROTECT
