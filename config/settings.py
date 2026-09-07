@@ -105,6 +105,7 @@ DATABASES = {
             if os.environ.get("ENVIRONMENT") == "prod"
             else {}
         ),
+        'CONN_MAX_AGE': 60
     }
 }
 
