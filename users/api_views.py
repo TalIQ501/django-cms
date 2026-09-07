@@ -71,8 +71,6 @@ class UserTypeList(APIView):
             logger.exception('Failed to retrieve groups')
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
-        
-
 
 class UserList(APIView):
     permission_classes = [IsAuthenticated, HasModelPermission]
@@ -172,8 +170,8 @@ class SimpleLogin(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        username = request.data.get('username')
-        password = request.data.get('password')
+        username = request.data.get('username').strip()
+        password = request.data.get('password').strip()
 
         if not username or not password:
             return Response({"detail": "Username and password are required."}, status=400)
