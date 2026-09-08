@@ -44,9 +44,9 @@ class CompanyCreate(APIView):
                     image_b64, bucket="company-images", path_prefix=f"companies/{request.user.id}"
                 )
                 image_url = get_public_image_url("company-images", path)
-            except Exception:
+            except Exception as e:
                 logger.exception("Failed to upload company image")
-                return Response({"detail": "Image upload failed."}, status=400)
+                return Response({"detail": f"Image upload failed. {e}"}, status=400)
 
         try:
             company = serializer.save(added_by=request.user, image=image_url)
