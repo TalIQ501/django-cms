@@ -46,12 +46,12 @@ class CompanyCreate(APIView):
                 image_url = get_public_image_url("companies_bucket", path)
             except Exception as e:
                 logger.exception("Failed to upload company image")
-                return Response({"detail": f"Image upload failed. {e}"}, status=400)
+                return Response({"detail": f"Image upload failed. {e}"}, status=500)
 
         try:
             company = serializer.save(added_by=request.user, image=image_url)
         except IntegrityError:
-            return Response({"detail": "A company with this data already exists."}, status=400)
+            return Response({"detail": "A company with this data already exists."}, status=409)
         except Exception as e:
             logger.exception("Failed to create company")
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
@@ -84,12 +84,12 @@ class CompanyUpdate(APIView):
                 image_url = get_public_image_url("companies_bucket", path)
             except Exception as e:
                 logger.exception("Failed to upload company image")
-                return Response({"detail": f"Image upload failed. : {e}"}, status=400)
+                return Response({"detail": f"Image upload failed. : {e}"}, status=500)
 
         try:
             serializer.save(image=image_url)
         except IntegrityError:
-            return Response({"detail": "A company with this data already exists."}, status=400)
+            return Response({"detail": "A company with this data already exists."}, status=409)
         except Exception:
             logger.exception("Failed to update company %s", pk)
             return Response({"detail": "Unexpected error occurred."}, status=500)
@@ -110,7 +110,7 @@ class CompanyDelete(APIView):
         try:
             company.delete()
         except IntegrityError:
-            return Response({"detail": "Cannot delete: company is referenced elsewhere."}, status=400)
+            return Response({"detail": "Cannot delete: company is referenced elsewhere."}, status=409)
         except Exception as e:
             logger.exception("Failed to delete company %s", pk)
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)

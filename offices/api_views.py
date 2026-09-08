@@ -63,7 +63,7 @@ class OfficeCreate(APIView):
         try:
             office = serializer.save(added_by=request.user)
         except IntegrityError:
-            return Response({"detail": "An office with this data already exists."}, status=400)
+            return Response({"detail": "An office with this data already exists."}, status=409)
         except Exception as e:
             logger.exception("Failed to create office")
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
@@ -95,7 +95,7 @@ class OfficeUpdate(APIView):
         try:
             serializer.save()
         except IntegrityError:
-            return Response({"detail": "An office with this data already exists."}, status=400)
+            return Response({"detail": "An office with this data already exists."}, status=409)
         except Exception as e:
             logger.exception("Failed to update office %s", pk)
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
@@ -174,7 +174,7 @@ class OfficeAllocationCreate(APIView):
         try:
             allocation = serializer.save(added_by=request.user)
         except IntegrityError:
-            return Response({"detail": "An allocation with this data already exists."}, status=400)
+            return Response({"detail": "An allocation with this data already exists."}, status=409)
         except Exception as e:
             logger.exception("Failed to create office allocation")
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
@@ -199,7 +199,7 @@ class OfficeAllocationUpdate(APIView):
         try:
             serializer.save()
         except IntegrityError:
-            return Response({"detail": "An allocation with this data already exists."}, status=400)
+            return Response({"detail": "An allocation with this data already exists."}, status=409)
         except Exception as e:
             logger.exception("Failed to update office allocation %s", pk)
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
