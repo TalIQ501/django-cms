@@ -492,7 +492,6 @@ class ComplaintActionCreate(APIView):
             return Response(serializer.errors, status=400)
 
         requested_level = request.data.get('mark_level')
-
         if requested_level is not None:
             try:
                 requested_level = int(requested_level)
@@ -501,23 +500,32 @@ class ComplaintActionCreate(APIView):
             if requested_level not in (0, 1, 2, 3, 4, 5):
                 return Response({"detail": "Invalid mark_level."}, status=400)
 
-        try:
-            marked_to = None
-            mark_level = last_log.mark_level
+        action = serializer.validated_data.get('action')
 
-            if last_log.mark_level == 1:
-                if serializer.validated_data['action'] == 'resolved' or requested_level == 0:
-                    mark_level = 0
-                    marked_to = complaint.submitted_by
-                elif requested_level == 2:
-                    manager = User.objects.filter(groups__name='Manager').first()
-                    if manager is None:
-                        return Response({"detail": "No manager available to forward to."}, status=400)
-                    mark_level = 2
-                    marked_to = manager
-                else:
-                    mark_level = 1
-                    marked_to = complaint.submitted_by
+        try:
+            mark_level = last_log.mark_level
+            marked_to = None
+
+            if action == 'resolved' or requested_level == 0:
+                mark_level = 0
+                marked_to = complaint.submitted_by
+
+            elif requested_level == 1:
+                if complaint.complaint_type is None:
+                    return Response({"detail": "Complaint has no type assigned."}, status=400)
+                coordinator = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
+                mark_level = 1
+                marked_to = coordinator
+
+            elif requested_level == 2:
+                manager = User.objects.filter(groups__name='Manager').first()
+                if manager is None:
+                    return Response({"detail": "No manager available to forward to."}, status=400)
+                mark_level = 2
+                marked_to = manager
+
+            else:
+                marked_to = request.user
 
             action_log = serializer.save(
                 marked_by=request.user,
@@ -530,13 +538,9 @@ class ComplaintActionCreate(APIView):
             return Response({"detail": "Could not record action due to a data conflict."}, status=400)
         except Exception as e:
             logger.exception("Failed to create action log for complaint %s", complaint_id)
-            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
+            return Response({"detail": f"Unexpected error occurred. {e}"}, status=500)
 
-        data = ComplaintActionLogSerializer(action_log).data
-
-        data['calc_mark_level'] = requested_level
-
-        return Response(data, status=201)
+        return Response(ComplaintActionLogSerializer(action_log).data, status=201)
 
 
 class ComplaintMarkGet(APIView):
