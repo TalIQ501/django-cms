@@ -28,6 +28,7 @@ class UserTypeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Group
         fields = [
+            'id',
             'name'
         ]
 
