@@ -103,7 +103,10 @@ class ComplaintActionLog(models.Model):
         ('resolved', 'RESOLVED'),
         ('in_progress', 'IN-PROGRESS'),
         ('on_hold', 'ON-HOLD'),
-        ('satisfactory', 'CLOSED/SATISFACTORY')
+        ('satisfactory', 'CLOSED/SATISFACTORY'),
+        ('overdue', 'OVERDUE'),
+        ('forward', 'MARK FORWARD'),
+        ('backward', 'MARK BACKWARD')
     ]
 
     marked_by = models.ForeignKey(
