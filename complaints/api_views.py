@@ -59,7 +59,7 @@ class ComplaintCategoryCreate(APIView):
         try:
             category = serializer.save(added_by=request.user)
         except IntegrityError as i:
-            return Response({"detail": f"A category with this data already exists: {i}"}, status=400)
+            return Response({"detail": f"A category with this data already exists: {i}"}, status=409)
         except Exception as e:
             logger.exception("Failed to create complaint category")
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
@@ -84,7 +84,7 @@ class ComplaintCategoryUpdate(APIView):
         try:
             serializer.save()
         except IntegrityError:
-            return Response({"detail": "A category with this data already exists."}, status=400)
+            return Response({"detail": "A category with this data already exists."}, status=409)
         except Exception as e:
             logger.exception("Failed to update complaint category %s", pk)
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
@@ -105,7 +105,7 @@ class ComplaintCategoryDelete(APIView):
         try:
             category.delete()
         except IntegrityError:
-            return Response({"detail": "Cannot delete: category is referenced elsewhere."}, status=400)
+            return Response({"detail": "Cannot delete: category is referenced elsewhere."}, status=409)
         except Exception as e:
             logger.exception("Failed to delete complaint category %s", pk)
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
@@ -145,7 +145,7 @@ class ComplaintSubCategoryCreate(APIView):
         try:
             subcategory = serializer.save(added_by=request.user)
         except IntegrityError:
-            return Response({"detail": "A subcategory with this data already exists."}, status=400)
+            return Response({"detail": "A subcategory with this data already exists."}, status=409)
         except Exception as e:
             logger.exception("Failed to create complaint subcategory")
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
@@ -170,7 +170,7 @@ class ComplaintSubCategoryUpdate(APIView):
         try:
             serializer.save()
         except IntegrityError:
-            return Response({"detail": "A subcategory with this data already exists."}, status=400)
+            return Response({"detail": "A subcategory with this data already exists."}, status=409)
         except Exception as e:
             logger.exception("Failed to update complaint subcategory %s", pk)
             return Response({"detail": f"Unexpected error occurred. {e}"}, status=500)
@@ -191,7 +191,7 @@ class ComplaintSubCategoryDelete(APIView):
         try:
             subcategory.delete()
         except IntegrityError:
-            return Response({"detail": "Cannot delete: subcategory is referenced elsewhere."}, status=400)
+            return Response({"detail": "Cannot delete: subcategory is referenced elsewhere."}, status=409)
         except Exception as e:
             logger.exception("Failed to delete complaint subcategory %s", pk)
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
@@ -231,7 +231,7 @@ class ComplaintTypeCreate(APIView):
         try:
             complaint_type = serializer.save(added_by=request.user)
         except IntegrityError:
-            return Response({"detail": "A complaint type with this data already exists."}, status=400)
+            return Response({"detail": "A complaint type with this data already exists."}, status=409)
         except Exception as e:
             logger.exception("Failed to create complaint type")
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
@@ -256,8 +256,8 @@ class ComplaintTypeUpdate(APIView):
         try:
             serializer.save()
         except IntegrityError:
-            return Response({"detail": "A complaint type with this data already exists."}, status=400)
-        except Exception:
+            return Response({"detail": "A complaint type with this data already exists."}, status=409)
+        except Exception as e:
             logger.exception("Failed to update complaint type %s", pk)
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
@@ -277,7 +277,7 @@ class ComplaintTypeDelete(APIView):
         try:
             complaint_type.delete()
         except IntegrityError:
-            return Response({"detail": "Cannot delete: complaint type is referenced elsewhere."}, status=400)
+            return Response({"detail": "Cannot delete: complaint type is referenced elsewhere."}, status=409)
         except Exception as e:
             logger.exception("Failed to delete complaint type %s", pk)
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
@@ -366,7 +366,7 @@ class ComplaintCreate(APIView):
                     action='initiated',
                 )
         except IntegrityError:
-            return Response({"detail": "Could not create complaint due to a data conflict."}, status=400)
+            return Response({"detail": "Could not create complaint due to a data conflict."}, status=409)
         except Exception as e:
             logger.exception("Failed to create complaint")
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
@@ -524,7 +524,7 @@ class ComplaintActionCreate(APIView):
             elif requested_level == 2:
                 manager = User.objects.filter(groups__name='Manager').first()
                 if manager is None:
-                    return Response({"detail": "No manager available to forward to."}, status=400)
+                    return Response({"detail": "No manager available to forward to."}, status=424)
                 mark_level = 2
                 marked_to = manager
 
@@ -539,7 +539,7 @@ class ComplaintActionCreate(APIView):
                 mark_level=mark_level,
             )
         except IntegrityError:
-            return Response({"detail": "Could not record action due to a data conflict."}, status=400)
+            return Response({"detail": "Could not record action due to a data conflict."}, status=409)
         except Exception as e:
             logger.exception("Failed to create action log for complaint %s", complaint_id)
             return Response({"detail": f"Unexpected error occurred. {e}"}, status=500)
@@ -593,7 +593,7 @@ class ComplaintMarkGet(APIView):
                 coordinator = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
 
                 if coordinator is None:
-                    return Response({"detail": "No coordinator of category assigned to forward to."}, status=400)
+                    return Response({"detail": "No coordinator of category assigned to forward to."}, status=424)
 
                 marked_user_id = coordinator.id
                 marked_user_displayname = coordinator.username
@@ -602,7 +602,7 @@ class ComplaintMarkGet(APIView):
                 manager = User.objects.filter(groups__name='Manager').first()
                 
                 if manager is None:
-                    return Response({"detail": "No manager available to forward to."}, status=400)
+                    return Response({"detail": "No manager available to forward to."}, status=424)
                 
                 marked_user_id = manager.id
                 marked_user_displayname = manager.username
@@ -655,7 +655,7 @@ class ComplaintMarkCreate(APIView):
         requested_level = request.data.get('mark_level')
 
         if requested_level is None:
-            return Response({"detail": "Mark level not sent."}, status=400)
+            return Response({"detail": "Mark level not provided."}, status=400)
 
         try:
             requested_level = int(requested_level)
@@ -673,7 +673,7 @@ class ComplaintMarkCreate(APIView):
                 mark_level=requested_level,
             )
         except IntegrityError:
-            return Response({"detail": "Could not record action due to a data conflict."}, status=400)
+            return Response({"detail": "Could not record action due to a data conflict."}, status=409)
         except Exception as e:
             logger.exception("Failed to create action log for complaint %s", complaint_id)
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
@@ -691,7 +691,7 @@ class CommentCreate(APIView):
     def post(self, request, complaint_id):
         last_log = ComplaintActionLog.objects.filter(complaint_id=complaint_id).order_by("-trs_time").first()
         if last_log is None:
-            return Response({"detail": "Complaint has no action log yet."}, status=400)
+            return Response({"detail": "Complaint has no action log yet."}, status=409)
 
         serializer = CommentCreateSerializer(data=request.data)
         if not serializer.is_valid():
@@ -700,7 +700,7 @@ class CommentCreate(APIView):
         try:
             comment = serializer.save(made_by=request.user, complaint=last_log.complaint)
         except IntegrityError:
-            return Response({"detail": "Could not create comment due to a data conflict."}, status=400)
+            return Response({"detail": "Could not create comment due to a data conflict."}, status=409)
         except Exception as e:
             logger.exception("Failed to create comment for complaint %s", complaint_id)
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
