@@ -506,7 +506,11 @@ class ComplaintActionCreate(APIView):
             mark_level = last_log.mark_level
             marked_to = None
 
-            if action == 'resolved' or requested_level == 0:
+            if action == 'satisfactory':
+                mark_level = 0
+                marked_to = complaint.submitted_by
+
+            elif action == 'resolved' or requested_level == 0:
                 mark_level = 0
                 marked_to = complaint.submitted_by
 
