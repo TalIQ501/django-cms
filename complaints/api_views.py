@@ -572,10 +572,10 @@ class ComplaintMarkGet(APIView):
             marked_user_displayname = None
             mark_level_displayname = None
 
-            if action == 'on_hold':
+            if action == 'forward':
                 mark_level = mark_level + 1
 
-            elif action == 'in_progress':
+            elif action == 'backward':
                 mark_level = mark_level - 1
             else:
                 return Response({"detail": "Action is invalid."}, status=400)
