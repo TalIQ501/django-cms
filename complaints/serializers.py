@@ -48,10 +48,17 @@ class ComplaintListSerializer(serializers.ModelSerializer):
     office_allocation_displayname = serializers.StringRelatedField(source='office_allocation')
 
     status_current = serializers.SerializerMethodField()
+
+    resolution_time_display = serializers.DateTimeField(
+        source='resolution_time',
+        format='%Y-%m-%d %H:%M %Z',
+        read_only=True
+    )
     
     class Meta:
         model = Complaint
         fields = '__all__'
+        
 
     def get_status_current(self, obj):
         logs = list(obj.complaintactionlog_set.all())
