@@ -1,13 +1,8 @@
 from django.contrib.auth import get_user_model
-from django.db.models import OuterRef, Subquery, F, ExpressionWrapper, DateTimeField
+from django.db.models import OuterRef, Subquery
 from django.db.models.functions import Now
-from django.utils import timezone
 
-from datetime import timedelta
-
-from config.settings import COMPLAINT_ESCALATION_TIME, AUTH_USER_MODEL
-
-from .models import ComplaintActionLog, Complaint
+from .models import ComplaintActionLog
 
 def get_overdue_complaints():
     latest_log_subquery = ComplaintActionLog.objects.filter(
@@ -18,13 +13,8 @@ def get_overdue_complaints():
         id=Subquery(latest_log_subquery.values('id')[:1]),
         mark_level=1,
         action='initiated',
-    ).annotate(
-        deadline=ExpressionWrapper(
-            F('trs_time') + F('complaint__resolution_hours') * timedelta(hours=1),
-            output_field=DateTimeField(),
-        )
-    ).filter(
-        deadline__lte=Now()
+        complaint__resolution_time__lte=Now(),
+        complaint__resolution_time__isnull=False,
     ).select_related('complaint')
 
     return [log.complaint for log in overdue_complaints]
