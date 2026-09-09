@@ -135,6 +135,9 @@ class UserUpdateSerializer(serializers.ModelSerializer):
         active_category_id = validated_data.pop('active_category', None)
         password = validated_data.pop('password', None)
 
+        old_role = instance.groups.first()
+        old_role_name = old_role.name if old_role else None
+
         if password:
             validate_password(password=password, user=instance)
             instance.set_password(password)
@@ -142,12 +145,22 @@ class UserUpdateSerializer(serializers.ModelSerializer):
 
         instance = super().update(instance, validated_data)
 
-        if role_name:
+        if role_name and role_name != old_role_name:
             from django.contrib.auth.models import Group
             group = Group.objects.filter(name=role_name).first()
             if group:
                 instance.groups.clear()
                 instance.groups.add(group)
+
+                # Role is actually changing — clean up whatever was tied to the OLD role
+                if old_role_name == 'Coordinator':
+                    from complaints.models import ComplaintCategory
+                    ComplaintCategory.objects.filter(active_user=instance).update(active_user=None)
+
+                elif old_role_name == 'Initiator':
+                    instance.office_allocation = None
+                    instance.initiator_company = None
+                    instance.save(update_fields=['office_allocation', 'initiator_company'])
 
         if active_category_id is not None:
             from complaints.models import ComplaintCategory
