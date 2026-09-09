@@ -71,15 +71,21 @@ class UserCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = [
-            'username', 
-            'email', 
-            'password', 
+            'username',
+            'email',
+            'password',
             'role',
-            'active_category', 
-            'phone_number', 
+            'active_category',
+            'phone_number',
             'ext_no',
         ]
         extra_kwargs = {'password': {'write_only': True}}
+
+    def validate_username(self, value):
+        value = value.strip().lower()
+        if User.objects.filter(username=value).exists():
+            raise serializers.ValidationError("A user with this username already exists.")
+        return value
 
     def create(self, validated_data):
         role_name = validated_data.pop('role', None)
@@ -117,6 +123,12 @@ class UserUpdateSerializer(serializers.ModelSerializer):
             'initiator_company',
             'active_category',
         ]
+
+    def validate_username(self, value):
+        value = value.strip().lower()
+        if User.objects.filter(username=value).exclude(id=self.instance.id).exists():
+            raise serializers.ValidationError("A user with this username already exists.")
+        return value
 
     def update(self, instance, validated_data):
         role_name = validated_data.pop('role', None)

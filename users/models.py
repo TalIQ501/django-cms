@@ -2,6 +2,7 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.conf import settings
 
+from config.validators import numeric_validator
 from companies.models import Company
 from offices.models import OfficeAllocation
 
@@ -26,7 +27,8 @@ class User(AbstractUser):
     )
     phone_number = models.CharField(
         max_length=20,
-        blank=True
+        blank=True,
+        validators=[numeric_validator],
     )
     department = models.ForeignKey(
         Department,
@@ -47,5 +49,6 @@ class User(AbstractUser):
     )
     ext_no = models.CharField(
         max_length=5,
-        blank=True
+        blank=True,
+        validators=[numeric_validator],
     )
