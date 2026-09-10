@@ -165,7 +165,6 @@ class UserUpdateSerializer(serializers.ModelSerializer):
         if active_category_sent:
             from complaints.models import ComplaintCategory
 
-            # First unassign this user from any previously assigned categories
             ComplaintCategory.objects.filter(active_user=instance).update(active_user=None)
 
             if active_category_id is not None:
