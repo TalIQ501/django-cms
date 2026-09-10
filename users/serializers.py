@@ -107,7 +107,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
 
 class UserUpdateSerializer(serializers.ModelSerializer):
     role = serializers.CharField(write_only=True, required=False)
-    active_category = serializers.IntegerField(write_only=True, required=False)
+    active_category = serializers.IntegerField(write_only=True, required=False, allow_null=True)
     password = serializers.CharField(write_only=True, required=False)
 
     class Meta:
@@ -132,6 +132,7 @@ class UserUpdateSerializer(serializers.ModelSerializer):
 
     def update(self, instance, validated_data):
         role_name = validated_data.pop('role', None)
+        active_category_sent = 'active_category' in validated_data
         active_category_id = validated_data.pop('active_category', None)
         password = validated_data.pop('password', None)
 
@@ -152,7 +153,6 @@ class UserUpdateSerializer(serializers.ModelSerializer):
                 instance.groups.clear()
                 instance.groups.add(group)
 
-                # Role is actually changing — clean up whatever was tied to the OLD role
                 if old_role_name == 'Coordinator':
                     from complaints.models import ComplaintCategory
                     ComplaintCategory.objects.filter(active_user=instance).update(active_user=None)
@@ -162,14 +162,22 @@ class UserUpdateSerializer(serializers.ModelSerializer):
                     instance.initiator_company = None
                     instance.save(update_fields=['office_allocation', 'initiator_company'])
 
-        if active_category_id is not None:
+        if active_category_sent:
             from complaints.models import ComplaintCategory
-            try:
-                category = ComplaintCategory.objects.get(id=active_category_id)
-                category.active_user = instance
-                category.save(update_fields=['active_user'])
-            except ComplaintCategory.DoesNotExist:
-                raise serializers.ValidationError({"active_category": "Invalid category id."})
+
+            # First unassign this user from any previously assigned categories
+            ComplaintCategory.objects.filter(active_user=instance).update(active_user=None)
+
+            if active_category_id is not None:
+                try:
+                    category = ComplaintCategory.objects.get(id=active_category_id)
+                    category.active_user = instance
+                    category.save(update_fields=['active_user'])
+                except ComplaintCategory.DoesNotExist:
+                    raise serializers.ValidationError(
+                        {"active_category": "Invalid category id."}
+                )
+
 
         return instance
 
