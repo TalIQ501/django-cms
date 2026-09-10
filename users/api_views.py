@@ -147,7 +147,7 @@ class UserUpdate(APIView):
 
 class UserDelete(APIView):
     permission_classes = [IsAuthenticated, HasModelPermission]
-    required_permission = 'users.delete_user'  # was 'complaints.delete_complaintcategory' — flagged as a likely bug when this file was first converted
+    required_permission = 'users.delete_user'
 
     def delete(self, request, user_id):
         try:
