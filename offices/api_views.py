@@ -171,13 +171,28 @@ class OfficeAllocationCreate(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
 
+        office_id = serializer.validated_data.get('office')
+        if office_id is None:
+            return Response({"detail": "office is required."}, status=400)
+
+        has_active_allocation = OfficeAllocation.objects.filter(
+            office_id=office_id.id if hasattr(office_id, 'id') else office_id,
+            end_date__isnull=True,
+        ).exists()
+
+        if has_active_allocation:
+            return Response(
+                {"detail": "This office already has an active allocation."},
+                status=400
+            )
+
         try:
             allocation = serializer.save(added_by=request.user)
         except IntegrityError:
-            return Response({"detail": "An allocation with this data already exists."}, status=409)
-        except Exception as e:
+            return Response({"detail": "An allocation with this data already exists."}, status=400)
+        except Exception:
             logger.exception("Failed to create office allocation")
-            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
+            return Response({"detail": "Unexpected error occurred."}, status=500)
 
         return Response(OfficeAllocationListSerializer(allocation).data, status=201)
 
