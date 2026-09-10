@@ -49,13 +49,26 @@ class OfficeAllocation(models.Model):
     )
     end_date = models.DateField(
         null=True,
-        blank=True
+        blank=True,
     )
     added_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT
     )
     trs_time = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['office'],
+                condition=models.Q(end_date__isnull=True),
+                name='unique_active_allocation_per_office',
+            )
+        ]
+
+        indexes = [
+            models.Index(fields=['office', 'end_date']),
+        ]
 
     def __str__(self):
         return f'{self.office} - {self.company}'
