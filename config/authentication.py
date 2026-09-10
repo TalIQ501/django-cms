@@ -8,7 +8,8 @@ class TestingBypassAuthentication(BaseAuthentication):
         if not getattr(settings, 'DISABLE_AUTH', False):
             return None
 
-        test_username = request.headers.get('X-Test-As-User').lower()
+        raw = request.headers.get('X-Test-As-User')
+        test_username = raw.lower() if raw else None
         
         User = get_user_model()
 
