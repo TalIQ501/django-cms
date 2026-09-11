@@ -346,7 +346,7 @@ class ComplaintCreate(APIView):
         except ComplaintCategory.DoesNotExist:
             return Response({"detail": "Invalid complaint category selected."}, status=400)
 
-        if category.active_user is None:
+        if category.active_user is None or category.active_user.status != 'active':
             return Response(
                 {"detail": "This complaint category has no coordinator assigned."},
                 status=424
