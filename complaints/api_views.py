@@ -495,10 +495,10 @@ class ComplaintActionCreate(APIView):
         if requested_level is not None:
             try:
                 requested_level = int(requested_level)
+                if requested_level not in (0, 1, 2, 3, 4, 5):
+                    return Response({"detail": "Invalid mark_level."}, status=400)
             except (TypeError, ValueError):
                 return Response({"detail": "mark_level must be an integer."}, status=400)
-            if requested_level not in (0, 1, 2, 3, 4, 5):
-                return Response({"detail": "Invalid mark_level."}, status=400)
 
         action = serializer.validated_data.get('action')
 
@@ -507,10 +507,14 @@ class ComplaintActionCreate(APIView):
             marked_to = None
 
             if action == 'satisfactory':
+                if mark_level != 0:
+                    return Response({ 'detail': 'Cannot close complaint' }, status=412)
                 mark_level = 0
-                marked_to = complaint.submitted_by
+                marked_to = User.objects.filter(groups__name='System').first()
 
             elif action == 'resolved' or requested_level == 0:
+                if mark_level not in (0, 1):
+                    return Response({ 'detail': 'Cannot resolve complaint' }, status=412)
                 mark_level = 0
                 marked_to = complaint.submitted_by
 
@@ -518,6 +522,8 @@ class ComplaintActionCreate(APIView):
                 if complaint.complaint_type is None:
                     return Response({"detail": "Complaint has no type assigned."}, status=400)
                 coordinator = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
+                if coordinator is None:
+                    return Response({"detail": "No coordinator available to forward to."}, status=424)
                 mark_level = 1
                 marked_to = coordinator
 
@@ -572,11 +578,30 @@ class ComplaintMarkGet(APIView):
             marked_user_displayname = None
             mark_level_displayname = None
 
-            if action == 'on_hold':
-                mark_level = mark_level + 1
+            if action == 'satisfactory':
+                if mark_level != 0:
+                    return Response({"detail": "Cannot close complaint."}, status=412)
+                
+                system_user = User.objects.filter(groups__name='System').first()
 
-            elif action == 'in_progress':
+                if system_user is None:
+                    return Response({"detail": "No system user available to close complaint."}, status=424)
+                marked_user_id = system_user.id
+                marked_user_displayname = system_user.username
+                mark_level_displayname = 'System'
+
+                return Response({
+                    "marked_user": marked_user_id,
+                    "marked_user_displayname": marked_user_displayname,
+                    "mark_level": mark_level,
+                    "mark_level_displayname": mark_level_displayname,
+                    "action": action,
+                })
+            elif action == 'forward':
+                mark_level = mark_level + 1
+            elif action == 'backward':
                 mark_level = mark_level - 1
+
             else:
                 return Response({"detail": "Action is invalid."}, status=400)
 
