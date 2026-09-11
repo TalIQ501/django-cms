@@ -31,10 +31,7 @@ class OfficeList(APIView):
                 office=OuterRef('pk')
             ).order_by('-trs_time')
 
-            offices = Office.objects.select_related('added_by').annotate(
-                current_company_id=Subquery(latest_allocation.values('company')[:1]),
-                current_company_displayname=Subquery(latest_allocation.values('company__name')[:1]),
-            )
+            offices = Office.objects.select_related('added_by', 'company')
 
             if office_no:
                 offices = offices.filter(office_no=office_no)
