@@ -528,14 +528,14 @@ class ComplaintActionCreate(APIView):
                 if complaint.complaint_type is None:
                     return Response({"detail": "Complaint has no type assigned."}, status=400)
                 coordinator = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
-                if coordinator is None:
+                if coordinator is None or coordinator.status != 'active':
                     return Response({"detail": "No coordinator available to forward to."}, status=424)
                 mark_level = 1
                 marked_to = coordinator
 
             elif requested_level == 2:
                 manager = User.objects.filter(groups__name='Manager').first()
-                if manager is None:
+                if manager is None or manager.status != 'active':
                     return Response({"detail": "No manager available to forward to."}, status=424)
                 mark_level = 2
                 marked_to = manager
@@ -586,12 +586,12 @@ class ComplaintMarkGet(APIView):
 
             if action == 'satisfactory':
                 if mark_level != 0:
-                    return Response({"detail": "Cannot close complaint."}, status=412)
+                    return Response({"detail": "Cannot close complaint in current state."}, status=412)
                 
                 system_user = User.objects.filter(groups__name='System').first()
 
                 if system_user is None:
-                    return Response({"detail": "No system user available to close complaint."}, status=424)
+                    return Response({"detail": "System user not created."}, status=424)
                 marked_user_id = system_user.id
                 marked_user_displayname = system_user.username
                 mark_level_displayname = 'System'
@@ -623,8 +623,8 @@ class ComplaintMarkGet(APIView):
             elif mark_level == 1:
                 coordinator = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
 
-                if coordinator is None:
-                    return Response({"detail": "No coordinator of category assigned to forward to."}, status=424)
+                if coordinator is None or coordinator.status != 'active':
+                    return Response({"detail": "Coordinator not avaialable."}, status=424)
 
                 marked_user_id = coordinator.id
                 marked_user_displayname = coordinator.username
@@ -632,8 +632,8 @@ class ComplaintMarkGet(APIView):
             elif mark_level == 2:
                 manager = User.objects.filter(groups__name='Manager').first()
                 
-                if manager is None:
-                    return Response({"detail": "No manager available to forward to."}, status=424)
+                if manager is None or manager.status != 'active':
+                    return Response({"detail": "Manager not available."}, status=424)
                 
                 marked_user_id = manager.id
                 marked_user_displayname = manager.username
