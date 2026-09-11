@@ -66,7 +66,7 @@ class UserListSerializer(serializers.ModelSerializer):
 
 class UserCreateSerializer(serializers.ModelSerializer):
     role = serializers.CharField(write_only=True, required=False)
-    active_category = serializers.IntegerField(write_only=True, required=False)
+    active_category = serializers.IntegerField(write_only=True, required=False, allow_null=True)
 
     class Meta:
         model = User
