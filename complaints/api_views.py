@@ -346,6 +346,12 @@ class ComplaintCreate(APIView):
         except ComplaintCategory.DoesNotExist:
             return Response({"detail": "Invalid complaint category selected."}, status=400)
 
+        if category.active_user is None:
+            return Response(
+                {"detail": "This complaint category has no coordinator assigned."},
+                status=424
+            )
+
         try:
             with transaction.atomic():
                 now = timezone.now()
