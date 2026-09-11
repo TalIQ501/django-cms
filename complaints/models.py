@@ -71,7 +71,6 @@ class Complaint(models.Model):
     )
     date_registered = models.DateTimeField(auto_now_add=True)
     description = models.CharField(max_length=300)
-    status = models.CharField()
     priority = models.PositiveSmallIntegerField(
         default=1,
         choices=PRIORITY_CHOICES

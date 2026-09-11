@@ -19,9 +19,14 @@ class Office(models.Model):
         ('mezzanine', 'Mezzanine Floor'),
     ]
 
+    STATUS_CHOICES = [
+        ('active', 'ACTIVE'),
+        ('inactive', 'INACTIVE')
+    ]
+
     office_no = models.TextField(max_length=20)
     floor_no = models.TextField(choices=FLOOR_CHOICES)
-    office_status = models.TextField()
+    office_status = models.TextField(choices=STATUS_CHOICES)
     office_name = models.TextField(null=True, blank=True, max_length=20)
     added_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

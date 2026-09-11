@@ -7,7 +7,7 @@ class Company(models.Model):
 
     STATUS_CHOICES = [
         ('active', 'ACTIVE'),
-        ('inactive', 'IN-ACTIVE')
+        ('inactive', 'INACTIVE')
     ]
 
     status = models.CharField(

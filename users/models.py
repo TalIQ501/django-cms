@@ -22,8 +22,14 @@ class Department(models.Model):
 
 
 class User(AbstractUser):
+    STATUS_CHOICES = [
+        ('active', 'ACTIVE'),
+        ('inactive', 'INACTIVE')
+    ]
+
     status = models.CharField(
-        default='active'
+        default='active',
+        choices=STATUS_CHOICES
     )
     phone_number = models.CharField(
         max_length=20,
