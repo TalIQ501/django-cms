@@ -78,6 +78,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
             'active_category',
             'phone_number',
             'ext_no',
+            'status',
         ]
         extra_kwargs = {'password': {'write_only': True}}
 
@@ -132,6 +133,7 @@ class UserUpdateSerializer(serializers.ModelSerializer):
             'office_allocation',
             'initiator_company',
             'active_category',
+            'status',
         ]
 
     def validate_username(self, value):
