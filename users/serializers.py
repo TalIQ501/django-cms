@@ -89,6 +89,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         role_name = validated_data.pop('role', None)
+        active_category_id = validated_data.pop('active_category', None)
         password = validated_data.pop('password')
 
         user = User(**validated_data)
@@ -101,6 +102,15 @@ class UserCreateSerializer(serializers.ModelSerializer):
             group = Group.objects.filter(name=role_name).first()
             if group:
                 user.groups.add(group)
+
+        if active_category_id is not None:
+            from complaints.models import ComplaintCategory
+            try:
+                category = ComplaintCategory.objects.get(id=active_category_id)
+                category.active_user = user
+                category.save(update_fields=['active_user'])
+            except ComplaintCategory.DoesNotExist:
+                raise serializers.ValidationError({"active_category": "Invalid category id."})
 
         return user
 
