@@ -6,7 +6,7 @@ from offices.models import OfficeAllocation
 
 # Create your models here.
 class ComplaintCategory(models.Model):
-    name = models.CharField(max_length=50)
+    name = models.CharField(max_length=50, unique=True)
     active_user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -26,7 +26,7 @@ class ComplaintCategory(models.Model):
 
 
 class ComplaintSubCategory(models.Model):
-    name = models.CharField(max_length=50)
+    name = models.CharField(max_length=50, unique=True)
     complaint_category = models.ForeignKey(
         ComplaintCategory,
         on_delete=models.PROTECT
@@ -42,7 +42,7 @@ class ComplaintSubCategory(models.Model):
 
 
 class ComplaintType(models.Model):
-    name = models.TextField(max_length=50)
+    name = models.TextField(max_length=50, unique=True)
     complaint_subcategory = models.ForeignKey(
         ComplaintSubCategory,
         on_delete=models.PROTECT
