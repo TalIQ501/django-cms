@@ -367,7 +367,7 @@ class ComplaintCreate(APIView):
                 ComplaintActionLog.objects.create(
                     complaint=complaint,
                     marked_by=request.user,
-                    marked_to=category.active_user,
+                    marked_to=active_user,
                     mark_level=1,
                     order_by=request.user,
                     action='initiated',
