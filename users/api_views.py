@@ -104,7 +104,7 @@ class UserCreate(APIView):
             with transaction.atomic():
                 user = serializer.save()
 
-                if category_id is not None:
+                if category_id:
                     try:
                         category = ComplaintCategory.objects.get(id=category_id)
                     except ComplaintCategory.DoesNotExist:
