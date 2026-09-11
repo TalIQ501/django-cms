@@ -365,8 +365,8 @@ class ComplaintCreate(APIView):
                     order_by=request.user,
                     action='initiated',
                 )
-        except IntegrityError:
-            return Response({"detail": "Could not create complaint due to a data conflict."}, status=409)
+        except IntegrityError as e:
+            return Response({"detail": f"Could not create complaint due to a data conflict: {e}"}, status=409)
         except Exception as e:
             logger.exception("Failed to create complaint")
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
