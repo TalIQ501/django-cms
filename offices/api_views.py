@@ -27,10 +27,6 @@ class OfficeList(APIView):
             floor_no = request.query_params.get('floor_no')
             office_status = request.query_params.get('office_status')
 
-            latest_allocation = OfficeAllocation.objects.filter(
-                office=OuterRef('pk')
-            ).order_by('-trs_time')
-
             offices = Office.objects.select_related('added_by', 'company')
 
             if office_no:
@@ -74,14 +70,7 @@ class OfficeUpdate(APIView):
 
     def patch(self, request, pk):
         try:
-            latest_allocation = OfficeAllocation.objects.filter(
-                office=OuterRef('pk')
-            ).order_by('-trs_time')
-
-            office = Office.objects.annotate(
-                current_company_id=Subquery(latest_allocation.values('company')[:1]),
-                current_company_displayname=Subquery(latest_allocation.values('company__name')[:1]),
-            ).get(id=pk)
+            office = get_object_or_404(Office, id=pk)
         except Office.DoesNotExist:
             return Response({"detail": "Office not found."}, status=404)
 
