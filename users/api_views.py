@@ -182,7 +182,7 @@ class SimpleLogin(APIView):
             if user is None:
                 return Response({"detail": "Invalid credentials."}, status=401)
 
-            if not user.is_active:
+            if user.status != 'active':
                 return Response({"detail": "Account is inactive."}, status=403)
 
             return Response(UserListSerializer(user).data)

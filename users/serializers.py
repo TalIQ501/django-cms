@@ -47,6 +47,7 @@ class UserListSerializer(serializers.ModelSerializer):
             'email',
             'role',
             'is_active',
+            'status',
             'ext_no',
             'phone_number',
             'initiator_company',
