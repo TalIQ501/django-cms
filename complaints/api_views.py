@@ -346,7 +346,9 @@ class ComplaintCreate(APIView):
         except ComplaintCategory.DoesNotExist:
             return Response({"detail": "Invalid complaint category selected."}, status=400)
 
-        if category.active_user is None or category.active_user.status != 'active':
+        active_user = category.active_user
+
+        if active_user is None or active_user.status != 'active':
             return Response(
                 {"detail": "This complaint category has no coordinator assigned."},
                 status=424
@@ -359,7 +361,6 @@ class ComplaintCreate(APIView):
 
                 complaint = serializer.save(
                     submitted_by=request.user,
-                    status='ACTIVE',
                     resolution_time=now + timedelta(hours=resolution_hours),
                 )
 

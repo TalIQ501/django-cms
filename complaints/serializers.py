@@ -71,7 +71,6 @@ class ComplaintCreateSerializer(serializers.ModelSerializer):
         model = Complaint
         exclude = [
             'submitted_by',
-            'status',
             'resolution_time'
         ]
 
