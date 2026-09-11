@@ -24,6 +24,10 @@ class Office(models.Model):
         ('inactive', 'INACTIVE')
     ]
 
+    company = models.ForeignKey(
+        Company,
+        on_delete=models.PROTECT
+    )
     office_no = models.TextField(max_length=20)
     floor_no = models.TextField(choices=FLOOR_CHOICES)
     office_status = models.TextField(choices=STATUS_CHOICES)
