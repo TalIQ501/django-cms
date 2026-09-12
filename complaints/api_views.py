@@ -348,11 +348,6 @@ class ComplaintCreate(APIView):
 
         active_user = category.active_user
 
-        if active_user is None or active_user.status != 'active':
-            return Response(
-                {"detail": "This complaint category has no coordinator assigned."},
-                status=424
-            )
 
         try:
             with transaction.atomic():
@@ -529,8 +524,8 @@ class ComplaintActionCreate(APIView):
                 if complaint.complaint_type is None:
                     return Response({"detail": "Complaint has no type assigned."}, status=400)
                 coordinator = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
-                if coordinator is None or coordinator.status != 'active':
-                    return Response({"detail": "No coordinator available to forward to."}, status=424)
+                if coordinator is None:
+                    coordinator = marked_to = User.objects.filter(groups__name='System').first()
                 mark_level = 1
                 marked_to = coordinator
 
@@ -624,9 +619,8 @@ class ComplaintMarkGet(APIView):
             elif mark_level == 1:
                 coordinator = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
 
-                if coordinator is None or coordinator.status != 'active':
-                    return Response({"detail": "Coordinator not avaialable."}, status=424)
-
+                if coordinator is None:
+                    coordinator = User.objects.filter(groups__name='System').first()
                 marked_user_id = coordinator.id
                 marked_user_displayname = coordinator.username
                 mark_level_displayname = 'Coordinator'
