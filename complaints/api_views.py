@@ -968,7 +968,6 @@ class DetailedReport(APIView):
                 "pending": status_counts['pending'],
                 "resolved": status_counts['resolved'],
                 "on_hold": status_counts['on_hold'],
-                "by_status": by_status,
                 "by_priority": by_priority,
                 "by_category": by_category,
                 "complaints": complaints_detail,
