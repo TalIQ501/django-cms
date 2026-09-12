@@ -612,6 +612,8 @@ class ComplaintMarkGet(APIView):
             else:
                 return Response({"detail": "Action is invalid."}, status=400)
 
+            if mark_level == 0:
+                return Response({"detail": "Cannot mark Initiator" })
             if mark_level not in (1, 2):
                 return Response({"detail": "Invalid mark level given."}, status=400)
             elif mark_level == 0:
