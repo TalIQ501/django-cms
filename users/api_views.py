@@ -158,7 +158,7 @@ class UserDelete(APIView):
         try:
             user.delete()
         except IntegrityError:
-            return Response({"detail": "Cannot delete: user is referenced elsewhere."}, status=400)
+            return Response({"detail": "Cannot delete: user is referenced elsewhere."}, status=409)
         except Exception as e:
             logger.exception("Failed to delete user %s", user_id)
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
