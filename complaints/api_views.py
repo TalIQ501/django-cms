@@ -641,6 +641,7 @@ class ComplaintMarkGet(APIView):
                 "mark_level": mark_level,
                 "mark_level_displayname": mark_level_displayname,
                 "action": action,
+                "remarks": remarks
             })
 
         except Exception as e:
