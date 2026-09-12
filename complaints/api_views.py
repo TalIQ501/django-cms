@@ -898,7 +898,8 @@ class DetailedReport(APIView):
             )
 
             queryset = base_queryset.filter(id__in=complaint_ids_in_range).select_related(
-                'submitted_by', 'complaint_type'
+                'submitted_by', 'complaint_type',
+                'complaint_type__complaint_subcategory__complaint_category__active_user',
             )
 
             total_complaints = queryset.count()
@@ -925,13 +926,16 @@ class DetailedReport(APIView):
             latest_action_by_complaint = {row['complaint_id']: row['action'] for row in latest_actions}
 
             status_counts = {'resolved': 0, 'on_hold': 0, 'pending': 0}
+
+            def resolve_status(action):
+                if action in ('resolved', 'satisfactory'):
+                    return 'resolved'
+                if action == 'on_hold':
+                    return 'on_hold'
+                return 'pending'
+
             for action in latest_action_by_complaint.values():
-                if action == 'resolved' or action == 'satisfactory':
-                    status_counts['resolved'] += 1
-                elif action == 'on_hold':
-                    status_counts['on_hold'] += 1
-                else:
-                    status_counts['pending'] += 1
+                status_counts[resolve_status(action)] += 1
 
             complaints_detail = []
             for complaint in queryset.order_by('-date_registered'):
@@ -940,6 +944,16 @@ class DetailedReport(APIView):
                     .select_related('marked_by', 'marked_to')
                     .order_by('-trs_time')
                 )
+
+                coordinator = None
+                if complaint.complaint_type:
+                    coordinator_user = (
+                        complaint.complaint_type.complaint_subcategory.complaint_category.active_user
+                    )
+                    coordinator = coordinator_user.username if coordinator_user else None
+
+                latest_action = latest_action_by_complaint.get(complaint.id)
+
                 complaints_detail.append({
                     "id": complaint.id,
                     "description": complaint.description,
@@ -947,6 +961,8 @@ class DetailedReport(APIView):
                     "date_registered": complaint.date_registered,
                     "submitted_by": complaint.submitted_by.username if complaint.submitted_by else None,
                     "complaint_type": complaint.complaint_type.name if complaint.complaint_type else None,
+                    "status": resolve_status(latest_action),
+                    "coordinator": coordinator,
                     "history": [
                         {
                             "action": log.action,
@@ -959,7 +975,7 @@ class DetailedReport(APIView):
                         for log in history
                     ],
                 })
-            
+
             return Response({
                 "period": {"start_date": start_date_str, "end_date": end_date_str},
                 "total_complaints": total_complaints,
@@ -971,9 +987,9 @@ class DetailedReport(APIView):
                 "complaints": complaints_detail,
             })
 
-        except Exception as e:
+        except Exception:
             logger.exception("Failed to generate complaint report")
-            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
+            return Response({"detail": "Unexpected error occurred."}, status=500)
 
 
 class CompanyWiseReport(APIView):
