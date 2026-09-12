@@ -889,9 +889,8 @@ class DetailedReport(APIView):
                 base_queryset = Complaint.objects.all()
             elif user.groups.filter(name='Manager').exists():
                 base_queryset = Complaint.objects.filter(
-                    Q(submitted_by=user)
-                    | Q(actionlog__marked_by=user)
-                    | Q(actionlog__marked_to=user)
+                    Q(complaintactionlog__marked_by=user)
+                    | Q(complaintactionlog__marked_to=user)
                 ).distinct()
             elif user.groups.filter(name='Coordinator').exists():
                 base_queryset = Complaint.objects.filter(
