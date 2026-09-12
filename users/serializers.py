@@ -1,9 +1,11 @@
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.models import Group
+from django.db import transaction
 
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
+from complaints.utils import reassign_complaints
 from .models import User
 
 
@@ -108,10 +110,14 @@ class UserCreateSerializer(serializers.ModelSerializer):
             from complaints.models import ComplaintCategory
             try:
                 category = ComplaintCategory.objects.get(id=active_category_id)
-                category.active_user = user
-                category.save(update_fields=['active_user'])
             except ComplaintCategory.DoesNotExist:
                 raise serializers.ValidationError({"active_category": "Invalid category id."})
+
+            with transaction.atomic():
+                category.active_user = user
+                reassign_complaints(user, category)
+                category.save(update_fields=['active_user'])
+                
 
         return user
 
@@ -142,55 +148,55 @@ class UserUpdateSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("A user with this username already exists.")
         return value
 
-    def update(self, instance, validated_data):
+    def update(self, user, validated_data):
         role_name = validated_data.pop('role', None)
         active_category_sent = 'active_category' in validated_data
         active_category_id = validated_data.pop('active_category', None)
         password = validated_data.pop('password', None)
 
-        old_role = instance.groups.first()
+        old_role = user.groups.first()
         old_role_name = old_role.name if old_role else None
 
         if password:
-            validate_password(password=password, user=instance)
-            instance.set_password(password)
-            instance.save(update_fields=['password'])
+            validate_password(password=password, user=user)
+            user.set_password(password)
+            user.save(update_fields=['password'])
 
-        instance = super().update(instance, validated_data)
+        user = super().update(user, validated_data)
 
         if role_name and role_name != old_role_name:
             from django.contrib.auth.models import Group
             group = Group.objects.filter(name=role_name).first()
             if group:
-                instance.groups.clear()
-                instance.groups.add(group)
+                user.groups.clear()
+                user.groups.add(group)
 
                 if old_role_name == 'Coordinator':
                     from complaints.models import ComplaintCategory
-                    ComplaintCategory.objects.filter(active_user=instance).update(active_user=None)
+                    ComplaintCategory.objects.filter(active_user=user).update(active_user=None)
 
                 elif old_role_name == 'Initiator':
-                    instance.office_allocation = None
-                    instance.initiator_company = None
-                    instance.save(update_fields=['office_allocation', 'initiator_company'])
+                    user.office_allocation = None
+                    user.initiator_company = None
+                    user.save(update_fields=['office_allocation', 'initiator_company'])
 
         if active_category_sent:
             from complaints.models import ComplaintCategory
 
-            ComplaintCategory.objects.filter(active_user=instance).update(active_user=None)
+            ComplaintCategory.objects.filter(active_user=user).update(active_user=None)
 
             if active_category_id is not None:
                 try:
                     category = ComplaintCategory.objects.get(id=active_category_id)
-                    category.active_user = instance
+                    category.active_user = user
+                    reassign_complaints(user, category)
                     category.save(update_fields=['active_user'])
                 except ComplaintCategory.DoesNotExist:
                     raise serializers.ValidationError(
                         {"active_category": "Invalid category id."}
                 )
 
-
-        return instance
+        return user
 
 
 class ChangePasswordRequestSerializer(serializers.Serializer):

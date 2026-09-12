@@ -11,8 +11,6 @@ from .models import (
 
 
 class ComplaintCategorySerializer(serializers.ModelSerializer):
-    # active_user_displayname = serializers.StringRelatedField(source='active_user', read_only=True)
-
     class Meta:
         model = ComplaintCategory
         exclude = [
@@ -63,6 +61,7 @@ class ComplaintListSerializer(serializers.ModelSerializer):
     def get_status_current(self, obj):
         logs = list(obj.complaintactionlog_set.all())
         return logs[0].action if logs else None
+
 
 class ComplaintCreateSerializer(serializers.ModelSerializer):
     category_id = serializers.IntegerField(write_only=True, required=True)

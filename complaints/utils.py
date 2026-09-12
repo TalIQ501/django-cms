@@ -1,7 +1,8 @@
 from django.utils.safestring import mark_safe
 from django.template.loader import render_to_string
+from django.db.models import OuterRef, Subquery
 
-from .models import ComplaintActionLog
+from complaints.models import Complaint, ComplaintActionLog
 
 def complaint_table_actions(details_url, logs_url):
     return mark_safe(render_to_string("partials/complaint_table_actions.html", {
@@ -15,13 +16,10 @@ def compute_is_actor(user, complaint, last_log):
     is_admin = user.groups.filter(name="Admin").exists()
     is_initiator = user.groups.filter(name="Initiator").exists()
 
-    is_marked = ComplaintActionLog.objects.filter(
-        complaint=complaint, marked_to=user
-    ).order_by("-trs_time").first()
 
     return (
         last_log is not None
-        and is_marked
+        and last_log.marked_to_id == user.id
         and (
             (last_log.mark_level == 1 and is_coordinator)
             or (last_log.mark_level == 2 and is_manager)
@@ -29,3 +27,29 @@ def compute_is_actor(user, complaint, last_log):
             or (last_log.mark_level == 0 and is_initiator)
         )
     )
+
+
+def reassign_complaints(user, category):
+    latest_mark_level = ComplaintActionLog.objects.filter(
+        complaint=OuterRef('pk')
+    ).order_by('-trs_time', '-pk').values('mark_level')[:1]
+
+    complaints = Complaint.objects.filter(
+        complaint_type__complaint_subcategory__complaint_category=category
+    ).annotate(
+        latest_mark_level=Subquery(latest_mark_level)
+    ).filter(latest_mark_level=1)
+
+    new_logs = [
+        ComplaintActionLog(
+            complaint=complaint,
+            marked_by=user,
+            marked_to=user,
+            mark_level=1,
+            order_by=user,
+            action='on_hold',
+        )
+        for complaint in complaints
+    ]
+
+    return ComplaintActionLog.objects.bulk_create(new_logs)
