@@ -600,9 +600,9 @@ class ComplaintMarkGet(APIView):
                     "mark_level_displayname": mark_level_displayname,
                     "action": action,
                 })
-            elif action == 'forward':
+            elif action == 'on_hold':
                 mark_level = mark_level + 1
-            elif action == 'backward':
+            elif action == 'in_progress':
                 mark_level = mark_level - 1
 
             else:
