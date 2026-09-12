@@ -640,8 +640,7 @@ class ComplaintMarkGet(APIView):
                 "marked_user_displayname": marked_user_displayname,
                 "mark_level": mark_level,
                 "mark_level_displayname": mark_level_displayname,
-                "action": action,
-                "remarks": remarks
+                "action": action
             })
 
         except Exception as e:
@@ -699,7 +698,6 @@ class ComplaintMarkCreate(APIView):
                 complaint=complaint,
                 marked_to=marked_to,
                 mark_level=requested_level,
-                remarks=request.remarks
             )
         except IntegrityError:
             return Response({"detail": "Could not record action due to a data conflict."}, status=409)
