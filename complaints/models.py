@@ -9,7 +9,6 @@ class ComplaintCategory(models.Model):
     name = models.CharField(max_length=50, unique=True)
     active_user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.PROTECT,
         related_name='complaint_category_active_user',
         null=True,
         blank=True
