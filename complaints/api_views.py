@@ -1,6 +1,6 @@
 from django.shortcuts import get_object_or_404
 from django.db import transaction, IntegrityError
-from django.db.models import Count, F, Subquery, OuterRef, Prefetch
+from django.db.models import Count, F, Subquery, OuterRef, Prefetch, Q
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from rest_framework.views import APIView
@@ -885,8 +885,14 @@ class DetailedReport(APIView):
             end_dt = datetime.combine(end_date, time.max)
 
             user = request.user
-            if user.is_superuser:
+            if user.is_superuser or user.groups.filter(name='Super-Coordinator').exists():
                 base_queryset = Complaint.objects.all()
+            elif user.groups.filter(name='Manager').exists():
+                base_queryset = Complaint.objects.filter(
+                    Q(submitted_by=user)
+                    | Q(actionlog__marked_by=user)
+                    | Q(actionlog__marked_to=user)
+                ).distinct()
             elif user.groups.filter(name='Coordinator').exists():
                 base_queryset = Complaint.objects.filter(
                     complaint_type__complaint_subcategory__complaint_category__active_user=user
