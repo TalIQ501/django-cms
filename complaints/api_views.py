@@ -308,13 +308,11 @@ class ComplaintList(APIView):
             if user.is_superuser or user.groups.filter(name='Super-Coordinator').exists():
                 pass
             elif user.groups.filter(name='Manager').exists():
-                latest_log_marked_to = ComplaintActionLog.objects.filter(
-                    complaint=OuterRef('pk')
-                ).order_by('-trs_time').values('marked_to_id')[:1]
-
-                complaints = complaints.annotate(
-                    current_marked_to=Subquery(latest_log_marked_to)
-                ).filter(current_marked_to=user.id)
+                base_queryset = Complaint.objects.filter(
+                    Q(submitted_by=user)
+                    | Q(actionlog__marked_by=user)
+                    | Q(actionlog__marked_to=user)
+                ).distinct()
             elif user.groups.filter(name='Coordinator').exists():
                 complaints = complaints.filter(
                     complaint_type__complaint_subcategory__complaint_category__active_user=user
