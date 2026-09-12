@@ -944,7 +944,6 @@ class DetailedReport(APIView):
                 complaints_detail.append({
                     "id": complaint.id,
                     "description": complaint.description,
-                    "status": latest_action_by_complaint.get(complaint.id, complaint.status),  # ← changed
                     "priority": complaint.priority,
                     "date_registered": complaint.date_registered,
                     "submitted_by": complaint.submitted_by.username if complaint.submitted_by else None,
