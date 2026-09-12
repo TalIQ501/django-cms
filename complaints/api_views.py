@@ -435,7 +435,7 @@ class ComplaintDetail(APIView):
 
             data = ComplaintListSerializer(complaint).data
             data['is_actor'] = is_actor
-            data['assigned_to'] = last_log.marked_to
+            data['assigned_to'] = last_log.marked_to.username
             return Response(data)
         except Exception as e:
             logger.exception("Failed to fetch complaint detail %s", complaint_id)
