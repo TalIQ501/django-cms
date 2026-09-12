@@ -106,6 +106,11 @@ class UserCreateSerializer(serializers.ModelSerializer):
             if group:
                 user.groups.add(group)
 
+            if role_name == 'Manager':
+                manager = User.objects.filter(groups__name='Manager').first()
+                if manager is not None:
+                    raise serializers.ValidationError({"role_name": "Manager already assigned"})
+
         if active_category_id is not None:
             from complaints.models import ComplaintCategory
             try:
