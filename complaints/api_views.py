@@ -904,9 +904,6 @@ class DetailedReport(APIView):
 
             total_complaints = queryset.count()
 
-            by_status = list(
-                queryset.values('status').annotate(count=Count('id')).order_by('-count')
-            )
             by_priority = list(
                 queryset.values('priority').annotate(count=Count('id')).order_by('priority')
             )
