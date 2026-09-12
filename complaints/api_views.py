@@ -885,12 +885,8 @@ class DetailedReport(APIView):
             end_dt = datetime.combine(end_date, time.max)
 
             user = request.user
-            if user.is_superuser or user.groups.filter(name='Super-Coordinator').exists():
+            if user.is_superuser:
                 base_queryset = Complaint.objects.all()
-            elif user.groups.filter(name='Manager').exists():
-                base_queryset = Complaint.objects.filter(
-                    complaint_type__complaint_subcategory__complaint_category__active_user=user
-                )
             elif user.groups.filter(name='Coordinator').exists():
                 base_queryset = Complaint.objects.filter(
                     complaint_type__complaint_subcategory__complaint_category__active_user=user
