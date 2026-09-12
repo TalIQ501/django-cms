@@ -3,6 +3,7 @@ from django.conf import settings
 
 from config.validators import numeric_validator
 from offices.models import OfficeAllocation
+from django.core.validators import MinValueValidator
 
 # Create your models here.
 class ComplaintCategory(models.Model):
@@ -47,7 +48,7 @@ class ComplaintType(models.Model):
         ComplaintSubCategory,
         on_delete=models.PROTECT
     )
-    time_to_complete = models.IntegerField()
+    time_to_complete = models.IntegerField(validators=[MinValueValidator(1)])
     added_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT
