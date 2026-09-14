@@ -184,6 +184,8 @@ class SimpleLogin(APIView):
 
             if user.status != 'active':
                 return Response({"detail": "Account is inactive."}, status=403)
+            elif user.intiator_company and user.initator_company.status != 'active':
+                return Response({"detail": "Company is inactive."}, status=403)
 
             return Response(UserListSerializer(user).data)
         except Exception as e:
