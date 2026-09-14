@@ -303,7 +303,7 @@ class ComplaintList(APIView):
                     'complaintactionlog_set',
                     queryset=ComplaintActionLog.objects.order_by('-trs_time'),
                 )
-            )
+            ).order_by('-trs_time')
 
             if user.is_superuser or user.groups.filter(name='Super-Coordinator').exists():
                 pass
