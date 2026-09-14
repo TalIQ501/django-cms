@@ -420,7 +420,7 @@ class ComplaintDetail(APIView):
         try:
             complaint = get_object_or_404(Complaint, id=complaint_id)
         except Exception:
-            return Response({"detail": "Complaint not found."}, status=409)
+            return Response({"detail": "Complaint not found."}, status=404)
 
         try:
             last_log = ComplaintActionLog.objects.filter(complaint=complaint).order_by("-trs_time").first()
@@ -432,7 +432,7 @@ class ComplaintDetail(APIView):
 
             data = ComplaintListSerializer(complaint).data
             data['is_actor'] = is_actor
-            data['assigned_to'] = last_log.marked_to.username
+            data['assigned_to'] = complaint.complaint_type.complaint_subcategory.complaint_category.active_user.username
             return Response(data)
         except Exception as e:
             logger.exception("Failed to fetch complaint detail %s", complaint_id)
