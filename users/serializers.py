@@ -20,6 +20,13 @@ class ApiTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     def validate(self, attrs):
         data = super().validate(attrs)
+
+        if self.user.status != 'active':
+            raise serializers.ValidationError({"detail": "Account is inactive."})
+
+        if self.user.initiator_company and self.user.initiator_company.status != 'active':
+            raise serializers.ValidationError({"detail": "Company is inactive."})
+
         group = self.user.groups.first()
         data['username'] = self.user.username
         data['role'] = group.name if group else None
