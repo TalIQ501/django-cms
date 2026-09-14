@@ -57,7 +57,7 @@ class LogoutView(APIView):
         except KeyError:
             return Response({"detail": "Refresh token is required."}, status=400)
         except Exception:
-            return Response({"detail": "Invalid or expired refresh token."}, status=400)
+            return Response({"detail": "Invalid or expired refresh token."}, status=401)
 
 
 class UserTypeList(APIView):
@@ -184,7 +184,7 @@ class SimpleLogin(APIView):
 
             if user.status != 'active':
                 return Response({"detail": "Account is inactive."}, status=403)
-            elif user.intiator_company and user.initator_company.status != 'active':
+            elif user.initiator_company and user.initiator_company.status != 'active':
                 return Response({"detail": "Company is inactive."}, status=403)
 
             return Response(UserListSerializer(user).data)
