@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django_tables2',
     'rest_framework',
+    'rest_framework_simplejwt.token_blacklist',
     'users',
     'companies',
     'offices',
