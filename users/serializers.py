@@ -10,14 +10,6 @@ from .models import User
 
 
 class ApiTokenObtainPairSerializer(TokenObtainPairSerializer):
-    @classmethod
-    def get_token(cls, user):
-        token = super().get_token(user)
-        token['username'] = user.username
-        group = user.groups.first()
-        token['role'] = group.name if group else None
-        return token
-
     def validate(self, attrs):
         data = super().validate(attrs)
 
