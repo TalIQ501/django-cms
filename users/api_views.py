@@ -34,15 +34,10 @@ class IdentityView(APIView):
 
     def get(self, request):
         try:
-            group = request.user.groups.first()
-            return Response({
-                'username': request.user.username,
-                'role': group.name if group else None,
-                'id': request.user.id,
-            })
-        except Exception:
+            return Response(UserListSerializer(request.user).data)
+        except Exception as e:
             logger.exception("Failed to fetch identity for user %s", request.user.id)
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
 
 class LogoutView(APIView):
