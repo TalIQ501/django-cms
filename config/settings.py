@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 import os
 
 from pathlib import Path
+from datetime import timedelta
 
 if os.path.exists(".env"):
     from dotenv import load_dotenv
@@ -134,6 +135,15 @@ AUTH_PASSWORD_VALIDATORS = [
 LOGIN_URL = 'users:login'
 
 LOGIN_REDIRECT_URL = 'users:dashboard'
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+    'ALGORITHM': 'HS256',
+    'SIGNING_KEY': SECRET_KEY,
+}
 
 
 # Internationalization
