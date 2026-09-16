@@ -203,7 +203,7 @@ class ComplaintSubCategoryDelete(APIView):
 
 class ComplaintTypeList(APIView):
     permission_classes = [IsAuthenticated, HasModelPermission]
-    required_permission = 'complaints.view_complaint_type'
+    required_permission = 'complaints.view_complainttype'
 
     def get(self, request):
         try:
