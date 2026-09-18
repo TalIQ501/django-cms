@@ -77,7 +77,7 @@ class UserList(APIView):
                 'initiator_company', 'office_allocation'
             ).prefetch_related(
                 'groups', 'complaint_category_active_user'
-            ).all().order_by('role')
+            ).all()
             return Response(UserListSerializer(users, many=True).data)
         except Exception as e:
             logger.exception("Failed to list users")
