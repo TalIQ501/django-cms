@@ -349,6 +349,9 @@ class ComplaintCreate(APIView):
 
         active_user = category.active_user
 
+        if active_user is None:
+            active_user = User.objects.filter(groups__name='System').first()
+
 
         try:
             with transaction.atomic():
