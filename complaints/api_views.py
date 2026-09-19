@@ -336,6 +336,7 @@ class ComplaintCreate(APIView):
     required_permission = 'complaints.add_complaint'
 
     def post(self, request):
+        data = request.data
         serializer = ComplaintCreateSerializer(data=data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
@@ -349,7 +350,6 @@ class ComplaintCreate(APIView):
 
         active_user = category.active_user
 
-        data = request.data
 
         if active_user is None:
             active_user = User.objects.filter(groups__name='System').first()
