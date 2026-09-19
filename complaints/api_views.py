@@ -353,9 +353,6 @@ class ComplaintCreate(APIView):
         if active_user is None:
             active_user = User.objects.filter(groups__name='System').first()
 
-            if active_user is None:
-                return Response({"detail": "Something is wrong"}, status=500)
-
 
         try:
             with transaction.atomic():
