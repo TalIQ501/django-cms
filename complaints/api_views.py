@@ -346,10 +346,10 @@ class ComplaintCreate(APIView):
         active_user = category.active_user
 
         data = request.data
-        
+
         if active_user is None:
             active_user = User.objects.filter(groups__name='System').first()
-            data['active_user']
+            data['active_user'] = active_user
 
         
         serializer = ComplaintCreateSerializer(data=data)
