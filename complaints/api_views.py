@@ -336,6 +336,10 @@ class ComplaintCreate(APIView):
     required_permission = 'complaints.add_complaint'
 
     def post(self, request):
+        serializer = ComplaintCreateSerializer(data=data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=400)
+        
         category_id = serializer.validated_data.pop('category_id')
 
         try:
@@ -348,13 +352,9 @@ class ComplaintCreate(APIView):
         data = request.data
 
         if active_user is None:
-            system_user = User.objects.filter(groups__name='System').first()
-            data['marked_to'] = system_user
+            active_user = User.objects.filter(groups__name='System').first()
+            data['marked_to'] = active_user
 
-        
-        serializer = ComplaintCreateSerializer(data=data)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=400)
 
         try:
             with transaction.atomic():
