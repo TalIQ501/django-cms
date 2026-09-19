@@ -40,7 +40,7 @@ class ComplaintCategoryList(APIView):
 
     def get(self, request):
         try:
-            categories = ComplaintCategory.objects.select_related('active_user')
+            categories = ComplaintCategory.objects.select_related('active_user').order_by('name')
             return Response(ComplaintCategorySerializer(categories, many=True).data)
         except Exception as e:
             logger.exception("Failed to list complaint categories")
@@ -127,6 +127,8 @@ class ComplaintSubCategoryList(APIView):
             if categories:
                 subcategories = subcategories.filter(complaint_category__in=categories)
 
+            subcategories.order_by('complaint_category', 'name')
+
             return Response(ComplaintSubCategorySerializer(subcategories, many=True).data)
         except Exception as e:
             logger.exception("Failed to list complaint subcategories")
@@ -212,6 +214,8 @@ class ComplaintTypeList(APIView):
             types = ComplaintType.objects.select_related('complaint_subcategory')
             if subcategories:
                 types = types.filter(complaint_subcategory__in=subcategories)
+
+            types.order_by('complaint_subcategory', 'name')
 
             return Response(ComplaintTypeSerializer(types, many=True).data)
         except Exception as e:
@@ -418,25 +422,37 @@ class ComplaintDetail(APIView):
 
     def get(self, request, complaint_id):
         try:
-            complaint = get_object_or_404(Complaint, id=complaint_id)
+            complaint = get_object_or_404(
+                Complaint.objects.select_related(
+                    'complaint_type__complaint_subcategory__complaint_category__active_user',
+                ),
+                id=complaint_id,
+            )
         except Exception:
             return Response({"detail": "Complaint not found."}, status=404)
 
         try:
-            last_log = ComplaintActionLog.objects.filter(complaint=complaint).order_by("-trs_time").first()
+            last_log = ComplaintActionLog.objects.filter(
+                complaint=complaint
+            ).select_related('marked_to').order_by("-trs_time").first()
 
             if last_log is None:
                 return Response({"detail": "No logs for complaint found"}, status=404)
 
             is_actor = compute_is_actor(request.user, complaint, last_log)
 
+            active_user = None
+            if complaint.complaint_type:
+                active_user = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
+
             data = ComplaintListSerializer(complaint).data
             data['is_actor'] = is_actor
-            data['assigned_to'] = complaint.complaint_type.complaint_subcategory.complaint_category.active_user.username
+            data['assigned_to'] = active_user.username if active_user else None
+
             return Response(data)
-        except Exception as e:
+        except Exception:
             logger.exception("Failed to fetch complaint detail %s", complaint_id)
-            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
+            return Response({"detail": "Unexpected error occurred."}, status=500)
 
 
 class ComplaintHistoryList(APIView):
