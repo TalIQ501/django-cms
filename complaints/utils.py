@@ -2,7 +2,9 @@ from django.utils.safestring import mark_safe
 from django.template.loader import render_to_string
 from django.db.models import OuterRef, Subquery
 
-from complaints.models import Complaint, ComplaintActionLog
+from .models import Complaint, ComplaintActionLog
+from users.models import User
+
 
 def complaint_table_actions(details_url, logs_url):
     return mark_safe(render_to_string("partials/complaint_table_actions.html", {
@@ -40,10 +42,15 @@ def reassign_complaints(user, category):
         latest_mark_level=Subquery(latest_mark_level)
     ).filter(latest_mark_level=1)
 
+    system_user = User.objects.filter(groups__name='System').first()
+
+    if system_user is None:
+        system_user = user
+
     new_logs = [
         ComplaintActionLog(
             complaint=complaint,
-            marked_by=user,
+            marked_by=system_user,
             marked_to=user,
             mark_level=1,
             order_by=user,
