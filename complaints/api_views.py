@@ -370,6 +370,7 @@ class ComplaintCreate(APIView):
                     mark_level=1,
                     order_by=request.user,
                     action='initiated',
+                    remarks='Complaint registered'
                 )
         except IntegrityError as e:
             return Response({"detail": f"Could not create complaint due to a data conflict: {e}"}, status=409)
