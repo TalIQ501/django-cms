@@ -353,7 +353,6 @@ class ComplaintCreate(APIView):
         if active_user is None:
             active_user = User.objects.filter(groups__name='System').first()
 
-
         try:
             with transaction.atomic():
                 now = timezone.now()
