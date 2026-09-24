@@ -54,7 +54,7 @@ def reassign_complaints(user, category):
             marked_to=user,
             mark_level=1,
             order_by=user,
-            action='reassign',
+            action='on_hold',
             remarks=f'Reassigned to {user.username}'
         )
         for complaint in complaints
