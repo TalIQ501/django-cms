@@ -609,12 +609,12 @@ class ComplaintMarkGet(APIView):
                 if mark_level != 0:
                     return Response({"detail": "Cannot close complaint in current state."}, status=412)
                 
-                system_user = User.objects.filter(groups__name='System').first()
+                marked_user = User.objects.filter(groups__name='System').first()
 
-                if system_user is None:
+                if marked_user is None:
                     return Response({"detail": "System user not created."}, status=424)
-                marked_user_id = system_user.id
-                marked_user_displayname = system_user.username
+                marked_user_id = marked_user.id
+                marked_user_displayname = marked_user.username
                 mark_level_displayname = 'System'
 
                 return Response({
@@ -624,10 +624,11 @@ class ComplaintMarkGet(APIView):
                     "mark_level_displayname": mark_level_displayname,
                     "action": action,
                 })
-            elif action == 'on_hold':
+            elif action == 'on_hold' or action == 'unsatisfactory':
                 mark_level = mark_level + 1
             elif action == 'in_progress':
                 mark_level = mark_level - 1
+                
 
             else:
                 return Response({"detail": "Action is invalid."}, status=400)
@@ -637,11 +638,15 @@ class ComplaintMarkGet(APIView):
             if mark_level not in (1, 2):
                 return Response({"detail": "Invalid mark level given."}, status=400)
             elif mark_level == 0:
-                submitted_by = complaint.submitted_by
+                if action == 'satisfactory':
+                    marked_user = User.objects.filter(groups__name='System').first()
+                    mark_level_displayname = 'Complaint Closed'
+                else:
+                    marked_user = complaint.submitted_by
+                    mark_level_displayname = 'Initiator'
 
-                marked_user_id = submitted_by.id
-                marked_user_displayname = submitted_by.username
-                mark_level_displayname = 'Initiator'
+                marked_user_id = marked_user.id
+                marked_user_displayname = marked_user.username
 
             elif mark_level == 1:
                 coordinator = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
