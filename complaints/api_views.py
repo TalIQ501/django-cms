@@ -615,7 +615,7 @@ class ComplaintMarkGet(APIView):
                     return Response({"detail": "System user not created."}, status=424)
                 marked_user_id = marked_user.id
                 marked_user_displayname = marked_user.username
-                mark_level_displayname = 'System'
+                mark_level_displayname = 'Complaint Closed'
 
                 return Response({
                     "marked_user": marked_user_id,
@@ -638,12 +638,8 @@ class ComplaintMarkGet(APIView):
             if mark_level not in (1, 2):
                 return Response({"detail": "Invalid mark level given."}, status=400)
             elif mark_level == 0:
-                if action == 'satisfactory':
-                    marked_user = User.objects.filter(groups__name='System').first()
-                    mark_level_displayname = 'Complaint Closed'
-                else:
-                    marked_user = complaint.submitted_by
-                    mark_level_displayname = 'Initiator'
+                marked_user = complaint.submitted_by
+                mark_level_displayname = 'Initiator'
 
                 marked_user_id = marked_user.id
                 marked_user_displayname = marked_user.username
