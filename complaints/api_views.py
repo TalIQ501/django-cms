@@ -1097,6 +1097,6 @@ class CompanyWiseReport(APIView):
                 "by_company_and_status": by_company_and_status,
             })
 
-        except Exception:
+        except Exception as e:
             logger.exception("Failed to generate company-wise report")
-            return Response({"detail": "Unexpected error occurred."}, status=500)
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
