@@ -532,11 +532,12 @@ class ComplaintActionCreate(APIView):
                 mark_level = 0
                 marked_to = User.objects.filter(groups__name='System').first()
 
+
             elif action == 'resolved':
                 mark_level = 0
                 marked_to = complaint.submitted_by
-                
-            elif requested_level == 1:
+
+            elif requested_level == 1 or action == 'unsatisfactory':
                 if complaint.complaint_type is None:
                     return Response({"detail": "Complaint has no type assigned."}, status=400)
                 coordinator = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
