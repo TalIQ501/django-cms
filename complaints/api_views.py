@@ -515,7 +515,7 @@ class ComplaintActionCreate(APIView):
         if requested_level is not None:
             try:
                 requested_level = int(requested_level)
-                if requested_level not in (0, 1, 2, 3, 4, 5):
+                if requested_level not in (0, 1, 2):
                     return Response({"detail": "Invalid mark_level."}, status=400)
             except (TypeError, ValueError):
                 return Response({"detail": "mark_level must be an integer."}, status=400)
@@ -540,8 +540,7 @@ class ComplaintActionCreate(APIView):
                         return Response({"detail": "Complaint has no type assigned."}, status=400)
                     coordinator = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
                     if coordinator is None:
-                        coordinator = marked_to = User.objects.filter(groups__name='System').first()
-                    mark_level = 1
+                        coordinator = User.objects.filter(groups__name='System').first()
                     marked_to = coordinator
                 elif mark_level == 0:
                     marked_to = complaint.submitted_by
@@ -567,7 +566,7 @@ class ComplaintActionCreate(APIView):
             action_log = serializer.save(
                 marked_by=request.user,
                 order_by=request.user,
-                complaint=last_log.complaint,
+                complaint=complaint_id,
                 marked_to=marked_to,
                 mark_level=mark_level,
             )
