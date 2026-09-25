@@ -528,7 +528,7 @@ class ComplaintActionCreate(APIView):
 
             if action == 'satisfactory':
                 if mark_level != 0:
-                    return Response({ 'detail': 'Cannot close complaint' }, status=412)
+                    return Response({ 'detail': 'Cannot close complaint at current stage' }, status=412)
                 mark_level = 0
                 marked_to = User.objects.filter(groups__name='System').first()
 
@@ -566,7 +566,7 @@ class ComplaintActionCreate(APIView):
             action_log = serializer.save(
                 marked_by=request.user,
                 order_by=request.user,
-                complaint=complaint_id,
+                complaint=last_log.complaint,
                 marked_to=marked_to,
                 mark_level=mark_level,
             )
