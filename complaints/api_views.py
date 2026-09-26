@@ -305,15 +305,15 @@ class ComplaintList(APIView):
             ).prefetch_related(
                 Prefetch(
                     'complaintactionlog_set',
-                    queryset=ComplaintActionLog.objects.order_by('-trs_time'),
+                    queryset=ComplaintActionLog.objects.select_related('marked_to').order_by('-trs_time'),
                 )
             ).order_by('-trs_time')
 
             if user.is_superuser or user.groups.filter(name='Super-Coordinator').exists():
                 pass
             elif user.groups.filter(name='Manager').exists():
-                base_queryset = Complaint.objects.filter(
-                    Q(complaintactionlog__marked_to=user)
+                complaints = complaints.filter(
+                    Q(complaintactionlog__marked_to=user) 
                     | Q(complaintactionlog__marked_by=user)
                 ).distinct()
             elif user.groups.filter(name='Coordinator').exists():
