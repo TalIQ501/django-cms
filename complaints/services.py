@@ -20,10 +20,17 @@ def get_overdue_complaints():
     return [log.complaint for log in overdue_complaints]
 
 def escalate_complaint(complaint):
+    latest = ComplaintActionLog.objects.filter(complaint=complaint).order_by('-trs_time').first()
+    if latest and latest.mark_level != 1:
+        return
+
     user_model = get_user_model()
-    
+
     sys_user = user_model.objects.filter(groups__name="System").first()
-    manager = user_model.objects.filter(groups__name="Manager").first()
+    manager = user_model.objects.filter(groups__name="Manager", status='active').first()
+
+    if sys_user is None or manager is None:
+        raise ValueError("Cannot escalate: System user or Manager not configured.")
 
     ComplaintActionLog.objects.create(
         complaint=complaint,
@@ -31,5 +38,5 @@ def escalate_complaint(complaint):
         marked_to=manager,
         marked_by=sys_user,
         order_by=sys_user,
-        action="on-hold"
+        action="on_hold",
     )
