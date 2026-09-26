@@ -427,8 +427,11 @@ class ComplaintDetail(APIView):
     def get(self, request, complaint_id):
         try:
             complaint = get_object_or_404(
-                Complaint.objects.select_related(
-                    'complaint_type__complaint_subcategory__complaint_category__active_user',
+                Complaint.objects.prefetch_related(
+                    Prefetch(
+                        'complaintactionlog_set',
+                        queryset=ComplaintActionLog.objects.order_by('-trs_time'),
+                    )
                 ),
                 id=complaint_id,
             )
@@ -436,24 +439,15 @@ class ComplaintDetail(APIView):
             return Response({"detail": "Complaint not found."}, status=404)
 
         try:
-            last_log = ComplaintActionLog.objects.filter(
-                complaint=complaint
-            ).select_related('marked_to').order_by("-trs_time").first()
+            logs = list(complaint.complaintactionlog_set.all())
+            last_log = logs[0] if logs else None
 
             if last_log is None:
                 return Response({"detail": "No logs for complaint found"}, status=404)
 
             is_actor = compute_is_actor(request.user, complaint, last_log)
 
-            active_user = None
-            if complaint.complaint_type:
-                active_user = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
-
-            data = ComplaintListSerializer(complaint).data
-            data['is_actor'] = is_actor
-            data['assigned_to'] = active_user.username if active_user else None
-
-            return Response(data)
+            return Response({"is_actor": is_actor})
         except Exception:
             logger.exception("Failed to fetch complaint detail %s", complaint_id)
             return Response({"detail": "Unexpected error occurred."}, status=500)
