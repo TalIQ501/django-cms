@@ -393,31 +393,28 @@ class InboxList(APIView):
                 complaint=OuterRef('pk')
             ).order_by('-trs_time').values('marked_to_id')[:1]
 
-        
-            complaints = Complaint.objects.annotate(
-                current_marked_to=Subquery(latest_log_marked_to)
-            ).filter(current_marked_to=user.id)
-
-            complaint_ids = list(complaints.values_list('id', flat=True))
-
-            latest_logs = (
-                ComplaintActionLog.objects.filter(complaint_id__in=complaint_ids)
-                .order_by('complaint_id', '-trs_time')
-                .distinct('complaint_id')
-                .values(
-                    'id', 'action', 'remarks', 'mark_level', 'complaint_id',
-                    'marked_by__username', 'marked_to__username', 'trs_time',
+            complaints = Complaint.objects.select_related(
+                'submitted_by', 'complaint_type', 'office_allocation'
+            ).prefetch_related(
+                Prefetch(
+                    'complaintactionlog_set',
+                    queryset=ComplaintActionLog.objects.select_related('marked_to').order_by('-trs_time'),
                 )
-            )
+            ).annotate(
+                current_marked_to=Subquery(latest_log_marked_to)
+            ).filter(current_marked_to=user.id).order_by('-trs_time')
+
+            serialized = ComplaintListSerializer(complaints, many=True).data
 
             grouped = {}
-            for entry in latest_logs:
-                grouped.setdefault(entry['action'], []).append(entry)
+            for entry in serialized:
+                status = entry.get('status_current', 'unknown')
+                grouped.setdefault(status, []).append(entry)
 
             return Response(grouped)
-        except Exception as e:
+        except Exception:
             logger.exception("Failed to list inbox")
-            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
+            return Response({"detail": "Unexpected error occurred."}, status=500)
 
 
 class ComplaintDetail(APIView):
