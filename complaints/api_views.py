@@ -309,13 +309,8 @@ class ComplaintList(APIView):
                 )
             ).order_by('-trs_time')
 
-            if user.is_superuser or user.groups.filter(name='Super-Coordinator').exists():
+            if user.is_superuser or user.groups.filter(name__in=['Super-Coordinator', 'Manager']).exists():
                 pass
-            elif user.groups.filter(name='Manager').exists():
-                complaints = complaints.filter(
-                    Q(complaintactionlog__marked_to=user) 
-                    | Q(complaintactionlog__marked_by=user)
-                ).distinct()
             elif user.groups.filter(name='Coordinator').exists():
                 complaints = complaints.filter(
                     complaint_type__complaint_subcategory__complaint_category__active_user=user
@@ -447,9 +442,9 @@ class ComplaintDetail(APIView):
 
             is_actor = compute_is_actor(request.user, complaint, last_log)
 
-            active_user = None
-            if complaint.complaint_type:
-                active_user = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
+            # active_user = None
+            # if complaint.complaint_type:
+            #     active_user = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
 
             data = ComplaintListSerializer(complaint).data
             data['is_actor'] = is_actor
@@ -786,17 +781,17 @@ class FullReport(APIView):
                 )
 
         
-            if user.is_superuser or user.groups.filter(name='Super-Coordinator').exists():
+            if user.is_superuser or user.groups.filter(name__in=['Super-Coordinator', 'Manager']).exists():
                 pass
             elif user.groups.filter(name='Coordinator').exists():
                 queryset = queryset.filter(
                     complaint_type__complaint_subcategory__complaint_category__active_user=user
                 )
-            elif user.groups.filter(name='Manager').exists():
-                queryset = queryset.filter(
-                    Q(complaintactionlog__marked_to=user) 
-                    | Q(complaintactionlog__marked_by=user)
-                ).distinct()
+            # elif user.groups.filter(name='Manager').exists():
+            #     queryset = queryset.filter(
+            #         Q(complaintactionlog__marked_to=user) 
+            #         | Q(complaintactionlog__marked_by=user)
+            #     ).distinct()
             elif user.groups.filter(name='Initiator').exists():
                 queryset = queryset.filter(submitted_by=user)
             else:
@@ -904,13 +899,8 @@ class DetailedReport(APIView):
             end_dt = datetime.combine(end_date, time.max)
 
             user = request.user
-            if user.is_superuser or user.groups.filter(name='Super-Coordinator').exists():
+            if user.is_superuser or user.groups.filter(name__in=['Super-Coordinator', 'Manager']).exists():
                 base_queryset = Complaint.objects.all()
-            elif user.groups.filter(name='Manager').exists():
-                base_queryset = Complaint.objects.filter(
-                    Q(complaintactionlog__marked_to=user)
-                    | Q(complaintactionlog__marked_by=user)
-                ).distinct()
             elif user.groups.filter(name='Coordinator').exists():
                 base_queryset = Complaint.objects.filter(
                     complaint_type__complaint_subcategory__complaint_category__active_user=user
