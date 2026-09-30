@@ -793,7 +793,7 @@ class FullReport(APIView):
                     complaint_type__complaint_subcategory__complaint_category__active_user=user
                 )
             elif user.groups.filter(name='Manager').exists():
-                complaints = complaints.filter(
+                queryset = queryset.filter(
                     Q(complaintactionlog__marked_to=user) 
                     | Q(complaintactionlog__marked_by=user)
                 ).distinct()
