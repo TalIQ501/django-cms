@@ -772,7 +772,7 @@ class FullReport(APIView):
             ).prefetch_related(
                 Prefetch(
                     'complaintactionlog_set',
-                    queryset=ComplaintActionLog.objects.select_related('marked_to')order_by('-trs_time'),
+                    queryset=ComplaintActionLog.objects.select_related('marked_to').order_by('-trs_time'),
                 )
             )
             
