@@ -140,6 +140,7 @@ class FullReportSerializer(serializers.ModelSerializer):
     complaint_type_displayname = serializers.StringRelatedField(source='complaint_type')
     office_allocation_displayname = serializers.StringRelatedField(source='office_allocation')
     office_displayname = serializers.StringRelatedField(source='office_allocation.office', read_only=True)
+    floor_no = serializers.CharField(source='office_allocation.office.get_floor_no_display', read_only=True)
     company_displayname = serializers.CharField(source='office_allocation.company.name', read_only=True)
     user_no = serializers.CharField(source='submitted_by.phone_number', read_only=True)
 
