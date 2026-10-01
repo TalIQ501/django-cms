@@ -767,7 +767,6 @@ class FullReport(APIView):
                 'complaint_type', 
                 'office_allocation',
                 'office_allocation__office', 
-                'office_allocation__office__floor_no',
                 'office_allocation__company',
             ).prefetch_related(
                 Prefetch(
