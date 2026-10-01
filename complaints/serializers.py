@@ -139,15 +139,31 @@ class FullReportSerializer(serializers.ModelSerializer):
 
     complaint_type_displayname = serializers.StringRelatedField(source='complaint_type')
     office_allocation_displayname = serializers.StringRelatedField(source='office_allocation')
+    office_displayname = serializers.StringRelatedField(source='office_allocation.office', read_only=True)
+    company_displayname = serializers.CharField(source='office_allocation.company.name', read_only=True)
+    user_no = serializers.CharField(source='submitted_by.phone_number', read_only=True)
 
     image = serializers.CharField(source='office_allocation.company.image', read_only=True)
 
     status_current = serializers.SerializerMethodField()
+    latest_action_trs = serializers.SerializerMethodField()
 
     class Meta:
         model = Complaint
         fields = '__all__'
 
+    def _latest_log(self, obj):
+        logs = list(obj.complaintactionlog_set.all())
+        return logs[0] if logs else None
+
     def get_status_current(self, obj):
-        last_log = obj.complaintactionlog_set.order_by('-trs_time').first()
-        return last_log.action if last_log else None
+        log = self._latest_log(obj)
+        return log.action if log else None
+
+    def get_latest_action_trs(self, obj):
+        log = self._latest_log(obj)
+        return log.trs_time if log else None
+
+    def get_marked_to_displayname(self, obj):
+    log = self._latest_log(obj)
+    return log.marked_to.username if log and log.marked_to else None
