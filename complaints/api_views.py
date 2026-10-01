@@ -762,7 +762,19 @@ class FullReport(APIView):
 
             user = request.user
             
-            queryset = Complaint.objects.select_related('submitted_by', 'complaint_type', 'office_allocation')
+            queryset = Complaint.objects.select_related(
+                'submitted_by', 
+                'complaint_type', 
+                'office_allocation',
+                'office_allocation__office', 
+                'office_allocation__office__floor_no',
+                'office_allocation__company',
+            ).prefetch_related(
+                Prefetch(
+                    'complaintactionlog_set',
+                    queryset=ComplaintActionLog.objects.select_related('marked_to')order_by('-trs_time'),
+                )
+            )
             
             if start_date_str:
                 start_date = parse_date(start_date_str)
