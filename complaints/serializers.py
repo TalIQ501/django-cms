@@ -145,6 +145,7 @@ class FullReportSerializer(serializers.ModelSerializer):
 
     image = serializers.CharField(source='office_allocation.company.image', read_only=True)
 
+    marked_to_displayname = serializers.SerializerMethodField()
     status_current = serializers.SerializerMethodField()
     latest_action_trs = serializers.SerializerMethodField()
 
@@ -165,5 +166,5 @@ class FullReportSerializer(serializers.ModelSerializer):
         return log.trs_time if log else None
 
     def get_marked_to_displayname(self, obj):
-    log = self._latest_log(obj)
-    return log.marked_to.username if log and log.marked_to else None
+        log = self._latest_log(obj)
+        return log.marked_to.username if log and log.marked_to else None
