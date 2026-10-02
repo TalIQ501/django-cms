@@ -505,6 +505,11 @@ class ComplaintActionCreate(APIView):
         if not is_actor:
             return Response({"detail": "Not permitted to act on this complaint"}, status=403)
 
+        req_data = request.data
+
+        if 'action' not in req_data:
+            req_data = {**request.data, 'action': request.data.get('action', last_log.action)}
+
         serializer = ActionCreateSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
@@ -519,6 +524,7 @@ class ComplaintActionCreate(APIView):
                 return Response({"detail": "mark_level must be an integer."}, status=400)
 
         action = serializer.validated_data.get('action')
+
         mark_action = serializer.validated_data.get('mark_action')
 
         try:
