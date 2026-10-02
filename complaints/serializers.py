@@ -109,7 +109,7 @@ class ActionCreateSerializer(serializers.ModelSerializer):
         fields = [
             'action',
             'remarks',
-            'mark-action'
+            'mark_action'
         ]
 
 
