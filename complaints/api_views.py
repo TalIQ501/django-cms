@@ -510,7 +510,7 @@ class ComplaintActionCreate(APIView):
         if 'action' not in req_data:
             req_data = {**request.data, 'action': request.data.get('action', last_log.action)}
 
-        serializer = ActionCreateSerializer(data=request.data)
+        serializer = ActionCreateSerializer(data=req_data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
 
