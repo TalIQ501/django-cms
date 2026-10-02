@@ -497,37 +497,36 @@ class ComplaintActionCreate(APIView):
         except Exception:
             return Response({"detail": "Complaint not found."}, status=404)
 
-        last_log = ComplaintActionLog.objects.filter(complaint=complaint).order_by("-trs_time").first()
-        if last_log is None:
-            return Response({"detail": "No logs for complaint found"}, status=404)
-
-        is_actor = compute_is_actor(request.user, complaint, last_log)
-        if not is_actor:
-            return Response({"detail": "Not permitted to act on this complaint"}, status=403)
-
-        req_data = request.data
-
-        if 'action' not in req_data:
-            req_data = {**request.data, 'action': request.data.get('action', last_log.action)}
-
-        serializer = ActionCreateSerializer(data=req_data)
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=400)
-
-        requested_level = request.data.get('mark_level')
-        if requested_level is not None:
-            try:
-                requested_level = int(requested_level)
-                if requested_level not in (0, 1, 2):
-                    return Response({"detail": "Invalid mark_level."}, status=400)
-            except (TypeError, ValueError):
-                return Response({"detail": "mark_level must be an integer."}, status=400)
-
-        action = serializer.validated_data.get('action')
-
-        mark_action = serializer.validated_data.get('mark_action')
-
         try:
+            last_log = ComplaintActionLog.objects.filter(complaint=complaint).order_by("-trs_time").first()
+            if last_log is None:
+                return Response({"detail": "No logs for complaint found"}, status=404)
+
+            is_actor = compute_is_actor(request.user, complaint, last_log)
+            if not is_actor:
+                return Response({"detail": "Not permitted to act on this complaint"}, status=403)
+
+            req_data = request.data
+
+            if 'action' not in req_data:
+                req_data = {**request.data, 'action': request.data.get('action', last_log.action)}
+
+            serializer = ActionCreateSerializer(data=req_data)
+            if not serializer.is_valid():
+                return Response(serializer.errors, status=400)
+
+            requested_level = request.data.get('mark_level')
+            if requested_level is not None:
+                try:
+                    requested_level = int(requested_level)
+                    if requested_level not in (0, 1, 2):
+                        return Response({"detail": "Invalid mark_level."}, status=400)
+                except (TypeError, ValueError):
+                    return Response({"detail": "mark_level must be an integer."}, status=400)
+
+            action = serializer.validated_data.get('action')
+
+            mark_action = serializer.validated_data.get('mark_action')
             mark_level = last_log.mark_level
             marked_to = None
 
