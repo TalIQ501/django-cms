@@ -108,7 +108,8 @@ class ActionCreateSerializer(serializers.ModelSerializer):
         model = ComplaintActionLog
         fields = [
             'action',
-            'remarks'
+            'remarks',
+            'mark-action'
         ]
 
 

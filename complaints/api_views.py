@@ -363,6 +363,7 @@ class ComplaintCreate(APIView):
                     marked_by=request.user,
                     marked_to=active_user,
                     mark_level=1,
+                    mark_action='mark',
                     order_by=request.user,
                     action='initiated',
                     remarks='Complaint registered'
@@ -518,6 +519,7 @@ class ComplaintActionCreate(APIView):
                 return Response({"detail": "mark_level must be an integer."}, status=400)
 
         action = serializer.validated_data.get('action')
+        mark_action = serializer.validated_data.get('mark_action')
 
         try:
             mark_level = last_log.mark_level
@@ -533,15 +535,15 @@ class ComplaintActionCreate(APIView):
             elif action == 'resolved':
                 mark_level = 0
                 marked_to = complaint.submitted_by
+                mark_action = 'mark-back'
 
             elif requested_level == 1 or action == 'unsatisfactory':
                 if complaint.complaint_type is None:
                     return Response({"detail": "Complaint has no type assigned."}, status=400)
-                coordinator = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
-                if coordinator is None:
-                    coordinator = marked_to = User.objects.filter(groups__name='System').first()
+                marked_to = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
+                if marked_to is None:
+                    marked_to = User.objects.filter(groups__name='System').first()
                 mark_level = 1
-                marked_to = coordinator
 
             elif requested_level == 2:
                 manager = User.objects.filter(groups__name='Manager').first()
@@ -553,12 +555,16 @@ class ComplaintActionCreate(APIView):
             else:
                 marked_to = request.user
 
+            if mark_action is None:
+                return Response({ "detail": "No mark_action given" }, status = 400)
+
             action_log = serializer.save(
                 marked_by=request.user,
                 order_by=request.user,
                 complaint=last_log.complaint,
                 marked_to=marked_to,
                 mark_level=mark_level,
+                mark_action=mark_action,
             )
         except IntegrityError:
             return Response({"detail": "Could not record action due to a data conflict."}, status=409)
@@ -579,8 +585,11 @@ class ComplaintMarkGet(APIView):
             return Response({"detail": "Complaint not found."}, status=404)
 
         try:
-            action = request.GET.get("action")
+            mark_action = request.GET.get("mark_action")
             mark_level = request.GET.get("level")
+
+            if mark_action is None:
+                return Response({"detail": "mark_action is required."}, status=400)
 
             if mark_level is None:
                 return Response({"detail": "level is required."}, status=400)
@@ -594,28 +603,10 @@ class ComplaintMarkGet(APIView):
             marked_user_displayname = None
             mark_level_displayname = None
 
-            if action == 'satisfactory':
-                if mark_level != 0:
-                    return Response({"detail": "Cannot close complaint in current state."}, status=412)
-                
-                marked_user = User.objects.filter(groups__name='System').first()
-
-                if marked_user is None:
-                    return Response({"detail": "System user not created."}, status=424)
-                marked_user_id = marked_user.id
-                marked_user_displayname = marked_user.username
-                mark_level_displayname = 'Complaint Closed'
-
-                return Response({
-                    "marked_user": marked_user_id,
-                    "marked_user_displayname": marked_user_displayname,
-                    "mark_level": mark_level,
-                    "mark_level_displayname": mark_level_displayname,
-                    "action": action,
-                })
-            elif action == 'on_hold' or action == 'unsatisfactory':
+            if mark_action == 'mark':
                 mark_level = mark_level + 1
-            elif action == 'in_progress':
+
+            elif mark_action == 'mark-back':
                 mark_level = mark_level - 1
                 
 
@@ -626,12 +617,6 @@ class ComplaintMarkGet(APIView):
                 return Response({"detail": "Cannot mark Initiator" })
             if mark_level not in (1, 2):
                 return Response({"detail": "Invalid mark level given."}, status=400)
-            elif mark_level == 0:
-                marked_user = complaint.submitted_by
-                mark_level_displayname = 'Initiator'
-
-                marked_user_id = marked_user.id
-                marked_user_displayname = marked_user.username
 
             elif mark_level == 1:
                 coordinator = complaint.complaint_type.complaint_subcategory.complaint_category.active_user
@@ -656,7 +641,7 @@ class ComplaintMarkGet(APIView):
                 "marked_user_displayname": marked_user_displayname,
                 "mark_level": mark_level,
                 "mark_level_displayname": mark_level_displayname,
-                "action": action
+                "mark_action": mark_action
             })
 
         except Exception as e:
@@ -681,7 +666,13 @@ class ComplaintMarkCreate(APIView):
         if not is_actor:
             return Response({"detail": "Not permitted to act on this complaint"}, status=403)
 
-        serializer = ActionCreateSerializer(data=request.data)
+        action = last_log.action
+
+
+        if 'action' not in request.data:
+            req_data = {**request.data, 'action': request.data.get('action', last_log.action)}
+
+        serializer = ActionCreateSerializer(data=req_data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
 
@@ -714,6 +705,7 @@ class ComplaintMarkCreate(APIView):
                 complaint=complaint,
                 marked_to=marked_to,
                 mark_level=requested_level,
+                mark_action=request.mark_action
             )
         except IntegrityError:
             return Response({"detail": "Could not record action due to a data conflict."}, status=409)
@@ -722,8 +714,6 @@ class ComplaintMarkCreate(APIView):
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         data = ComplaintActionLogSerializer(action_log).data
-
-        data['calc_mark_level'] = requested_level
 
         return Response(data, status=201)
 
