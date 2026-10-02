@@ -43,19 +43,12 @@ class ComplaintSubCategory(models.Model):
 
 
 class ComplaintType(models.Model):
-    TIME_TYPES = [
-        ('hours', 'HOURS'),
-        ('days', 'DAYS'),
-        ('weeks', 'WEEKS')
-    ]
-
     name = models.TextField(max_length=50, unique=True)
     complaint_subcategory = models.ForeignKey(
         ComplaintSubCategory,
         on_delete=models.PROTECT
     )
     time_to_complete = models.PositiveIntegerField(validators=[MinValueValidator(1)])
-    time_type = models.CharField(choices=TIME_TYPES)
     added_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT
