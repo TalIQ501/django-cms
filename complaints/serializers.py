@@ -49,6 +49,7 @@ class ComplaintListSerializer(serializers.ModelSerializer):
     marked_to = serializers.SerializerMethodField()
     marked_to_displayname = serializers.SerializerMethodField()
     mark_level = serializers.SerializerMethodField()
+    mark_action = serializers.SerializerMethodField()
 
     resolution_time_display = serializers.DateTimeField(
         source='resolution_time',
@@ -79,6 +80,10 @@ class ComplaintListSerializer(serializers.ModelSerializer):
     def get_mark_level(self, obj):
         log = self._latest_log(obj)
         return log.mark_level if log else None
+
+    def get_mark_action(self, obj):
+        log= self._latest_log(obj)
+        return log.mark_action if log else None
 
 
 class ComplaintCreateSerializer(serializers.ModelSerializer):
