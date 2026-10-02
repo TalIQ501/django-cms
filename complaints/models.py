@@ -111,6 +111,11 @@ class ComplaintActionLog(models.Model):
         ('reassign', 'REASSIGNED')
     ]
 
+    MARK_CHOICES = [
+        ('mark', 'MARKED'),
+        ('mark-back', 'MARK-BACK'),
+    ]
+
     marked_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -124,6 +129,7 @@ class ComplaintActionLog(models.Model):
         editable=False
     )
     mark_level = models.IntegerField(editable=False)
+    mark_action = models.CharField(choices=MARK_CHOICES)
     remarks = models.CharField(max_length=50)
     order_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
