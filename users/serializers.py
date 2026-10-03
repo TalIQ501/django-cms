@@ -159,7 +159,7 @@ class UserUpdateSerializer(serializers.ModelSerializer):
 
         if role_name and role_name != old_role_name:
             from django.contrib.auth.models import Group
-            group = Group.objects.filter(name=role_name).first()\
+            group = Group.objects.filter(name=role_name).first()
 
             if role_name == 'Manager':
                 manager = User.objects.filter(groups__name='Manager').first()
