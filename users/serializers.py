@@ -51,68 +51,68 @@ class UserListSerializer(serializers.ModelSerializer):
         return {'id': category.id, 'name': category.name}
 
 
-def create(self, validated_data):
-    role_name = validated_data.pop('role', None)
-    company_id = validated_data.pop('initiator_company', None)
-    alloc_id = validated_data.pop('office_allocation', None)
-    active_category_id = validated_data.pop('active_category', None)
-    password = validated_data.pop('password')
+    def create(self, validated_data):
+        role_name = validated_data.pop('role', None)
+        company_id = validated_data.pop('initiator_company', None)
+        alloc_id = validated_data.pop('office_allocation', None)
+        active_category_id = validated_data.pop('active_category', None)
+        password = validated_data.pop('password')
 
-    group = None
-    if role_name:
-        from django.contrib.auth.models import Group
-        group = Group.objects.filter(name=role_name).first()
+        group = None
+        if role_name:
+            from django.contrib.auth.models import Group
+            group = Group.objects.filter(name=role_name).first()
 
-        if role_name == 'Manager':
-            if User.objects.filter(groups__name='Manager').exists():
-                raise serializers.ValidationError({"role": "Manager already assigned."})
+            if role_name == 'Manager':
+                if User.objects.filter(groups__name='Manager').exists():
+                    raise serializers.ValidationError({"role": "Manager already assigned."})
 
-    company = None
-    allocation = None
-    if role_name == 'Initiator':
-        if company_id is None:
-            raise serializers.ValidationError({"initiator_company": "Initiators must have a company."})
-        if alloc_id is None:
-            raise serializers.ValidationError({"office_allocation": "Initiators must have an office allocation."})
+        company = None
+        allocation = None
+        if role_name == 'Initiator':
+            if company_id is None:
+                raise serializers.ValidationError({"initiator_company": "Initiators must have a company."})
+            if alloc_id is None:
+                raise serializers.ValidationError({"office_allocation": "Initiators must have an office allocation."})
 
-        try:
-            company = Company.objects.get(id=company_id)
-        except Company.DoesNotExist:
-            raise serializers.ValidationError({"initiator_company": "Invalid company id."})
+            try:
+                company = Company.objects.get(id=company_id)
+            except Company.DoesNotExist:
+                raise serializers.ValidationError({"initiator_company": "Invalid company id."})
 
-        try:
-            allocation = OfficeAllocation.objects.get(id=alloc_id)
-        except OfficeAllocation.DoesNotExist:
-            raise serializers.ValidationError({"office_allocation": "Invalid office allocation id."})
+            try:
+                allocation = OfficeAllocation.objects.get(id=alloc_id)
+            except OfficeAllocation.DoesNotExist:
+                raise serializers.ValidationError({"office_allocation": "Invalid office allocation id."})
 
-    category = None
-    if active_category_id is not None:
-        from complaints.models import ComplaintCategory
-        try:
-            category = ComplaintCategory.objects.get(id=active_category_id)
-        except ComplaintCategory.DoesNotExist:
-            raise serializers.ValidationError({"active_category": "Invalid category id."})
+        category = None
+        if active_category_id is not None:
+            from complaints.models import ComplaintCategory
+            try:
+                category = ComplaintCategory.objects.get(id=active_category_id)
+            except ComplaintCategory.DoesNotExist:
+                raise serializers.ValidationError({"active_category": "Invalid category id."})
 
-    with transaction.atomic():
-        user = User(**validated_data)
-        if company is not None:
-            user.initiator_company = company
-        if allocation is not None:
-            user.office_allocation = allocation
+        with transaction.atomic():
+            user = User(**validated_data)
+            if company is not None:
+                user.initiator_company = company
+            if allocation is not None:
+                user.office_allocation = allocation
 
-        validate_password(password=password, user=user)
-        user.set_password(password)
-        user.save()
+            validate_password(password=password, user=user)
+            user.set_password(password)
+            user.save()
 
-        if group:
-            user.groups.add(group)
+            if group:
+                user.groups.add(group)
 
-        if category is not None:
-            category.active_user = user
-            reassign_complaints(user, category)
-            category.save(update_fields=['active_user'])
+            if category is not None:
+                category.active_user = user
+                reassign_complaints(user, category)
+                category.save(update_fields=['active_user'])
 
-    return user
+        return user
 
 
 class UserUpdateSerializer(serializers.ModelSerializer):
