@@ -109,8 +109,8 @@ class UserCreate(APIView):
 
         except IntegrityError:
             return Response({"detail": "Could not link category to user."}, status=409)
-        except ValueError:
-            return Response({"detail": "Invalid active category selected."}, status=400)
+        except ValueError as e:
+            return Response({"detail": f"Invalid active category selected: {e}"}, status=400)
         except Exception as e:
             logger.exception("Failed to create user")
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
