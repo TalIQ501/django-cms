@@ -7,7 +7,6 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from complaints.utils import reassign_complaints
 from companies.models import Company
-from offices.models import OfficeAllocation
 from .models import User
 
 
@@ -51,6 +50,34 @@ class UserListSerializer(serializers.ModelSerializer):
         return {'id': category.id, 'name': category.name}
 
 
+class UserCreateSerializer(serializers.ModelSerializer):
+    role = serializers.CharField(write_only=True, required=False)
+    active_category = serializers.IntegerField(write_only=True, required=False, allow_null=True)
+    initiator_company = serializers.IntegerField(write_only=True, required=False, allow_null=True)
+    office_allocation = serializers.IntegerField(write_only=True, required=False, allow_null=True)
+
+    class Meta:
+        model = User
+        fields = [
+            'username',
+            'email',
+            'password',
+            'role',
+            'active_category',
+            'phone_number',
+            'initiator_company',
+            'office_allocation',
+            'ext_no',
+            'status',
+        ]
+        extra_kwargs = {'password': {'write_only': True}}
+
+    def validate_username(self, value):
+        value = value.strip().lower()
+        if User.objects.filter(username=value).exists():
+            raise serializers.ValidationError("A user with this username already exists.")
+        return value
+
     def create(self, validated_data):
         role_name = validated_data.pop('role', None)
         company_id = validated_data.pop('initiator_company', None)
@@ -58,6 +85,7 @@ class UserListSerializer(serializers.ModelSerializer):
         active_category_id = validated_data.pop('active_category', None)
         password = validated_data.pop('password')
 
+        # --- Validate everything up front, before any DB write ---
         group = None
         if role_name:
             from django.contrib.auth.models import Group
@@ -93,6 +121,7 @@ class UserListSerializer(serializers.ModelSerializer):
             except ComplaintCategory.DoesNotExist:
                 raise serializers.ValidationError({"active_category": "Invalid category id."})
 
+        # --- All validation passed — now perform the writes atomically ---
         with transaction.atomic():
             user = User(**validated_data)
             if company is not None:
