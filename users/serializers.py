@@ -7,6 +7,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from complaints.utils import reassign_complaints
 from companies.models import Company
+from offices.models import OfficeAllocation
 from .models import User
 
 
