@@ -79,6 +79,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         role_name = validated_data.pop('role', None)
+        active_category_sent = 'active_category' in validated_data
         active_category_id = validated_data.pop('active_category', None)
         password = validated_data.pop('password')
 
@@ -98,7 +99,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
                 if manager is not None:
                     raise serializers.ValidationError({"role_name": "Manager already assigned"})
 
-        if active_category_id is not None:
+        if active_category_sent:
             from complaints.models import ComplaintCategory
             try:
                 category = ComplaintCategory.objects.get(id=active_category_id)
