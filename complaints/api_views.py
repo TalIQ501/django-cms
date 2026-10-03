@@ -512,9 +512,9 @@ class ComplaintActionCreate(APIView):
                 req_data = {**req_data, 'action': request.data.get('action', last_log.action)}
 
             if 'mark_action' not in req_data:
-                if req_data.action in ['resolved', 'satisfactory']:
+                if req_data['action'] in ['resolved', 'satisfactory']:
                     req_data = {**req_data, 'mark_action': request.data.get('mark_action', 'mark-back')}
-                elif req_data.action == 'unsatisfactory':
+                elif req_data['action'] == 'unsatisfactory':
                     req_data = {**req_data, 'mark_action': request.data.get('mark_action', 'mark')}
                 else:
                     req_data = {**req_data, 'mark_action': request.data.get('mark_action', last_log.mark_action)}
@@ -570,7 +570,7 @@ class ComplaintActionCreate(APIView):
 
             else:
                 marked_to = request.user
-                mark_action = 'mark'  # or whatever the right default is for "no level change" — needs your confirmation
+                mark_action = 'mark'
 
             if mark_action is None:
                 return Response({"detail": "Could not determine mark_action for this transition."}, status=400)
