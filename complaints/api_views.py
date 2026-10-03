@@ -693,6 +693,9 @@ class ComplaintMarkCreate(APIView):
             return Response(serializer.errors, status=400)
 
         mark_action = serializer.validated_data.get('mark_action')
+        
+        if mark_action is None:
+            return Response({ "detail": "Mark action is empty" }, status=400)
 
         marked_to_id = request.data.get('marked_to')
         if marked_to_id is not None:
@@ -721,6 +724,7 @@ class ComplaintMarkCreate(APIView):
                 complaint=complaint,
                 marked_to=marked_to,
                 mark_level=requested_level,
+                mark_action=mark_action
             )
         except IntegrityError:
             return Response({"detail": "Could not record action due to a data conflict."}, status=409)
