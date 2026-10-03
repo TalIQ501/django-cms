@@ -85,7 +85,6 @@ class UserCreateSerializer(serializers.ModelSerializer):
         active_category_id = validated_data.pop('active_category', None)
         password = validated_data.pop('password')
 
-        # --- Validate everything up front, before any DB write ---
         group = None
         if role_name:
             from django.contrib.auth.models import Group
@@ -121,7 +120,6 @@ class UserCreateSerializer(serializers.ModelSerializer):
             except ComplaintCategory.DoesNotExist:
                 raise serializers.ValidationError({"active_category": "Invalid category id."})
 
-        # --- All validation passed — now perform the writes atomically ---
         with transaction.atomic():
             user = User(**validated_data)
             if company is not None:
