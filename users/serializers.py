@@ -6,6 +6,8 @@ from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from complaints.utils import reassign_complaints
+from companies.models import Company
+from offices.models import OfficeAllocation
 from .models import User
 
 
@@ -49,70 +51,68 @@ class UserListSerializer(serializers.ModelSerializer):
         return {'id': category.id, 'name': category.name}
 
 
-class UserCreateSerializer(serializers.ModelSerializer):
-    role = serializers.CharField(write_only=True, required=False)
-    active_category = serializers.IntegerField(write_only=True, required=False, allow_null=True)
-    initiator_company = serializers.IntegerField(write_only=True, required=False, allow_null=True)
-    office_allocation = serializers.IntegerField(write_only=True, required=False, allow_null=True)
+def create(self, validated_data):
+    role_name = validated_data.pop('role', None)
+    company_id = validated_data.pop('initiator_company', None)
+    alloc_id = validated_data.pop('office_allocation', None)
+    active_category_id = validated_data.pop('active_category', None)
+    password = validated_data.pop('password')
 
-    class Meta:
-        model = User
-        fields = [
-            'username',
-            'email',
-            'password',
-            'role',
-            'active_category',
-            'phone_number',
-            'initiator_company',
-            'office_allocation',
-            'ext_no',
-            'status',
-        ]
-        extra_kwargs = {'password': {'write_only': True}}
+    group = None
+    if role_name:
+        from django.contrib.auth.models import Group
+        group = Group.objects.filter(name=role_name).first()
 
-    def validate_username(self, value):
-        value = value.strip().lower()
-        if User.objects.filter(username=value).exists():
-            raise serializers.ValidationError("A user with this username already exists.")
-        return value
+        if role_name == 'Manager':
+            if User.objects.filter(groups__name='Manager').exists():
+                raise serializers.ValidationError({"role": "Manager already assigned."})
 
-    def create(self, validated_data):
-        role_name = validated_data.pop('role', None)
-        active_category_sent = 'active_category' in validated_data
-        active_category_id = validated_data.pop('active_category', None)
-        password = validated_data.pop('password')
+    company = None
+    allocation = None
+    if role_name == 'Initiator':
+        if company_id is None:
+            raise serializers.ValidationError({"initiator_company": "Initiators must have a company."})
+        if alloc_id is None:
+            raise serializers.ValidationError({"office_allocation": "Initiators must have an office allocation."})
 
+        try:
+            company = Company.objects.get(id=company_id)
+        except Company.DoesNotExist:
+            raise serializers.ValidationError({"initiator_company": "Invalid company id."})
+
+        try:
+            allocation = OfficeAllocation.objects.get(id=alloc_id)
+        except OfficeAllocation.DoesNotExist:
+            raise serializers.ValidationError({"office_allocation": "Invalid office allocation id."})
+
+    category = None
+    if active_category_id is not None:
+        from complaints.models import ComplaintCategory
+        try:
+            category = ComplaintCategory.objects.get(id=active_category_id)
+        except ComplaintCategory.DoesNotExist:
+            raise serializers.ValidationError({"active_category": "Invalid category id."})
+
+    with transaction.atomic():
         user = User(**validated_data)
+        if company is not None:
+            user.initiator_company = company
+        if allocation is not None:
+            user.office_allocation = allocation
+
         validate_password(password=password, user=user)
         user.set_password(password)
         user.save()
 
-        if role_name:
-            from django.contrib.auth.models import Group
-            group = Group.objects.filter(name=role_name).first()
-            if group:
-                user.groups.add(group)
+        if group:
+            user.groups.add(group)
 
-            if role_name == 'Manager':
-                manager = User.objects.filter(groups__name='Manager').first()
-                if manager is not None:
-                    raise serializers.ValidationError({"role_name": "Manager already assigned"})
+        if category is not None:
+            category.active_user = user
+            reassign_complaints(user, category)
+            category.save(update_fields=['active_user'])
 
-        if active_category_sent:
-            from complaints.models import ComplaintCategory
-            try:
-                category = ComplaintCategory.objects.get(id=active_category_id)
-            except ComplaintCategory.DoesNotExist:
-                raise serializers.ValidationError({"active_category": "Invalid category id."})
-
-            with transaction.atomic():
-                category.active_user = user
-                reassign_complaints(user, category)
-                category.save(update_fields=['active_user'])
-                
-
-        return user
+    return user
 
 
 class UserUpdateSerializer(serializers.ModelSerializer):
@@ -159,7 +159,7 @@ class UserUpdateSerializer(serializers.ModelSerializer):
 
         if role_name and role_name != old_role_name:
             from django.contrib.auth.models import Group
-            group = Group.objects.filter(name=role_name).first()
+            group = Group.objects.filter(name=role_name).first()\
 
             if role_name == 'Manager':
                 manager = User.objects.filter(groups__name='Manager').first()
