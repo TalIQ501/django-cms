@@ -692,7 +692,7 @@ class ComplaintMarkCreate(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=400)
 
-        mark_action = serializer.validated_data.get('mark_action')
+        mark_action = req_data['mark_action']
         
         if mark_action is None:
             return Response({ "detail": "Mark action is empty" }, status=400)
