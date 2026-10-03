@@ -535,7 +535,7 @@ class ComplaintActionCreate(APIView):
             action = serializer.validated_data.get('action')
             mark_level = last_log.mark_level
             marked_to = None
-            mark_action = None
+            mark_action = req_data['mark_action']
 
             if action == 'satisfactory':
                 if mark_level != 0:
@@ -558,7 +558,8 @@ class ComplaintActionCreate(APIView):
                 if marked_to is None:
                     marked_to = User.objects.filter(groups__name='System').first()
                 mark_level = 1
-                mark_action = 'mark-back' if action == 'unsatisfactory' else 'mark'
+                if action == 'unsatisfactory': 
+                    mark_action = 'mark'
 
             elif requested_level == 2:
                 manager = User.objects.filter(groups__name='Manager').first()
