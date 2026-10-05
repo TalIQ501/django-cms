@@ -9,8 +9,9 @@ from rest_framework.permissions import IsAuthenticated
 from datetime import datetime, time, timedelta
 import logging
 
+from config import settings
 from users.models import User
-from users.permissions import HasModelPermission
+from users.permissions import HasModelPermission, AllowAny
 from .utils import compute_is_actor
 from .models import (
     ComplaintCategory, ComplaintSubCategory, ComplaintType,
@@ -1108,3 +1109,20 @@ class CompanyWiseReport(APIView):
         except Exception as e:
             logger.exception("Failed to generate company-wise report")
             return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
+
+
+class RunEscalationView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        secret = request.headers.get('X-Escalation-Secret')
+        if secret != settings.ESCALATION_SECRET:
+            return Response(status=403)
+
+        from io import StringIO
+        from django.core.management import call_command
+
+        output = StringIO()
+        call_command('escalate_complaints', stdout=output)
+
+        return Response({"output": output.getvalue()})
