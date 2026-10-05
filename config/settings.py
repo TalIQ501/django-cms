@@ -72,6 +72,7 @@ ROOT_URLCONF = 'config.urls'
 
 DISABLE_AUTH = os.environ.get('DISABLE_AUTH', 'False') == 'True'
 ROLLBACK_WRITES = os.environ.get('ROLLBACK_WRITES', 'False') == 'True'
+ESCALATION_SECRET = os.environ.get('ESCALATION_SECRET')
 
 TEMPLATES = [
     {

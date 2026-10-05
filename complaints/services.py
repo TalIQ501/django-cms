@@ -39,4 +39,6 @@ def escalate_complaint(complaint):
         marked_by=sys_user,
         order_by=sys_user,
         action="on_hold",
+        remarks="Escalated complaint",
+        mark_action="mark"
     )
