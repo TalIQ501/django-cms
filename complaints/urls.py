@@ -46,7 +46,8 @@ from .api_views import (
     DetailedReport,
     FullReport,
     CompanyWiseReport,
-    ComplaintMarkCreate
+    ComplaintMarkCreate,
+    RunEscalationView
 )
 
 app_name = 'complaints'
@@ -110,4 +111,6 @@ urlpatterns = [
     path('api/report-detail/', DetailedReport.as_view()),
     path('api/report-full/', FullReport.as_view()),
     path('api/report-company-wise/', CompanyWiseReport.as_view()),
+
+    path('api/tasks/escalate-complaints/', RunEscalationView.as_view())
 ]
