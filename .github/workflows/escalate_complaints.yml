@@ -16,4 +16,4 @@ jobs:
         curl --fail-with-body \
           -X POST \
           -H "X-Escalation-Secret: ${{secrets.ESCALATION_SECRET}}" \
-          https://taliq501-django-cms.hf.space/complaints/tasks/escalate-complaints/
+          https://taliq501-django-cms.hf.space/complaints/api/tasks/escalate-complaints/
