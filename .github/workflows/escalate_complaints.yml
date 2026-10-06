@@ -10,10 +10,10 @@ jobs:
   call-api:
     runs-on: ubuntu-latest
 
-  steps:
-    - name: Trigger Escalate Complaints Endpoint
-      run: |
-        curl --fail-with-body \
-          -X POST \
-          -H "X-Escalation-Secret: ${{secrets.ESCALATION_SECRET}}" \
-          https://taliq501-django-cms.hf.space/complaints/api/tasks/escalate-complaints/
+    steps:
+      - name: Trigger Escalate Complaints Endpoint
+        run: |
+          curl --fail-with-body \
+            -X POST \
+            -H "X-Escalation-Secret: ${{secrets.ESCALATION_SECRET}}" \
+            https://taliq501-django-cms.hf.space/complaints/api/tasks/escalate-complaints/
