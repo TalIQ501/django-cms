@@ -1115,14 +1115,17 @@ class RunEscalationView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        secret = request.headers.get('X-Escalation-Secret')
-        if secret != settings.ESCALATION_SECRET:
-            return Response(status=403)
+        try:
+            secret = request.headers.get('X-Escalation-Secret')
+            if secret != settings.ESCALATION_SECRET:
+                return Response(status=403)
 
-        from io import StringIO
-        from django.core.management import call_command
+            from io import StringIO
+            from django.core.management import call_command
 
-        output = StringIO()
-        call_command('escalate_complaints', stdout=output)
+            output = StringIO()
+            call_command('escalate_complaints', stdout=output)
+        except Exception as e:
+            return Response({"detail": f"Unexpected error occurred: {e}"}, status=500)
 
         return Response({"output": output.getvalue()})
